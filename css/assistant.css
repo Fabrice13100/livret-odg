@@ -1,0 +1,62 @@
+/* Assistant du livret (option B, 31/12/2026) : bulle en bas à droite et panneau de questions. Écran seulement ; jamais imprimé (.chrome + @media print).
+   Préfixe as- : aucun conflit avec les autres classes. HTML : #assistant (livret.html), logique : js/assistant.js, données : js/assistant-data.js. */
+@media screen {
+  /* Un élément qui reçoit le focus au clavier ne reste pas caché sous la bulle ou sous le pied de page */
+  html { scroll-padding-bottom: 84px; }
+  .as { position: fixed; right: 16px; bottom: calc(var(--footbar-h) + 14px); z-index: 28; display: flex; flex-direction: column; align-items: flex-end; gap: 10px; pointer-events: none; }
+  html[data-mode="web"] .as { bottom: 16px; } /* pas de pied de page en mode Web */
+  .as > * { pointer-events: auto; }
+  .as-panel[hidden] { display: none !important; }
+
+  .as-bulle { display: grid; place-items: center; width: 48px; height: 48px; padding: 0; border: 0; border-radius: 50%; background: var(--c-primary); color: var(--c-yellow); cursor: pointer; box-shadow: 0 4px 14px rgba(20, 20, 96, 0.32); transition: background-color 0.15s ease, transform 0.15s ease; }
+  .as-bulle:hover { background: #23237e; transform: translateY(-1px); }
+  .as-bulle[aria-expanded="true"] { background: var(--c-yellow); color: var(--c-primary); }
+  .as-bulle svg { width: 28px; height: 28px; }
+  .as-bulle:focus-visible, .as-x:focus-visible, .as-go:focus-visible, .as-lien:focus-visible, .as-chip:focus-visible, #asQ:focus-visible { outline: 3px solid var(--c-yellow); outline-offset: 2px; box-shadow: 0 0 0 5px var(--c-primary); }
+
+  .as-panel { display: flex; flex-direction: column; width: min(380px, calc(100vw - 32px)); max-height: min(560px, calc(100vh - var(--topbar-h) - var(--footbar-h) - 96px)); border: 1px solid var(--color-border); border-radius: 12px; background: #fff; box-shadow: var(--shadow-card); overflow: hidden; }
+  .as-hd { display: flex; align-items: center; gap: 10px; padding: 10px 12px 10px 16px; background: var(--c-primary); color: #fff; }
+  .as-hd h2 { flex: none; margin: 0; font-size: 14px; font-weight: 700; }
+  .as-logo { flex: none; display: block; width: 60px; height: 30px; } /* logo Ensosp blanc à gauche du titre */
+  .as-x { margin-left: auto; display: grid; place-items: center; width: 28px; height: 28px; padding: 0; border: 0; border-radius: 50%; background: rgba(255, 255, 255, 0.18); color: #fff; font: inherit; font-size: 18px; line-height: 1; cursor: pointer; }
+  .as-x:hover { background: var(--c-yellow); color: var(--c-primary); }
+  .as-bjr { margin: 0; padding: 12px 16px 0; font-size: 13px; color: var(--c-text); }
+  .as-log:empty { display: none; } /* panneau compact à l'ouverture : il grandit avec les réponses, jusqu'à la hauteur maximale, puis défile */
+  .as-form { display: flex; gap: 6px; padding: 10px 12px; }
+  .as-log { border-top: 1px solid var(--color-border); }
+  .as-log:empty { border-top: 0; }
+  #asQ { flex: 1; min-width: 0; padding: 8px 10px; border: 1px solid var(--color-border); border-radius: 8px; font: inherit; font-size: 13px; color: var(--c-text); background: #fff; }
+  .as-go { padding: 8px 12px; border: 0; border-radius: 8px; background: var(--c-primary); color: #fff; font: inherit; font-size: 12.5px; font-weight: 600; cursor: pointer; }
+  .as-go:hover { background: #23237e; }
+  .as-log { flex: 1; min-height: 0; overflow-y: auto; display: flex; flex-direction: column; gap: 8px; padding: 10px 12px 12px; }
+
+  .as-msg { max-width: 100%; padding: 9px 12px; border-radius: 10px; font-size: 13px; line-height: 1.45; overflow-wrap: anywhere; }
+  .as-msg p { margin: 0; }
+  .as-moi { align-self: flex-end; max-width: 88%; background: var(--c-primary); color: #fff; border-bottom-right-radius: 3px; }
+  .as-bot { align-self: stretch; background: var(--c-tint); color: var(--c-text); border-bottom-left-radius: 3px; }
+  .as-bot .as-sous { margin-top: 6px; font-size: 12px; color: var(--c-muted); }
+  .as-liens, .as-aussi { display: flex; flex-wrap: wrap; align-items: center; gap: 6px; margin-top: 8px; }
+  .as-aussi-t { font-size: 11.5px; font-weight: 600; color: var(--c-muted); }
+  .as-lien { padding: 6px 10px; border: 0; border-radius: 8px; background: var(--c-primary); color: #fff; font: inherit; font-size: 12px; font-weight: 600; text-align: left; cursor: pointer; }
+  .as-lien:hover { background: #23237e; }
+  .as-lien-2 { background: #fff; color: var(--c-primary); box-shadow: inset 0 0 0 1.5px var(--c-primary); }
+  .as-lien-2:hover { background: var(--c-yellow); }
+  .as-chip { padding: 5px 9px; border: 0; border-radius: 999px; background: #fff; color: var(--c-primary); font: inherit; font-size: 12px; text-align: left; box-shadow: inset 0 0 0 1px var(--color-border); cursor: pointer; }
+  .as-chip:hover { background: #fff6c2; }
+  .as-res { display: flex; flex-direction: column; gap: 8px; margin: 8px 0 0; padding: 0; list-style: none; }
+  .as-r { padding: 8px 10px; border-radius: 8px; background: #fff; box-shadow: inset 0 0 0 1px var(--color-border); }
+  .as-rt { display: block; margin-bottom: 2px; font-size: 12.5px; color: var(--c-primary); }
+  .as-ex { margin: 0 0 6px; font-size: 12px; color: var(--c-text); }
+  .as-ex mark { padding: 0 1px; border-radius: 2px; background: var(--c-yellow); color: var(--c-primary); }
+}
+@media screen and (max-width: 767px) {
+  .as { right: 10px; }
+  .as-panel { width: calc(100vw - 20px); }
+}
+@media screen and (pointer: coarse) {
+  .as-bulle { width: 52px; height: 52px; }
+  .as-x { width: 36px; height: 36px; }
+  .as-lien, .as-chip, .as-go { min-height: 40px; }
+}
+@media screen and (prefers-reduced-motion: reduce) { .as-bulle { transition: none; } }
+@media print { .as { display: none !important; } }

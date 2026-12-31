@@ -1,0 +1,556 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="UTF-8">
+<meta name="robots" content="noindex, nofollow">
+<!-- Politique de sécurité : aucun script externe ni en ligne, connexions réseau limitées à ce site (API /api/sync, stockage central), aucun objet intégré. Les styles en ligne
+     restent autorisés (attributs style générés par l'éditeur de texte et par les pages). Testée sous Chromium (Chrome, Edge). -->
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self'; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob:; font-src 'self'; connect-src 'self'; object-src 'none'; base-uri 'none'; form-action 'none'">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Concepteur MSP · ENSOSP</title>
+<link rel="stylesheet" href="css/fonts.css">
+<link rel="stylesheet" href="css/concepteur.css">
+<link rel="stylesheet" href="css/synthese.css">
+<link rel="stylesheet" href="css/accueil.css?v=20261231h">
+<link rel="stylesheet" href="css/synchro.css">
+<link rel="stylesheet" href="../css/bandeau-beta.css">
+</head>
+<body>
+<div id="bandeau-beta-lf" role="note">Version bêta : aucune authentification, données fictives uniquement, document non probant.</div>
+<!-- data-mode : accueil, evaluation ou conception (géré par app.js, utilisé par css/accueil.css) -->
+<div class="app" data-mode="accueil">
+
+  <!-- ===== Barre d'outils : éditeur de texte | zoom | pagination | export ===== -->
+  <header class="toolbar" aria-label="Barre d'outils">
+    <h1 class="sr-only">Concepteur MSP</h1>
+
+    <!-- Logo ENSOSP : PNG blanc teinté en bleu du style (filtre SVG #logoBleu, couleur = --navy) -->
+    <div class="tb-id">
+      <img class="tb-logo" src="images/visuel_ensosp_blanc.png" alt="ENSOSP, École nationale supérieure des officiers de sapeurs-pompiers">
+      <!-- Home : retour à l'accueil (fonction unique) -->
+      <button type="button" class="btn btn-plein tb-home" id="btnHome" title="Accueil" aria-label="Accueil">
+        <img src="images/home.svg" alt="">
+      </button>
+    </div>
+    <svg class="svg-defs" width="0" height="0" aria-hidden="true" focusable="false">
+      <filter id="logoBleu" color-interpolation-filters="sRGB">
+        <feFlood style="flood-color: var(--navy)" flood-opacity="1" result="c"/>
+        <feComposite in="c" in2="SourceAlpha" operator="in"/>
+      </filter>
+      <!-- Cadenas de MSP validée : images/lock.svg teinté en rouge du style (couleur = --na) -->
+      <filter id="verrouRouge" color-interpolation-filters="sRGB">
+        <feFlood style="flood-color: var(--na)" flood-opacity="1" result="c"/>
+        <feComposite in="c" in2="SourceAlpha" operator="in"/>
+      </filter>
+    </svg>
+
+    <!-- Actions principales : bleu, jaune au survol (.btn-plein). Logique : app.js (clicListeStagiaires, clicEvaluer, clicCreerMsp) -->
+    <div class="tg tb-act" role="group" aria-label="Actions principales">
+      <button type="button" class="btn btn-plein" id="btnListeStagiaires" title="Ajouter ou retirer une liste d’officiers-élèves" aria-label="+/- Liste officiers-élèves : ajouter ou retirer une liste d’officiers-élèves" aria-haspopup="dialog">
+        <img src="images/importer.svg" alt=""><span class="tb-lbl">+/- Liste officiers-élèves</span>
+      </button>
+      <button type="button" class="btn btn-plein" id="btnEvaluer" title="Évaluer un officier-élève" aria-label="Évaluer un officier-élève">
+        <!-- Deux bustes (homme et femme) --><svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="9" cy="8" r="3.2"/><path d="M3 20.5v-1.3a4.8 4.8 0 0 1 4.8-4.8h2.4a4.8 4.8 0 0 1 4.8 4.8v1.3"/><path d="M15.6 5.2a3 3 0 0 1 0 5.6"/><path d="M18.6 14.8a4.8 4.8 0 0 1 2.4 4.4v1.3"/></svg><span class="tb-lbl">Évaluer un officier-élève</span>
+      </button>
+      <button type="button" class="btn btn-plein" id="btnCreerMsp" title="Créer une MSP" aria-label="Créer une MSP">
+        <img src="images/texte.svg" alt=""><span class="tb-lbl">+ Créer une MSP</span>
+      </button>
+    </div>
+
+    <button type="button" class="menu-toggle" aria-label="Afficher la colonne MSP" aria-controls="sidebar" aria-expanded="false">
+      <svg viewBox="0 0 24 24" width="20" height="20" aria-hidden="true"><path d="M4 6h16M4 12h16M4 18h16" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></svg>
+    </button>
+
+    <div class="tg tg-edit">
+      <!-- Outils de mise en forme : masqués par défaut, ouverts par « + MSP » ou un clic dans une zone de texte -->
+      <div class="tg tg-outils" id="outilsMsp" role="group" aria-label="Outils de mise en forme" hidden>
+      <!-- Blocs d'outils : chaque bloc reste groupé et passe à la ligne entier quand la largeur diminue -->
+      <div class="tg tb-bloc tb-txt" role="group" aria-label="Historique">
+        <button type="button" class="tool" data-cmd="undo" title="Annuler, Ctrl+Z" aria-label="Annuler">
+          <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M9 14 4 9l5-5"/><path d="M4 9h10a6 6 0 0 1 0 12h-3"/></svg>
+        </button>
+        <button type="button" class="tool" data-cmd="redo" title="Rétablir, Ctrl+Y" aria-label="Rétablir">
+          <svg viewBox="0 0 24 24" aria-hidden="true"><path d="m15 14 5-5-5-5"/><path d="M20 9H10a6 6 0 0 0 0 12h3"/></svg>
+        </button>
+      </div>
+
+      <div class="tg tb-bloc tb-txt" role="group" aria-label="Police et taille">
+        <select id="fontFamily" class="sel" title="Police" aria-label="Police">
+          <option value="">Police</option>
+          <option value="Arial">Arial</option>
+          <option value="Calibri">Calibri</option>
+          <option value="Segoe UI">Segoe UI</option>
+          <option value="Verdana">Verdana</option>
+          <option value="Tahoma">Tahoma</option>
+          <option value="Georgia">Georgia</option>
+          <option value="Times New Roman">Times New Roman</option>
+          <option value="Courier New">Courier New</option>
+          <option value="Poppins">Poppins</option>
+        </select>
+        <select id="fontSize" class="sel" title="Taille en points" aria-label="Taille du texte en points">
+          <option value="">Taille</option>
+          <option value="6">6</option><option value="7">7</option><option value="8">8</option>
+          <option value="9">9</option><option value="10">10</option><option value="11">11</option>
+          <option value="12">12</option><option value="14">14</option><option value="16">16</option>
+          <option value="18">18</option><option value="20">20</option><option value="22">22</option>
+          <option value="24">24</option><option value="28">28</option><option value="32">32</option>
+        </select>
+      </div>
+
+      <div class="tg tb-bloc tb-txt" role="group" aria-label="Style du texte">
+        <button type="button" class="tool tool-b" data-cmd="bold" data-state="bold" title="Gras, Ctrl+B" aria-label="Gras" aria-pressed="false">B</button>
+        <button type="button" class="tool tool-i" data-cmd="italic" data-state="italic" title="Italique, Ctrl+I" aria-label="Italique" aria-pressed="false">I</button>
+        <button type="button" class="tool tool-u" data-cmd="underline" data-state="underline" title="Souligné, Ctrl+U" aria-label="Souligné" aria-pressed="false">U</button>
+      </div>
+
+      <!-- tb-align : bloc masqué en mode évaluation (css/concepteur.css) -->
+      <div class="tg tb-bloc tb-txt tb-align" role="group" aria-label="Alignement, liste et lien">
+        <button type="button" class="tool" data-cmd="justifyLeft" data-state="justifyLeft" title="Aligner à gauche" aria-label="Aligner à gauche" aria-pressed="false">
+          <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 6h16M4 10h10M4 14h16M4 18h10"/></svg>
+        </button>
+        <button type="button" class="tool" data-cmd="justifyCenter" data-state="justifyCenter" title="Centrer" aria-label="Centrer" aria-pressed="false">
+          <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 6h16M7 10h10M4 14h16M7 18h10"/></svg>
+        </button>
+        <button type="button" class="tool" data-cmd="justifyRight" data-state="justifyRight" title="Aligner à droite" aria-label="Aligner à droite" aria-pressed="false">
+          <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 6h16M10 10h10M4 14h16M10 18h10"/></svg>
+        </button>
+        <button type="button" class="tool" data-cmd="justifyFull" data-state="justifyFull" title="Justifier" aria-label="Justifier" aria-pressed="false">
+          <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 6h16M4 10h16M4 14h16M4 18h16"/></svg>
+        </button>
+        <button type="button" class="tool" data-cmd="insertUnorderedList" data-state="insertUnorderedList" title="Liste à puces" aria-label="Liste à puces" aria-pressed="false">
+          <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M10 6h10M10 12h10M10 18h10"/><circle cx="5" cy="6" r="1.2" fill="currentColor"/><circle cx="5" cy="12" r="1.2" fill="currentColor"/><circle cx="5" cy="18" r="1.2" fill="currentColor"/></svg>
+        </button>
+        <!-- Lien : actif uniquement dans « Ressources réglementaires » (géré par editor.js, fenêtre #dlgLien) -->
+        <button type="button" class="tool" data-lien="1" title="Insérer ou modifier un lien (zone Ressources réglementaires)" aria-label="Insérer ou modifier un lien" disabled>
+          <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M10 13a5 5 0 0 0 7.54.54l3-3a5 5 0 0 0-7.07-7.07l-1.72 1.71"/><path d="M14 11a5 5 0 0 0-7.54-.54l-3 3a5 5 0 0 0 7.07 7.07l1.71-1.71"/></svg>
+        </button>
+      </div>
+
+      <div class="tg tb-bloc tb-txt" role="group" aria-label="Couleur du texte">
+        <!-- Couleurs du texte : menu déroulant (les boutons .sw gardent data-color, géré par editor.js) -->
+        <div class="color-menu">
+          <button type="button" class="color-btn" id="colorBtn" title="Couleur du texte" aria-label="Couleur du texte" aria-haspopup="true" aria-expanded="false" aria-controls="colorPop">
+            <span class="color-cur" id="colorCur" style="--c:#141460"></span>
+            <svg class="color-chev" viewBox="0 0 24 24" aria-hidden="true"><path d="m6 9 6 6 6-6"/></svg>
+          </button>
+          <div class="palette color-pop" id="colorPop" role="group" aria-label="Couleur du texte" hidden>
+            <button type="button" class="sw" data-color="#141460" style="--c:#141460" title="Bleu marine" aria-label="Couleur du texte : bleu marine" aria-pressed="false"></button>
+            <button type="button" class="sw" data-color="#02121c" style="--c:#02121c" title="Noir bleuté" aria-label="Couleur du texte : noir bleuté" aria-pressed="false"></button>
+            <button type="button" class="sw" data-color="#e03a3e" style="--c:#e03a3e" title="Rouge" aria-label="Couleur du texte : rouge" aria-pressed="false"></button>
+            <button type="button" class="sw" data-color="#eb7815" style="--c:#eb7815" title="Orange" aria-label="Couleur du texte : orange" aria-pressed="false"></button>
+            <button type="button" class="sw" data-color="#ffbf39" style="--c:#ffbf39" title="Orange clair" aria-label="Couleur du texte : orange clair" aria-pressed="false"></button>
+            <button type="button" class="sw" data-color="#fbd600" style="--c:#fbd600" title="Jaune" aria-label="Couleur du texte : jaune" aria-pressed="false"></button>
+            <button type="button" class="sw" data-color="#3d7dc9" style="--c:#3d7dc9" title="Bleu" aria-label="Couleur du texte : bleu" aria-pressed="false"></button>
+            <button type="button" class="sw" data-color="#5b8c3e" style="--c:#5b8c3e" title="Vert" aria-label="Couleur du texte : vert" aria-pressed="false"></button>
+            <button type="button" class="sw" data-color="#6b7280" style="--c:#6b7280" title="Gris" aria-label="Couleur du texte : gris" aria-pressed="false"></button>
+            <button type="button" class="sw" data-color="#ffffff" style="--c:#ffffff" title="Blanc" aria-label="Couleur du texte : blanc" aria-pressed="false"></button>
+          </div>
+        </div>
+      </div>
+      </div>
+    </div>
+
+    <!-- Actions du document : Ouvrir, Enregistrer (JSON), PDF (à droite de la barre) -->
+    <div class="tg tb-doc" role="group" aria-label="Actions du document">
+      <button type="button" class="btn" id="btnOuvrir" title="Ouvrir un fichier JSON, Ctrl+O" aria-label="Ouvrir un fichier JSON" disabled>
+        <img src="images/ouvrir.svg" alt=""><span class="lbl">Ouvrir</span>
+      </button>
+      <button type="button" class="btn" id="btnSave" title="Enregistrer en JSON, Ctrl+S" aria-label="Enregistrer en JSON">
+        <img src="images/enregistrer.svg" alt="" class="ico-noir"><span class="lbl">Enregistrer</span>
+      </button>
+      <button type="button" class="btn btn-plein" id="btnPdf" title="Exporter en PDF" aria-label="PDF : exporter" aria-haspopup="dialog">
+        <img src="images/exporter.svg" alt=""><span class="lbl">PDF</span>
+      </button>
+    </div>
+
+  </header>
+
+  <!-- ===== Espace de travail : page A4 au centre, colonne MSP à droite ===== -->
+  <div class="workspace">
+    <div class="stage-wrap">
+      <main class="stage" id="stage" aria-label="Page MSP en cours d'édition">
+        <!-- Accueil : affiché tant qu'aucun document n'est ouvert (logique dans js/accueil.js, styles dans css/accueil.css) -->
+        <div class="accueil" id="accueil">
+          <!-- Zone : carte + tiroir « Application mobile » accolé à sa droite (ancrage du tiroir ; styles dans css/accueil.css) -->
+          <div class="ac-zone">
+          <section class="ac-carte" id="acCarte" aria-labelledby="acEvalTitre">
+            <!-- Fermer : masque la carte (réaffichée par le bouton « Évaluer un officier-élève » du header ou par le retour à l'accueil) -->
+            <button type="button" class="tool ac-fermer" id="acFermer" title="Fermer" aria-label="Fermer">
+              <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 6l12 12M18 6 6 18"/></svg>
+            </button>
+            <h2 class="ac-titre" id="acEvalTitre">
+              <!-- Deux bustes : identique au bouton « Évaluer un officier-élève » du header --><svg class="ac-ico" viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="9" cy="8" r="3.2"/><path d="M3 20.5v-1.3a4.8 4.8 0 0 1 4.8-4.8h2.4a4.8 4.8 0 0 1 4.8 4.8v1.3"/><path d="M15.6 5.2a3 3 0 0 1 0 5.6"/><path d="M18.6 14.8a4.8 4.8 0 0 1 2.4 4.4v1.3"/></svg>Évaluer un officier-élève
+            </h2>
+            <!-- Évaluation verrouillée (ouverte depuis le livret) ou bloquée (msp ouvert directement) : texte écrit par js/accueil.js ; les trois menus de choix sont alors masqués -->
+            <div class="ac-verrou" id="acVerrou" role="status" hidden></div>
+            <!-- Choix du type de formation retiré de l'écran : ODG est la seule formation du programme (menu conservé, masqué et présélectionné par js/accueil.js) -->
+            <div class="ac-champ ac-champ-sel" hidden>
+              <label class="ac-lbl" for="acFormation">Type de formation</label>
+              <select class="ac-sel" id="acFormation" autocomplete="off"></select>
+            </div>
+            <div class="ac-champ ac-champ-sel">
+              <label class="ac-lbl" for="acCode">Code</label>
+              <select class="ac-sel" id="acCode" autocomplete="off" disabled></select>
+            </div>
+            <div class="ac-champ ac-champ-sel">
+              <label class="ac-lbl" for="acStagiaire">Officier-élève à évaluer</label>
+              <select class="ac-sel" id="acStagiaire" autocomplete="off" disabled></select>
+            </div>
+            <!-- Situation : catégorie des MSP, actif après le choix d'un stagiaire ; la liste des MSP correspondantes suit, puis VALIDER (accueil.js) -->
+            <div class="ac-champ">
+              <label class="ac-lbl" for="acSituation">Situation</label>
+              <select class="ac-sel" id="acSituation" autocomplete="off" disabled></select>
+            </div>
+            <div class="ac-champ ac-msp" id="acMsp" hidden>
+              <div class="ac-lbl" id="acMspLbl">MSP disponibles<span class="ac-msp-nb" id="acMspNb"></span></div>
+              <ul class="ac-msp-liste" id="acMspListe" role="radiogroup" aria-labelledby="acMspLbl"></ul>
+            </div>
+            <div class="ac-champ ac-action">
+              <button type="button" class="btn btn-plein ac-valider" id="acValider" disabled>VALIDER</button>
+            </div>
+            <p class="ac-aide">Phase d'essai : pour les listes intégrées, seuls ODG et le premier code sont actifs (les 6 officiers-élèves de la liste du livret sont tous actifs). Les listes ajoutées par « +/- Liste officiers-élèves » sont toutes actives.</p>
+          </section>
+          <!-- Tiroir « Application mobile » : QR code vers la version mobile, version web uniquement (masqué en mobile et sur écran étroit par css/accueil.css).
+               Livré fermé, ouvert avec rebond après le chargement ; croix = fermer, poignée = rouvrir (accueil.js, initTiroir). Masqué avec la carte. -->
+          <aside class="ac-tiroir" id="acTiroir" data-ouvert="false" aria-label="Application mobile">
+            <div class="ac-tiroir-rail">
+              <div class="ac-tiroir-corps" id="acTiroirCorps">
+                <button type="button" class="tool ac-fermer" id="acTiroirFermer" title="Fermer" aria-label="Fermer le QR code de l'application mobile" aria-controls="acTiroirCorps">
+                  <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 6l12 12M18 6 6 18"/></svg>
+                </button>
+                <h2 class="ac-tiroir-titre">Application mobile</h2>
+                <img class="ac-tiroir-qr" src="images/qrcode-mobile.svg" width="144" height="144" alt="QR code : ouvre l'application mobile MSP (concepteur-msp.pages.dev/mobile/msp_mobile.html)">
+                <!-- Ouvre la fenêtre d'aide à l'installation (dlgInstall, gérée par accueil.js : initInstall) -->
+                <button type="button" class="ins-lien" id="acInstallBtn" aria-haspopup="dialog" aria-controls="dlgInstall">
+                  <img src="images/question.svg" alt="" width="20" height="20">
+                  <span>Installer la version mobile</span>
+                </button>
+              </div>
+              <button type="button" class="ac-tiroir-poignee" id="acTiroirPoignee" title="Afficher le QR code de l'application mobile" aria-label="Afficher le QR code de l'application mobile" aria-expanded="false" aria-controls="acTiroirCorps">
+                <!-- Pictogramme QR code -->
+                <svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="3" width="7" height="7" rx="1"/><rect x="14" y="3" width="7" height="7" rx="1"/><rect x="3" y="14" width="7" height="7" rx="1"/><path d="M14 14h3v3h-3zM20 14v1M14 20h1M18 20h3v-3"/></svg>
+              </button>
+            </div>
+          </aside>
+          </div>
+        </div>
+        <div class="sheet-sizer" id="sizer"><div class="sheet" id="sheet"></div></div>
+      </main>
+      <!-- Pied de page, sous la feuille (toutes les configurations) : zoom et pagination. Logique : app.js (zoomer, ajuster, go) -->
+      <footer class="pied" id="pied" aria-label="Zoom et pagination">
+        <div class="tg tb-bloc zoom" role="group" aria-label="Zoom">
+          <button type="button" class="tool" id="zoomOut" title="Zoom arrière" aria-label="Zoom arrière">
+            <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 12h14"/></svg>
+          </button>
+          <output id="zoomLbl" class="zoom-lbl" aria-live="polite">100 %</output>
+          <button type="button" class="tool" id="zoomIn" title="Zoom avant" aria-label="Zoom avant">
+            <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 12h14M12 5v14"/></svg>
+          </button>
+          <button type="button" class="tool" id="zoomFit" title="Ajuster à la taille de l'écran" aria-label="Ajuster à la taille de l'écran" aria-pressed="true">
+            <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 9V4h5M20 9V4h-5M4 15v5h5M20 15v5h-5"/></svg>
+          </button>
+        </div>
+
+        <nav class="pager tb-bloc" id="pager" aria-label="Pagination du document">
+          <button type="button" class="pager-btn" id="pagerFirst" title="Première page" aria-label="Première page">
+            <svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><polyline points="11 17 6 12 11 7"/><polyline points="18 17 13 12 18 7"/></svg>
+          </button>
+          <button type="button" class="pager-btn" id="pagerPrev" title="Page précédente, PageHaut" aria-label="Page précédente">
+            <svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><polyline points="15 18 9 12 15 6"/></svg>
+          </button>
+
+          <div class="pager-status">
+            <label class="sr-only" for="pagerInput">Numéro de page</label>
+            <input type="number" class="pager-input" id="pagerInput" value="1" min="1" inputmode="numeric">
+            <span class="pager-sep" aria-hidden="true">/</span>
+            <span class="pager-total" id="pagerTotal">1</span>
+          </div>
+
+          <button type="button" class="pager-btn" id="pagerNext" title="Page suivante, PageBas" aria-label="Page suivante">
+            <svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><polyline points="9 18 15 12 9 6"/></svg>
+          </button>
+          <button type="button" class="pager-btn" id="pagerLast" title="Dernière page" aria-label="Dernière page">
+            <svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><polyline points="13 17 18 12 13 7"/><polyline points="6 17 11 12 6 7"/></svg>
+          </button>
+        </nav>
+      </footer>
+    </div>
+
+    <aside class="sidebar" id="sidebar" aria-label="Colonne MSP : pages du document">
+      <div class="sb-head">
+        <div>
+          <div class="sb-title">MSP</div>
+          <div class="sb-count" id="count"></div>
+        </div>
+        <button type="button" class="btn sb-add" id="btnAjouter" title="Ajouter une page MSP vierge">
+          <svg viewBox="0 0 24 24" width="14" height="14" aria-hidden="true"><path d="M12 5v14M5 12h14" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round"/></svg>
+          <span>MSP</span>
+        </button>
+      </div>
+      <!-- Écriture des fiches dans le dossier de l'application : visible en conception uniquement (états gérés par app.js, majSync) -->
+      <div class="sb-sync" id="sbSync" data-etat="inconnu">
+        <span class="sb-sync-pt" aria-hidden="true"></span>
+        <span class="sb-sync-txt" id="sbSyncTxt" role="status"></span>
+        <button type="button" class="btn sb-sync-btn" id="sbSyncBtn" hidden></button>
+      </div>
+      <ol class="thumbs" id="thumbs"></ol>
+      <!-- Synthèse (fiche « Bilan ») : vignette fixe sous la liste, hors du pager. Visible seulement avec un stagiaire choisi dans le portail -->
+      <div class="synth" id="synth" hidden>
+        <div class="synth-titre">BILAN MSP</div>
+        <button type="button" class="thumb-btn" id="btnSynth" aria-label="Synthèse des MSP validées" title="Ouvrir la synthèse des MSP validées">
+          <span class="thumb-frame"><span class="thumb-scale" id="synthScale"></span></span>
+        </button>
+        <div class="synth-meta"><span class="thumb-num" id="synthNum">S</span><span class="thumb-title">Synthèse des MSP validées</span></div>
+      </div>
+    </aside>
+  </div>
+</div>
+
+<div class="sidebar-overlay"></div>
+
+<!-- Conteneurs techniques : impression (Ctrl+P) et rendu PDF, masqués à l'écran -->
+<div id="print-root" aria-hidden="true"></div>
+<div id="export-root" aria-hidden="true"></div>
+
+<div id="toast" class="toast" role="status" aria-live="polite"></div>
+<!-- État du stockage central (js/synchro.js, géré par app.js : majSynchro) -->
+<div class="sy" id="syncEtat" data-etat="inactif" role="status" hidden><span class="sy-pt" aria-hidden="true"></span><span class="sy-txt" id="syncTxt"></span></div>
+
+<dialog id="dlg" class="app-dlg" aria-labelledby="dlgMsg">
+  <form method="dialog">
+    <p id="dlgMsg"></p>
+    <div class="dlg-actions">
+      <button type="submit" value="cancel" class="btn">Annuler</button>
+      <button type="submit" value="ok" id="dlgOk" class="btn btn-plein">Confirmer</button>
+    </div>
+  </form>
+</dialog>
+
+<!-- Conditions de validation d'une MSP : état de chaque élément requis (géré par app.js : afficherConditionsValidation) -->
+<dialog id="dlgValid" class="app-dlg dlg-valid" aria-labelledby="dlgValidTitre">
+  <form method="dialog">
+    <h2 id="dlgValidTitre" class="dlg-titre" tabindex="-1">Validation impossible</h2>
+    <p class="valid-intro">Pour valider cette MSP, les éléments suivants doivent être renseignés :</p>
+    <ul id="dlgValidListe" class="valid-liste"></ul>
+    <div class="dlg-actions">
+      <button type="submit" class="btn btn-plein" id="dlgValidOk" autofocus>Compris</button>
+    </div>
+  </form>
+</dialog>
+
+<!-- Fenêtre de lien : adresse et texte affiché (zone « Ressources réglementaires » uniquement, géré par editor.js) -->
+<dialog id="dlgLien" class="app-dlg dlg-lien" aria-labelledby="dlgLienTitre">
+  <form method="dialog" novalidate>
+    <h2 id="dlgLienTitre" class="dlg-titre">Insérer un lien</h2>
+    <label class="lien-lbl" for="lienUrl">Adresse</label>
+    <input type="text" id="lienUrl" class="lien-champ" inputmode="url" autocomplete="off" spellcheck="false" maxlength="2000" placeholder="https://www.legifrance.gouv.fr/...">
+    <label class="lien-lbl" for="lienTexte">Texte affiché</label>
+    <input type="text" id="lienTexte" class="lien-champ" autocomplete="off" maxlength="300" placeholder="Ex. Art. L134-1">
+    <p id="lienErr" class="lien-err" role="alert" hidden></p>
+    <div class="dlg-actions">
+      <button type="button" class="btn" id="lienRetirer" hidden>Retirer le lien</button>
+      <button type="button" class="btn" id="lienAnnuler">Annuler</button>
+      <button type="submit" class="btn btn-plein" id="lienOk">Valider</button>
+    </div>
+  </form>
+</dialog>
+
+<!-- Fenêtre d'export PDF : choix unique du contenu (radios natifs rendus en interrupteurs, logique : app.js, ouvrirExport) -->
+<dialog id="dlgExport" class="app-dlg dlg-export" aria-labelledby="dlgExportTitre">
+  <div class="dlg-head">
+    <h2 id="dlgExportTitre" class="dlg-titre" tabindex="-1" autofocus><img class="dlg-ico" src="images/exporter.svg" alt="">Exporter PDF</h2>
+    <button type="button" class="tool dlg-x" id="dlgExportX" title="Fermer" aria-label="Fermer">
+      <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 6l12 12M18 6 6 18"/></svg>
+    </button>
+  </div>
+  <div class="exp-choix">
+    <div class="exp-card" id="expCardPdf">
+      <p class="exp-desc exp-intro" id="expIntro">Document PDF au format A4 paysage, une page par MSP</p>
+      <fieldset class="exp-portee" id="expPortee" aria-describedby="expIntro">
+        <legend class="sr-only">Contenu à exporter en PDF</legend>
+        <label class="exp-opt">
+          <span class="exp-sw"><input type="radio" name="expPortee" value="courante"><span class="exp-sw-ui" aria-hidden="true"></span></span>
+          <span class="exp-nom">MSP - page en cours</span>
+        </label>
+        <!-- Options du bilan : masquées sans stagiaire (conception), inactives sans MSP validée -->
+        <label class="exp-opt" id="expOptBilan">
+          <span class="exp-sw"><input type="radio" name="expPortee" value="bilan"><span class="exp-sw-ui" aria-hidden="true"></span></span>
+          <span class="exp-nom">Bilan</span><span class="exp-nb" id="expNbBilan"></span>
+        </label>
+        <label class="exp-opt">
+          <span class="exp-sw"><input type="radio" name="expPortee" value="toutes"><span class="exp-sw-ui" aria-hidden="true"></span></span>
+          <span class="exp-nom">Toutes les MSP</span><span class="exp-nb" id="expNbToutes"></span>
+        </label>
+        <label class="exp-opt" id="expOptValidees">
+          <span class="exp-sw"><input type="radio" name="expPortee" value="validees-bilan"><span class="exp-sw-ui" aria-hidden="true"></span></span>
+          <span class="exp-nom">MSP évaluées + Bilan</span><span class="exp-nb" id="expNbValidees"></span>
+        </label>
+      </fieldset>
+    </div>
+  </div>
+  <button type="button" class="exp-valider" id="expValider" disabled>Valider</button>
+</dialog>
+
+<!-- Fenêtre « +/- Liste stagiaires » : onglet « + Nouvelle liste » (3 étapes : formation, fichier CSV, aperçu puis import)
+     et onglet « Listes existantes » (tableau avec icône d'action par ligne, ou ligne sélectionnée puis bouton « - Supprimer une liste »).
+     Logique : js/modale-listes.js, styles : css/accueil.css -->
+<dialog id="dlgListes" class="app-dlg dlg-listes" aria-labelledby="dlgListesTitre">
+  <div class="dlg-head dl-head">
+    <!-- Même icône que le bouton « +/- Liste stagiaires » du header, en blanc -->
+    <span class="dl-badge" aria-hidden="true"><img src="images/importer.svg" alt=""></span>
+    <div class="dl-titres">
+      <h2 id="dlgListesTitre" class="dlg-titre" tabindex="-1" autofocus>Listes officiers-élèves</h2>
+      <p class="dl-sous">Proposées dans «&nbsp;Évaluer un officier-élève&nbsp;» avec toutes les MSP publiées</p>
+    </div>
+    <button type="button" class="tool dlg-x" id="dlgListesX" title="Fermer" aria-label="Fermer">
+      <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 6l12 12M18 6 6 18"/></svg>
+    </button>
+  </div>
+
+  <!-- Onglets segmentés (la pastille glisse sous l'onglet actif : attribut data-i) -->
+  <div class="dl-seg" role="tablist" aria-label="Listes officiers-élèves" data-i="0">
+    <span class="dl-pill" aria-hidden="true"></span>
+    <button type="button" role="tab" id="dlOngletAjout" aria-controls="dlPaneAjout" aria-selected="true" data-i="0">+ Nouvelle liste</button>
+    <button type="button" role="tab" id="dlOngletListes" aria-controls="dlPaneListes" aria-selected="false" tabindex="-1" data-i="1">Listes existantes<span class="dl-cnt" id="dlNb">0</span></button>
+  </div>
+
+  <!-- Onglet 1 : nouvelle liste -->
+  <section class="dl-pane" id="dlPaneAjout" role="tabpanel" aria-labelledby="dlOngletAjout">
+    <div class="dl-step dl-cur" id="dlEtape1">
+      <span class="dl-num" aria-hidden="true">1</span>
+      <div class="dl-corps">
+        <h3 class="dl-st">Créer une formation</h3>
+        <div class="dl-grille">
+          <div class="ac-champ">
+            <label class="ac-lbl" for="dlSigle">Sigle</label>
+            <input class="ac-in dl-maj" id="dlSigle" type="text" maxlength="20" autocomplete="off" spellcheck="false" placeholder="ex. CDG">
+          </div>
+          <div class="ac-champ">
+            <label class="ac-lbl" for="dlLibelle">Libellé de la formation</label>
+            <input class="ac-in" id="dlLibelle" type="text" maxlength="100" autocomplete="off" placeholder="ex. Chef de Groupe">
+          </div>
+          <div class="ac-champ">
+            <label class="ac-lbl" for="dlCode">Code session</label>
+            <input class="ac-in" id="dlCode" type="text" maxlength="40" autocomplete="off" spellcheck="false" placeholder="ex. F-CDG-2026-06">
+          </div>
+        </div>
+      </div>
+    </div>
+    <div class="dl-step" id="dlEtape2">
+      <span class="dl-num" aria-hidden="true">2</span>
+      <div class="dl-corps">
+        <h3 class="dl-st">Déposer la liste des officiers (format CSV)</h3>
+        <div class="dl-depot-ligne">
+          <!-- Zone de dépôt : clic ou glisser-déposer (modale-listes.js, surDepot) -->
+          <button type="button" class="dl-drop" id="dlDepot" aria-describedby="dlDepotAide">
+            <span class="dl-drop-ic" aria-hidden="true"><svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4M17 8l-5-5-5 5M12 3v12"/></svg></span>
+            <span class="dl-drop-txt">
+              <b id="dlDepotNom">Glisser le fichier ici ou cliquer</b>
+              <small id="dlDepotAide">CSV sans en-tête, 3 colonnes, séparateur ; , ou tabulation</small>
+            </span>
+          </button>
+          <!-- Exemple du fichier attendu, présenté comme dans Excel : colonne A grade, B prénom, C nom, sans ligne d'en-tête -->
+          <figure class="dl-xl-fig">
+          <table class="dl-xl" aria-label="Exemple de fichier attendu">
+            <thead><tr><th scope="col"><span class="sr-only">Ligne</span></th><th scope="col">A</th><th scope="col">B</th><th scope="col">C</th></tr></thead>
+            <tbody>
+              <tr><th scope="row">1</th><td>CNE</td><td>Nathalie</td><td>ANDRE</td></tr>
+              <tr><th scope="row">2</th><td>LTN</td><td>Aurélien</td><td>DUPOND</td></tr>
+            </tbody>
+          </table>
+          <figcaption>Grades reconnus : LTN (Lieutenant(e)), CNE (Capitaine)</figcaption>
+          </figure>
+        </div>
+        <input type="file" id="dlFichier" accept=".csv,.txt,text/csv,text/plain" hidden>
+      </div>
+    </div>
+    <div class="dl-step" id="dlEtape3">
+      <span class="dl-num" aria-hidden="true">3</span>
+      <div class="dl-corps">
+        <h3 class="dl-st">Vérifier et importer</h3>
+        <div class="dl-apercu" id="dlApercu" hidden>
+          <div class="dl-chips" id="dlChips"></div>
+          <div class="dl-ap-tbl"><table><caption class="sr-only">Officiers-élèves lus dans le fichier</caption><tbody id="dlApercuCorps"></tbody></table></div>
+        </div>
+        <div class="dl-action">
+          <button type="button" class="btn btn-plein dl-btn" id="dlImporter" disabled>Importer la liste</button>
+          <p class="dl-statut" id="dlStatutAjout" role="status" aria-live="polite"></p>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- Onglet 2 : listes existantes -->
+  <section class="dl-pane" id="dlPaneListes" role="tabpanel" aria-labelledby="dlOngletListes" hidden>
+    <!-- Recherche et filtre de visibilité (modale-listes.js, rendreListes) -->
+    <div class="dl-barre">
+      <div class="dl-recherche">
+        <svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><circle cx="11" cy="11" r="7"/><path d="m21 21-4.3-4.3"/></svg>
+        <input class="ac-in" id="dlRecherche" type="search" autocomplete="off" placeholder="Rechercher une formation, un code…" aria-label="Rechercher une liste">
+      </div>
+      <div class="dl-filtre" id="dlFiltre" role="group" aria-label="Filtrer par visibilité">
+        <button type="button" data-f="toutes" aria-pressed="true">Toutes</button>
+        <button type="button" data-f="visibles" aria-pressed="false">Visibles</button>
+        <button type="button" data-f="masquees" aria-pressed="false">Masquées</button>
+      </div>
+    </div>
+    <div class="dl-tw">
+      <table class="dl-tab">
+        <caption class="sr-only">Listes existantes</caption>
+        <thead><tr><th scope="col">Sigle</th><th scope="col">Formation</th><th scope="col">Code</th><th scope="col">Effectif</th><th scope="col">Origine</th><th scope="col" class="dl-ac">Visibilité</th><th scope="col" class="dl-ac"><span class="sr-only">Supprimer</span></th></tr></thead>
+        <!-- Chaque ligne porte ses actions : bascule Visible / Masquée, poubelle (liste importée) ou cadenas (liste intégrée) -->
+        <tbody id="dlListes"></tbody>
+      </table>
+    </div>
+    <div class="dl-pied">
+      <p class="dl-compte" id="dlCompte"></p>
+      <p class="dl-statut" id="dlStatutRetrait" role="status" aria-live="polite"></p>
+    </div>
+  </section>
+</dialog>
+
+<!-- Fenêtre « Installer la version mobile » : deux onglets (Android, iPhone / iPad) avec une capture chacun (logique : js/accueil.js, initInstall ; styles : css/accueil.css) -->
+<dialog id="dlgInstall" class="app-dlg dlg-install" aria-label="Installer la version mobile">
+  <button type="button" class="ins-fermer" id="insFermer" aria-label="Fermer la notice d'installation">
+    <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 6l12 12M18 6 6 18"/></svg>
+  </button>
+  <div class="ins-onglets" role="tablist" aria-label="Système du téléphone">
+    <button type="button" class="ins-onglet" role="tab" id="insOngAndroid" aria-selected="true" aria-controls="insPanAndroid"><img src="images/android.svg" alt="" width="18" height="18"><span>Android</span></button>
+    <button type="button" class="ins-onglet" role="tab" id="insOngIos" aria-selected="false" aria-controls="insPanIos" tabindex="-1"><img src="images/ios.svg" alt="" width="18" height="18"><span>iPhone / iPad</span></button>
+  </div>
+  <section class="ins-panneau" role="tabpanel" id="insPanAndroid" aria-labelledby="insOngAndroid" tabindex="0">
+    <p><span class="ins-nav">Chrome</span>Si l'invite d'installation apparaît, touchez directement <b>«&nbsp;Installer&nbsp;»</b>. Sinon, suivez ces 3 étapes.</p>
+    <img src="images/onglet_android.png" width="1500" height="620" loading="lazy" decoding="async"
+         alt="Trois captures d'écran Android : 1, les trois points en haut à droite de Chrome ; 2, la ligne « Installer et créer un raccourci » ; 3, le bouton « Installer »">
+  </section>
+  <section class="ins-panneau" role="tabpanel" id="insPanIos" aria-labelledby="insOngIos" tabindex="0" hidden>
+    <p><span class="ins-nav">Safari</span>Ouvrez le site dans Safari, touchez <span class="ins-num">1</span>&nbsp;<b>«&nbsp;Partager&nbsp;»</b>, puis <span class="ins-num">2</span>&nbsp;<b>«&nbsp;Sur l'écran d'accueil&nbsp;»</b> et enfin <span class="ins-num">3</span>&nbsp;<b>«&nbsp;Ajouter&nbsp;»</b>.</p>
+    <img src="images/onglet_ios.png" width="1500" height="620" loading="lazy" decoding="async"
+         alt="Trois captures d'écran iPhone : 1, le bouton Partager de Safari ; 2, la ligne « Sur l'écran d'accueil » ; 3, le bouton « Ajouter »">
+  </section>
+</dialog>
+
+<input type="file" id="fichier" accept=".json,application/json" hidden>
+
+<script src="js/lib/html2canvas.min.js"></script>
+<script src="js/lib/jspdf.umd.min.js"></script>
+<script src="js/logo-data.js?v=20261231h"></script>
+<script src="js/data-modele.js?v=20261231h"></script>
+<script src="js/listes.js?v=20261231h"></script>
+<script src="js/data-portail.js?v=20261231h"></script>
+<script src="js/contexte.js?v=20261231h"></script>
+<script src="js/data-fiches.js?v=20261231h"></script>
+<script src="js/sanitize.js?v=20261231h"></script>
+<script src="js/model.js?v=20261231h"></script>
+<script src="js/bibliotheque.js?v=20261231h"></script>
+<script src="js/page.js?v=20261231h"></script>
+<script src="js/synthese.js?v=20261231h"></script>
+<script src="js/bilan-livret.js?v=20261231h"></script>
+<script src="js/editor.js?v=20261231h"></script>
+<script src="js/export.js?v=20261231h"></script>
+<script src="js/accueil.js?v=20261231h"></script>
+<script src="js/combo-stagiaire.js?v=20261231h"></script>
+<script src="js/modale-listes.js?v=20261231h"></script>
+<script src="js/app.js?v=20261231h"></script>
+</body>
+</html>

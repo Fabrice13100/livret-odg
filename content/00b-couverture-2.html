@@ -1,0 +1,63 @@
+<section class="page print-only" id="cv2" data-kind="cover" data-nav="identite">
+  <!-- Page 2 : fiche d'identité de l'officier (identité du portail en lecture seule, saisies, photo, dates de formation).
+       Photo à gauche avec le bouton Importer dessous, rubrique Identité à droite ; dessous, Situation, Contact et Formation sur toute la largeur utile (lignes en flex).
+       Validé puis verrouillé par le stagiaire (data-val="n0-app"). Le header (logo) et le pied (numéro, adresse) sont posés par js/app.js.
+       Les clés data-k, data-sync, data-age, data-photo-* sont lues par js/app.js : ne pas les renommer.
+       Les blocs Ensosp, Sdis et Partie apprenant (et la page 3) sont archivés dans archives_livret_CDG/. -->
+  <div class="fp" data-val="n0-app">
+    <div class="fp-title"><small>Livret individuel de formation</small><h2>Identité de l’Officier</h2></div>
+    <div class="fp-top">
+      <div class="fp-ph">
+        <div class="fp-photo"><img data-photo-stagiaire src="images/identite.jpg" alt="Photo d’identité de l’Officier"></div>
+        <label class="btn btn-icone fp-imp chrome" data-photo-btn>
+          <img src="images/import.svg" alt="" width="14" height="14">
+          <span>Importer</span>
+          <input type="file" accept="image/*" data-photo-in aria-label="Importer la photo d’identité">
+        </label>
+      </div>
+      <div class="card fp-fields">
+        <div class="fp-sec">
+          <h3>Identité</h3>
+          <div class="fp-id">
+            <div class="f fp-c8"><span>Nom - Prénom</span><div class="v fv-ro"><b data-sync="nom"></b> <span data-sync="prenom"></span></div></div>
+            <div class="f fp-c4"><span>Grade</span><div class="v fv-ro"><span data-sync="grade"></span></div></div>
+            <div class="f fp-c6"><span>Date de naissance</span><div class="dtw"><input class="v" type="date" data-k="naissance" aria-label="Date de naissance"><span class="v dt-print" aria-hidden="true"></span></div></div>
+            <div class="f fp-c3"><span class="nw">Age</span><div class="v fv-ro fp-n2" data-age aria-label="Âge (calculé d’après la date de naissance)"></div></div>
+            <div class="f fp-c3"><span class="nw">Ancienneté SP</span><input class="v fp-n2" type="text" inputmode="numeric" maxlength="2" data-k="anciennete" data-chiffres aria-label="Ancienneté sapeur-pompier, en années"></div>
+          </div>
+        </div>
+      </div>
+    </div>
+    <!-- Rubriques Situation, Contact, Formation : pleine largeur utile de la page (sous la photo), champs de chaque ligne en flex -->
+    <div class="card fp-fields fp-bas">
+      <div class="fp-sec">
+        <h3>Situation</h3>
+        <div class="fp-flex">
+          <div class="f fp-x"><span>Statut</span><div class="v" contenteditable="true" data-k="statut"></div></div>
+          <div class="f fp-x"><span>SDIS</span><div class="v" contenteditable="true" data-k="sdis"></div></div>
+          <div class="f fp-x"><span>Centre / service</span><div class="v" contenteditable="true" data-k="centre"></div></div>
+        </div>
+      </div>
+      <div class="fp-sec">
+        <h3>Contact</h3>
+        <div class="fp-flex">
+          <div class="f fp-x"><span>Téléphone</span><div class="v" contenteditable="true" data-k="tel" data-ph="06 00 00 00 00"></div></div>
+          <div class="f fp-x2"><span>Email</span><div class="v" contenteditable="true" data-k="mail" data-ph="prenom.nom@…" data-defaut="mail"></div></div>
+        </div>
+      </div>
+      <div class="fp-sec">
+        <h3>Formation</h3>
+        <div class="fp-flex">
+          <div class="f fp-x"><span>Référence formaltis</span><div class="v" contenteditable="true" data-k="session"></div></div>
+          <div class="f fp-x"><span>Formation du</span><div class="dtw"><input class="v" type="date" data-k="du" aria-label="Date de début de formation"><span class="v dt-print" aria-hidden="true"></span></div></div>
+          <div class="f fp-x"><span>au</span><div class="dtw"><input class="v" type="date" data-k="au" aria-label="Date de fin de formation"><span class="v dt-print" aria-hidden="true"></span></div></div>
+        </div>
+      </div>
+    </div>
+    <div class="val-bar val-eval fiche-val">
+      <p class="val-stamp" data-stamp="n0-app" role="status" aria-live="polite">Fiche non validée par l’officier-élève.</p>
+      <button type="button" class="btn chrome" data-unlock="n0-app" title="Déverrouiller la fiche de l’officier-élève (responsable pédagogique)" aria-label="Déverrouiller la fiche de l’officier-élève (responsable pédagogique)" hidden>Déverrouiller</button>
+      <button type="button" class="btn btn-plein chrome" data-validate="n0-app">Valider ma fiche</button>
+    </div>
+  </div>
+</section>

@@ -1,0 +1,76 @@
+/* ==========================================================================
+   Livret de formation ODG v2 : portail (index.html), sélection du rôle puis du stagiaire.
+   ========================================================================== */
+
+:root {
+  --lf-navy: var(--c-primary, #141460);
+  --lf-yellow: var(--c-yellow, #fbd600);
+  --lf-text-h: #6b6b68;
+  --lf-border: rgba(20, 20, 96, 0.14);
+  --lf-shadow: 0 1px 3px rgba(0, 0, 0, 0.06), 0 1px 8px rgba(0, 0, 0, 0.03);
+}
+
+/* ---------- 1. Portail (index.html), repris de la maquette livret_formation.css ---------- */
+body.lf-portal {
+  margin: 0;
+  min-height: 100vh;
+  display: flex;
+  flex-direction: column;
+  background: var(--c-background-section, #f6f6f9);
+  color: var(--c-text, #02121c);
+  font-family: var(--font-main);
+  font-size: 15px;
+  line-height: 1.65;
+}
+.lf-portal *, .lf-portal *::before, .lf-portal *::after { box-sizing: border-box; }
+.lf-header {
+  display: grid;
+  grid-template-columns: 1fr auto 1fr;
+  align-items: center;
+  gap: 16px;
+  padding: 14px 28px;
+  background: #fff;
+  border-bottom: 1px solid var(--lf-border);
+}
+.lf-logo { display: block; justify-self: start; width: auto; height: 46px; }
+.lf-title { margin: 0; justify-self: center; text-align: center; font-size: 19px; font-weight: 700; letter-spacing: 0.02em; color: var(--lf-navy); }
+.lf-subtitle { display: block; font-size: 13px; font-weight: 600; color: var(--lf-text-h); }
+.lf-main { flex: 1 0 auto; width: 100%; max-width: 1000px; margin: 0 auto; padding: 40px 28px; }
+.lf-intro { max-width: 720px; margin: 0 0 24px; font-size: 13px; line-height: 1.7; color: #5a5a57; }
+.lf-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(240px, 1fr)); gap: 24px; align-items: start; }
+.lf-portal .sec-lbl { margin-bottom: 9px; font-size: 12px; font-weight: 600; letter-spacing: 0.07em; text-transform: uppercase; color: var(--lf-text-h); }
+.lf-portal .card { padding: 16px 18px; background: #fff; border: 1px solid var(--lf-border); border-radius: 12px; box-shadow: var(--lf-shadow); }
+.lf-portal .fh { display: block; margin-top: 6px; font-size: 11px; font-style: italic; color: var(--lf-text-h); }
+.lf-portal .fi {
+  width: 100%;
+  padding: 9px 12px;
+  font: inherit;
+  font-size: 13px;
+  color: var(--c-text, #02121c);
+  background: #fff;
+  border: 1px solid rgba(0, 0, 0, 0.18);
+  border-radius: 8px;
+  transition: border-color 0.15s;
+}
+.lf-portal .fi:focus { outline: none; border-color: var(--lf-navy); box-shadow: 0 0 0 3px var(--lf-yellow); }
+.lf-portal .fi:disabled { background: #eeeeec; color: var(--lf-text-h); cursor: not-allowed; }
+.lf-portal select.fi { cursor: pointer; }
+.lf-footer {
+  display: flex;
+  flex-wrap: wrap;
+  flex-shrink: 0;
+  align-items: center;
+  justify-content: space-between;
+  gap: 16px;
+  padding: 14px 28px;
+  background: #fff;
+  border-top: 1px solid var(--lf-border);
+  font-size: 11px;
+  color: var(--lf-text-h);
+}
+.lf-footer-addr { line-height: 1.6; }
+.lf-rgpd { display: flex; flex-shrink: 0; align-items: center; gap: 5px; font-size: 10px; font-weight: 600; letter-spacing: 0.04em; }
+.lf-rgpd svg { width: 13px; height: 13px; }
+
+/* Mention du démonstrateur (portail) */
+.lf-mention { max-width: 720px; margin: 22px 0 0; text-align: left; font-size: 12.5px; line-height: 1.5; color: #5b6675; }

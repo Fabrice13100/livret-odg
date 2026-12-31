@@ -1,0 +1,19 @@
+{
+  "id": "/msp-mobile",
+  "name": "Concepteur MSP : évaluation (ENSOSP)",
+  "short_name": "MSP ENSOSP",
+  "description": "Évaluation des mises en situation professionnelle (MSP) des officiers, ENSOSP.",
+  "lang": "fr",
+  "dir": "ltr",
+  "start_url": "./msp_mobile.html",
+  "scope": "./",
+  "display": "standalone",
+  "orientation": "any",
+  "background_color": "#0f2435",
+  "theme_color": "#0f2435",
+  "icons": [
+    { "src": "icons/icon-192.png", "sizes": "192x192", "type": "image/png", "purpose": "any" },
+    { "src": "icons/icon-512.png", "sizes": "512x512", "type": "image/png", "purpose": "any" },
+    { "src": "icons/icon-maskable-512.png", "sizes": "512x512", "type": "image/png", "purpose": "maskable" }
+  ]
+}

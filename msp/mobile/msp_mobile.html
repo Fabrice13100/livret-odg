@@ -1,0 +1,175 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<meta name="robots" content="noindex, nofollow">
+<!-- Politique de sécurité (reprise par _headers) : aucun script ni style externe, connexions réseau limitées à ce site
+     (API /api/sync du stockage central, précache du service worker). -->
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self'; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob:; font-src 'self'; connect-src 'self'; manifest-src 'self'; worker-src 'self'; media-src 'self' blob:; object-src 'none'; base-uri 'none'; form-action 'none'">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="theme-color" content="#0f2435">
+<meta name="color-scheme" content="light">
+<meta name="description" content="Évaluation des mises en situation professionnelle (MSP) des officiers, ENSOSP.">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-title" content="MSP ENSOSP">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<title>Concepteur MSP · Évaluation</title>
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="icon" type="image/png" sizes="192x192" href="icons/icon-192.png">
+<link rel="apple-touch-icon" href="icons/apple-touch-icon.png">
+<link rel="stylesheet" href="../css/fonts.css">
+<link rel="stylesheet" href="css/mobile.css">
+</head>
+<body>
+
+<div class="scr" id="app" data-screen="home">
+
+  <header class="top" id="top">
+    <button type="button" class="ib ib-home on" id="btnHome" data-act="home" aria-label="Accueil : choisir l'officier à évaluer" aria-current="page">
+      <svg viewBox="0 0 800 800" aria-hidden="true"><path d="M50,300v450h250v-200c0-55.2,44.8-100,100-100s100,44.8,100,100v200h250v-450L400,0,50,300Z"/></svg>
+    </button>
+    <div class="top-ctx"><div class="top-k" id="topK"></div><div class="top-t" id="topT"></div></div>
+    <span class="top-lock" id="topLock" role="img" aria-label="MSP validée" hidden><svg viewBox="0 0 71.4 100" aria-hidden="true"><path fill-rule="evenodd" d="M7.1,39.3h57.1c3.9,0,7.1,3.2,7.1,7.1v46.4c0,3.9-3.2,7.1-7.1,7.1H7.1c-3.9,0-7.1-3.2-7.1-7.1v-46.4c0-3.9,3.2-7.1,7.1-7.1ZM39.3,70.4v8.1c0,2-1.6,3.6-3.6,3.6s-3.6-1.6-3.6-3.6v-8.1c-3.4-2-4.6-6.3-2.6-9.8,2-3.4,6.3-4.6,9.8-2.6,3.4,2,4.6,6.3,2.6,9.8-.6,1.1-1.5,2-2.6,2.6ZM53.6,39.3v-10.7c0-9.9-8-17.9-17.9-17.9s-17.9,8-17.9,17.9v10.7H7.1v-10.7C7.1,12.8,19.9,0,35.7,0s28.6,12.8,28.6,28.6v10.7h-10.7Z"/></svg></span>
+    <span class="top-sync" id="topSync" data-etat="inactif" role="img" aria-label="Synchronisation inactive" title="Synchronisation inactive"></span>
+    <div class="top-cnt" id="topCnt"></div>
+    <button type="button" class="ib" id="btnMenu" data-act="menu" aria-label="Ouvrir le menu de la MSP" aria-haspopup="dialog" title="Menu des MSP (indisponible hors d'une MSP)">
+      <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 6h16M4 12h16M4 18h16"/></svg>
+    </button>
+  </header>
+
+  <nav class="seg" id="seg" aria-label="Avancement dans la MSP"></nav>
+
+  <main class="stage" id="stage">
+    <h1 class="sr-only">Concepteur MSP, évaluation d'un officier</h1>
+
+    <!-- Accueil : choix de l'officier dans une liste de stagiaires reçue de la version web -->
+    <div class="home" id="home">
+      <div class="home-in">
+        <div class="ac-logo"><img src="images/logo-couleur.png" width="320" height="162" alt="ENSOSP, École nationale supérieure des officiers de sapeurs-pompiers"></div>
+        <section class="ac-carte" aria-labelledby="acTitre">
+          <h2 class="ac-titre" id="acTitre">
+            <svg class="ac-ico" viewBox="0 0 24 24" aria-hidden="true"><circle cx="9" cy="8" r="3.2"/><path d="M3 20.5v-1.3a4.8 4.8 0 0 1 4.8-4.8h2.4a4.8 4.8 0 0 1 4.8 4.8v1.3"/><path d="M15.6 5.2a3 3 0 0 1 0 5.6"/><path d="M18.6 14.8a4.8 4.8 0 0 1 2.4 4.4v1.3"/></svg>Évaluer un officier-élève
+          </h2>
+          <!-- Évaluation verrouillée (ouverte depuis le livret) ou bloquée : texte écrit par js/mobile.js (majVerrou) -->
+          <div class="ac-verrou" id="acVerrou" role="status" hidden></div>
+          <p class="ac-vide" id="acVide" role="status" hidden>Aucune liste d’officiers-élèves sur cet appareil. Les listes sont créées dans la version web et reçues ici par synchronisation.</p>
+          <button type="button" class="ac-btn2 ac-charger" id="btnLoad" data-act="syncNow" hidden>Charger les listes</button>
+          <div class="ac-champ"><label class="lbl" for="selF">Type de formation</label><select class="ac-sel" id="selF" autocomplete="off"></select></div>
+          <div class="ac-champ"><label class="lbl" for="selC">Code</label><select class="ac-sel" id="selC" autocomplete="off" disabled></select></div>
+          <div class="ac-champ"><label class="lbl" for="selS">Officier-élève à évaluer</label><select class="ac-sel" id="selS" autocomplete="off" disabled></select></div>
+          <!-- Situation : catégorie des MSP, active après le choix du stagiaire ; filtre la liste des MSP (mobile.js, fillSit) -->
+          <div class="ac-champ"><label class="lbl" for="selSit">Situation</label><select class="ac-sel" id="selSit" autocomplete="off" disabled></select></div>
+          <!-- MSP : liste des MSP de la situation choisie, affichée dès le choix de la situation, comme la version web (mobile.js, fillMsp) ; « Valider » ouvre directement la MSP -->
+          <div class="ac-champ ac-msp" id="acMsp" hidden>
+            <div class="lbl" id="acMspLbl">MSP disponibles<span class="ac-msp-nb" id="acMspNb"></span></div>
+            <ul class="ac-msp-liste" id="acMspListe" role="radiogroup" aria-labelledby="acMspLbl"></ul>
+          </div>
+          <!-- Bouton masqué (maquette) : retirer l'attribut hidden pour le réafficher. Icône : images/importer.svg -->
+          <button type="button" class="ac-btn2" data-act="goImport" hidden><svg class="ico-fill" viewBox="0 0 800 800" aria-hidden="true"><path fill-rule="evenodd" d="M700,450c27.6,0,50,22.4,50,50v150c0,55.2-44.8,100-100,100H150c-55.2,0-100-44.8-100-100v-150c0-27.6,22.4-50,50-50s50,22.4,50,50v150h500v-150c0-27.6,22.4-50,50-50ZM400,50c27.6,0,50,22.4,50,50v229.3l64.6-64.6c19.5-19.5,51.2-19.5,70.7,0,19.5,19.5,19.5,51.2,0,70.7l-185.4,185.4-185.4-185.4c-19.5-19.5-19.5-51.2,0-70.7,19.5-19.5,51.2-19.5,70.7,0l64.6,64.6V100c0-27.6,22.4-50,50-50Z"/></svg>Importer des données</button>
+          <p class="ac-aide">Les listes viennent de la version web. Les saisies sont conservées sur cet appareil et synchronisées dès que la connexion le permet.</p>
+        </section>
+      </div>
+    </div>
+
+    <!-- Import : synchronisation avec la version web, dossier d'un stagiaire (JSON), listes présentes, installation -->
+    <div class="imp" id="imp">
+      <div class="imp-in">
+        <h2 class="tab" id="impTitle" tabindex="-1"><svg class="ico-fill" viewBox="0 0 800 800" aria-hidden="true"><path fill-rule="evenodd" d="M700,450c27.6,0,50,22.4,50,50v150c0,55.2-44.8,100-100,100H150c-55.2,0-100-44.8-100-100v-150c0-27.6,22.4-50,50-50s50,22.4,50,50v150h500v-150c0-27.6,22.4-50,50-50ZM400,50c27.6,0,50,22.4,50,50v229.3l64.6-64.6c19.5-19.5,51.2-19.5,70.7,0,19.5,19.5,19.5,51.2,0,70.7l-185.4,185.4-185.4-185.4c-19.5-19.5-19.5-51.2,0-70.7,19.5-19.5,51.2-19.5,70.7,0l64.6,64.6V100c0-27.6,22.4-50,50-50Z"/></svg><span>Importer des données</span></h2>
+
+        <section class="imp-bloc" aria-labelledby="impH1">
+          <h3 id="impH1">Synchronisation avec la version web</h3>
+          <p>Les listes d’officiers-élèves sont créées dans la version web et reçues ici automatiquement. Les saisies sont enregistrées sur cet appareil, puis envoyées dès que la connexion le permet.</p>
+          <button type="button" class="imp-btn" id="btnSync" data-act="syncNow">Synchroniser maintenant</button>
+          <p class="imp-res" id="syncRes" role="status"></p>
+        </section>
+
+        <section class="imp-bloc" aria-labelledby="impH2">
+          <h3 id="impH2">Dossier d’un officier-élève (JSON)</h3>
+          <p>Fichier enregistré depuis la version web ou depuis cette application. Les saisies (niveaux, observations, formateur, validation) sont reprises. Le contenu des MSP reste celui de la bibliothèque. La liste d’officiers-élèves correspondante doit déjà être présente sur cet appareil.</p>
+          <button type="button" class="imp-btn" id="btnJson" data-act="pickJson">Choisir le fichier JSON</button>
+          <input type="file" id="fileJson" accept=".json,application/json" hidden>
+          <p class="imp-res" id="jsonRes" role="status"></p>
+        </section>
+
+        <section class="imp-bloc" aria-labelledby="impH3">
+          <h3 id="impH3">Listes reçues de la version web</h3>
+          <ul class="imp-liste" id="impListes"></ul>
+          <p class="imp-res" id="listeVide" hidden>Aucune liste reçue pour le moment.</p>
+        </section>
+
+        <section class="imp-bloc" id="impInstall" aria-labelledby="impH4">
+          <h3 id="impH4">Installation sur l'écran d'accueil</h3>
+          <p id="impInstallTxt"></p>
+          <button type="button" class="imp-btn" id="btnInstall" data-act="install" hidden>Installer l'application</button>
+        </section>
+      </div>
+    </div>
+
+    <div class="track" id="track"></div>
+  </main>
+
+  <footer class="bar" id="bar" aria-label="Navigation entre les étapes">
+    <button type="button" class="b-prev" id="btnPrev" data-act="prev"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M15 18l-6-6 6-6"/></svg><span>Précédent</span></button>
+    <button type="button" class="b-next" id="btnNext" data-act="next"><span class="b-tx"><small id="nextHint"></small><strong id="nextLabel"></strong></span><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M9 18l6-6-6-6"/></svg></button>
+  </footer>
+  <footer class="bar bar-home" id="barHome" aria-label="Validation du choix de l'officier et de la MSP">
+    <button type="button" class="b-valid" id="btnStart" data-act="start" aria-disabled="true">Valider</button>
+  </footer>
+
+  <div class="scrim" id="scrim" data-act="closeMenu"></div>
+  <div class="drawer" id="drawer" role="dialog" aria-modal="true" aria-label="Menu de la MSP" aria-hidden="true" inert>
+    <div class="dr-head">
+      <img class="dr-logo" src="images/logo-blanc.png" width="260" height="131" alt="ENSOSP">
+      <button type="button" class="ib" id="btnClose" data-act="closeMenu" aria-label="Fermer le menu"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 6l12 12M18 6L6 18"/></svg></button>
+    </div>
+    <div class="dr-body" id="drBody" tabindex="0" aria-label="Contenu du menu">
+      <div class="dr-ofc" id="drOfc"></div>
+      <div class="dr-sec"><span>Cette MSP</span><span id="drDone"></span></div>
+      <div id="drSteps"></div>
+      <button type="button" class="dr-sec" id="btnMo" data-act="mo" aria-expanded="false" aria-controls="drMsps"><span id="drMspsLbl">Toutes les MSP</span><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 9l6 6 6-6"/></svg></button>
+      <div id="drMsps"></div>
+    </div>
+    <div class="dr-foot">
+      <button type="button" class="dr-fb" data-act="home"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 11l9-8 9 8M5 10v10h14V10M10 20v-6h4v6"/></svg>Accueil</button>
+      <button type="button" class="dr-fb" data-act="save"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3v12M7 10l5 5 5-5M4 21h16"/></svg>Sauvegarder (JSON)</button>
+    </div>
+  </div>
+
+  <div class="modal" id="modal" hidden>
+    <div class="mdl" role="alertdialog" aria-modal="true" aria-labelledby="mdlT" aria-describedby="mdlD">
+      <div class="mdl-ic" id="mdlIc" aria-hidden="true"></div>
+      <h2 id="mdlT"></h2>
+      <p id="mdlD"></p>
+      <span class="mdl-d" id="mdlDate" hidden></span>
+      <div class="mdl-act">
+        <button type="button" class="m-cancel" id="mdlCancel" data-act="mdlCancel">Annuler</button>
+        <button type="button" class="m-ok" id="mdlOk" data-act="mdlOk">Confirmer</button>
+      </div>
+    </div>
+  </div>
+
+  <div class="upd" id="upd" hidden role="status">
+    <span>Une nouvelle version est disponible.</span>
+    <button type="button" data-act="maj">Mettre à jour</button>
+  </div>
+
+  <div class="toast" id="toast" role="status" aria-live="polite"></div>
+</div>
+
+<noscript><p class="noscript">Cette application nécessite JavaScript.</p></noscript>
+
+<!-- Modules partagés avec la version web (même ordre que index.html) puis application mobile -->
+<script src="../js/data-modele.js"></script>
+<script src="../js/data-fiches.js"></script>
+<script src="../js/listes.js"></script>
+<script src="../js/data-portail.js"></script>
+<script src="../js/contexte.js"></script>
+<script src="../js/sanitize.js"></script>
+<script src="../js/model.js"></script>
+<script src="../js/bibliotheque.js"></script>
+<script src="../js/synthese.js"></script>
+<script src="../js/bilan-livret.js"></script>
+<script src="js/mobile.js"></script>
+</body>
+</html>

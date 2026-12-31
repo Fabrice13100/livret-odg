@@ -1,0 +1,21 @@
+<section class="page" id="synthese-bilan" data-kind="page" data-nav="synthese">
+  <!-- Page 1/2 de la rubrique « Synthèse et Validation » : tableau de bord de tout le livret (remis en service le 28/12/2026, version archivée dans [Archives]\archives_synthese_initiale). Le contenu (bandeau de commande, un bloc par rubrique avec ses sous-éléments à cocher) est posé par renderSynthese (js/app.js) à partir de l'état des rubriques du menu. Lecture seule. -->
+  <div class="ph"><div class="num" data-num></div><div class="tt"><h2>Synthèse de la formation<span class="ph-part" aria-label="Partie 1 sur 2">1/2</span></h2></div></div>
+  <div class="pbody db">
+    <div class="db-cmd">
+      <div class="db-ring" role="img" aria-label="Avancée de la formation : 0 %" data-db-ring>
+        <svg viewBox="0 0 120 120" aria-hidden="true"><circle class="db-track" cx="60" cy="60" r="52"/><circle class="db-arc" cx="60" cy="60" r="52" pathLength="100" data-db-arc/></svg>
+        <div class="db-pct" aria-hidden="true" data-db-pct>0 %</div>
+      </div>
+      <div class="db-tl">
+        <h3 class="db-ttl">Avancée de la formation<span data-db-detail></span></h3>
+        <div class="db-kpis" data-db-kpis></div>
+      </div>
+    </div>
+    <div class="db-grid" data-db-grid></div>
+    <div class="db-foot">
+      <div class="db-leg" aria-hidden="true"><span><i class="db-ck ok"></i>Terminé</span><span><i class="db-ck part"><i></i></i>En cours</span><span><i class="db-ck todo"></i>À faire</span><em>Anneau : avancement, vert une fois validée</em></div>
+      <p class="db-date" data-db-date></p>
+    </div>
+  </div>
+</section>

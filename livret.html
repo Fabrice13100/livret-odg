@@ -1,0 +1,396 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+  <meta charset="utf-8">
+<meta name="robots" content="noindex, nofollow">
+  <meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self'; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob:; font-src 'self'; connect-src 'self'; object-src 'none'; base-uri 'none'; form-action 'none'">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Livret de formation ODG · ENSOSP</title>
+  <link rel="icon" href="images/favicon.svg" type="image/svg+xml">
+  <link rel="stylesheet" href="css/fonts.css?v=20261231h">
+  <link rel="stylesheet" href="css/tokens.css?v=20261231h">
+  <link rel="stylesheet" href="css/style.css?v=20261231h">
+  <link rel="stylesheet" href="css/web.css?v=20261231h" media="screen">
+  <link rel="stylesheet" href="css/assistant.css?v=20261231h" media="screen">
+<link rel="stylesheet" href="css/bandeau-beta.css">
+</head>
+<body>
+<div id="bandeau-beta-lf" role="note">Version bêta : aucune authentification, données fictives uniquement, document non probant.</div>
+
+  <div class="sidebar-overlay" id="sidebarOverlay"></div>
+
+  <aside class="sidebar" id="sidebar" aria-label="Navigation du livret">
+    <!-- Ascenseur personnalisé du menu : piste collée au bord droit, visible seulement si le menu défile (js/app.js, initAscenseur ; css/style.css, section 9). Jamais imprimé (.chrome) -->
+    <div class="sb-asc chrome" id="sbAsc" aria-hidden="true"><div class="sb-asc-track" id="sbAscTrack"><div class="sb-asc-fill" id="sbAscFill"></div></div></div>
+    <div class="sb-fixe" id="sbFixe"><!-- logo, photo et nom verrouillés en haut du menu -->
+    <div class="sb-brand">
+      <span class="sb-logo"><img data-logo src="images/visuel_ensosp_blanc.png" alt="Ensosp"><span class="logo-fb">ENSOSP</span></span>
+      <div><strong>Livret individuel<br>de formation</strong></div>
+    </div>
+    <div class="sb-id" id="sbId">
+      <span class="sb-photo has"><img data-photo-stagiaire src="images/identite.jpg" alt="Photo d'identité de l’officier-élève"></span>
+      <span class="sb-id-name"><small data-sync="grade"></small><span data-sync="prenom"></span> <b data-sync="nom"></b></span>
+    </div>
+    </div>
+    <div class="sb-prog" aria-label="Avancement du parcours">
+      <p class="sb-prog-t">Votre parcours</p>
+      <div class="sb-prog-row">
+        <b id="progPct">0&nbsp;%</b>
+        <div class="sb-prog-bar" role="progressbar" aria-label="Avancement du parcours" aria-valuemin="0" aria-valuemax="100" aria-valuenow="0" id="progBar"><i id="progFill"></i></div>
+      </div>
+      <p class="sb-prog-c"><span><b id="progFait">0</b> réalisée(s)</span><span><b id="progAFaire">0</b> à faire</span></p>
+    </div>
+    <nav class="sb-nav" id="menu" aria-label="Rubriques"></nav>
+    <!-- Pied de barre fixé en bas (sticky) : la liste des rubriques défile au-dessus -->
+    <div class="sb-foot">
+      <div class="sb-rp">
+        <!-- Cercle photo du RP : photo = LF.RP.photo (config.js) ; sans fichier, initiales (js/app.js, initEntete) -->
+        <div class="sb-rp-col">
+          <span class="sb-rp-photo" id="sbRpPhoto" aria-hidden="true"><span id="sbRpIni"></span><img id="sbRpImg" alt=""></span>
+          <!-- Courriel du RP : icône enveloppe sous la photo ; la bulle (adresse complète, sélectionnable) s'ouvre au survol, au focus clavier ou au toucher (js/app.js, initMailRp) -->
+          <button type="button" class="sb-rp-mail" id="sbRpMailBtn" aria-expanded="false" aria-controls="sbRpMailTip" hidden><img src="images/mail.svg" alt="" width="16" height="12"></button>
+        </div>
+        <div class="sb-rp-txt">
+          <b>Votre Responsable Pédagogique</b>
+          <span id="sbRpNom"></span>
+        </div>
+        <div class="sb-rp-tip" id="sbRpMailTip" role="tooltip" hidden><span class="sb-rp-tip-lbl">Courriel</span><span class="sb-rp-tip-val" id="sbRpMail"></span></div>
+        <!-- Crayon visible du seul rôle RP (js/app.js, initEntete) : ouvre la modale de saisie du nom, du courriel et de la photo -->
+        <button type="button" class="sb-rp-edit" id="sbRpEdit" hidden aria-label="Modifier mon nom, mon courriel et ma photo" title="Modifier mon nom, mon courriel et ma photo"><svg viewBox="0 0 16 16" aria-hidden="true" focusable="false"><path d="M11.3 1.7a1.5 1.5 0 0 1 2.1 0l.9.9a1.5 1.5 0 0 1 0 2.1L5.6 13.4 2 14l.6-3.6z" fill="currentColor"/></svg></button>
+      </div>
+      <div class="sb-data">
+        <div class="sb-state" id="saveState" role="status" aria-live="polite"></div>
+      </div>
+    </div>
+  </aside>
+
+  <div class="app">
+    <header class="topbar chrome">
+      <h1 class="sr-only">Livret individuel de formation, Formation Officier de Garde</h1>
+      <button type="button" class="menu-toggle" aria-label="Ouvrir le menu" aria-controls="sidebar" aria-expanded="false">
+        <svg viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><path d="M3 5h14M3 10h14M3 15h14"/></svg>
+      </button>
+      <div class="tb-title">
+        <div class="tb-name">FORMATION ODG</div>
+        <!-- Rôle actuel : le survol, le focus clavier ou le clic/toucher ouvrent la liste des 3 rôles ; choisir un rôle recharge le livret avec ce rôle, pour le même stagiaire (js/app.js, bindRole et changerRole) -->
+        <div class="tb-role" id="roleMenu">
+          <button type="button" class="btn tb-role-btn" id="roleBtn" aria-expanded="false" aria-controls="roleList">
+            <span id="roleLabel"></span>
+            <svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 6l4 4 4-4"/></svg>
+          </button>
+          <div class="tb-role-pop" id="roleList" hidden>
+            <div class="tb-role-card" id="roleItems" role="group" aria-label="Choisir un rôle"></div>
+          </div>
+        </div>
+      </div>
+      <div class="tb-center">
+        <div class="pager">
+          <button type="button" class="btn btn-icone" id="btnPrev" aria-label="Page précédente">&#8249;</button>
+          <span id="pageCount" aria-live="polite"></span>
+          <span id="webPos" class="web-pos" aria-live="polite"><b class="wp-n"></b><span class="wp-l"></span></span>
+          <button type="button" class="btn btn-icone" id="btnNext" aria-label="Page suivante">&#8250;</button>
+        </div>
+        <span class="tb-sep" aria-hidden="true"></span>
+        <div class="zoom" role="group" aria-label="Zoom de la page">
+          <button type="button" class="btn btn-icone" id="btnZoomOut" aria-label="Zoom arrière" title="Zoom arrière"><svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 8h10"/></svg></button>
+          <span class="zoom-pct" id="zoomPct">100&nbsp;%</span>
+          <button type="button" class="btn btn-icone" id="btnZoomIn" aria-label="Zoom avant" title="Zoom avant"><svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 8h10M8 3v10"/></svg></button>
+          <button type="button" class="btn btn-icone" id="btnZoomFit" aria-label="Recentrer : ajuster la page à la hauteur de l'écran" title="Recentrer : ajuster à la hauteur de l'écran"><svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M2.5 6V2.5H6M10 2.5h3.5V6M13.5 10v3.5H10M6 13.5H2.5V10"/></svg></button>
+        </div>
+      </div>
+      <div class="tb-right">
+        <!-- Commutateur « Livret / Web » : même interrupteur que la modale Exporter (.xd-opt, .xd-tg). État : data-mode sur #modeSwitch et sur <html>,
+             évènement mode-change ; js/app.js (bindMode, section « Mode Web ») et css/web.css. Par défaut : Livret (interrupteur à gauche) -->
+        <div class="tb-mode chrome" id="modeSwitch" data-mode="livret">
+          <span class="tb-mode-t tb-mode-l" id="modeLbLivret">Livret</span>
+          <label class="xd-opt"><input type="checkbox" role="switch" id="modeToggle" aria-label="Affichage : Livret ou Web" title="Livret / Web"><span class="xd-tg" aria-hidden="true"></span></label>
+          <span class="tb-mode-t tb-mode-r" id="modeLbWeb">Web</span>
+        </div>
+        <div class="dd" id="ddExport">
+          <!-- Texte « Exporter » masqué quand la place manque (css/style.css, .dd-label) : l'icône reste, aria-label et title gardent le nom -->
+          <button type="button" class="btn btn-plein dd-btn" id="ddToggle" aria-label="Exporter" title="Exporter" aria-haspopup="dialog" aria-controls="exportDialog">
+            <img src="images/export.svg" alt="" width="16" height="16">
+            <span class="dd-label">Exporter</span>
+          </button>
+          <input type="file" id="fileImport" accept="application/json,.json" hidden>
+        </div>
+        <!-- Aide : ouvre la modale #aideDialog (contenu à ajouter) -->
+        <div class="dd tb-help" id="ddAide">
+          <button type="button" class="btn tb-help-btn" id="aideToggle" aria-label="Aide : comprendre et utiliser le Livret individuel de formation" title="Aide" aria-haspopup="dialog" aria-controls="aideDialog">
+            <img src="images/question.svg" alt="" width="30" height="30">
+          </button>
+        </div>
+        <!-- RGPD : bouton rond sans texte, même gabarit et même comportement que le « ? », à sa droite ; au survol : liseré jaune autour du bouclier et cadenas jaune (SVG en ligne, mêmes tracés que images/rgpd.svg) ; ouvre la modale #rgpdDialog (informations sur les données personnelles, projet à valider par le DPO) -->
+        <div class="dd tb-rgpd" id="ddRgpd">
+          <button type="button" class="btn tb-rgpd-btn" id="rgpdToggle" aria-label="RGPD : informations sur les données personnelles" title="RGPD : données personnelles" aria-haspopup="dialog" aria-controls="rgpdDialog">
+            <svg class="rgpd-ico" viewBox="-10 -10 172.9 200.6" width="22" height="26" aria-hidden="true" focusable="false"><path class="rgpd-bouclier" d="M151,16.8c-.3-1.9-1.8-3.5-3.7-3.8L77.3,0c-.6,0-1.1,0-1.7,0L5.6,13c-1.9.3-3.3,1.9-3.6,3.8-.3,2-7.2,48.9,6.6,89.5,13.9,41,63.3,72.3,65.4,73.6.8.4,1.6.7,2.5.7s1.6-.3,2.4-.7c2.1-1.3,51.5-32.6,65.4-73.6C158.1,65.7,151.3,18.8,151,16.8Z"/><path class="rgpd-cadenas" d="M98.9,67.9h0v-8.4c0-12.4-10-22.4-22.4-22.4s-22.5,10-22.5,22.4v8.4c-3,0-5.5,2.5-5.5,5.6v36.5c0,3,2.5,5.5,5.5,5.5h44.9c3.1,0,5.6-2.5,5.6-5.5v-36.5C104.5,70.4,102,67.9,98.9,67.9ZM81.4,90.3c-.5.9-1.2,1.6-2.1,2.1v6.3c0,1.6-1.2,2.9-2.8,2.9s-2.8-1.3-2.8-2.9v-6.3c-2.7-1.6-3.6-5-2.1-7.7,1.6-2.7,5-3.7,7.7-2.1C82,84.2,82.9,87.6,81.4,90.3ZM90.6,67.9h-28.2v-8.4c0-7.8,6.3-14,14.1-14s14.1,6.2,14.1,14V67.9Z"/></svg>
+          </button>
+        </div>
+      </div>
+    </header>
+    <main class="stage" id="stage"></main>
+    <!-- Mode Web : sommaire flottant des rubriques à plusieurs parties (PAA, Synthèse et validation). Rempli et affiché par js/app.js (section « Sommaire flottant »), jamais imprimé (.chrome) -->
+    <aside class="sw chrome" id="sommaireWeb" hidden>
+      <button type="button" class="sw-tab" id="swTab" aria-expanded="false" aria-controls="swPanel">
+        <i class="sw-chev" aria-hidden="true">‹</i>
+        <span class="sw-lbl" aria-hidden="true">Rubrique · <b id="swPos">1/1</b></span>
+      </button>
+      <div class="sw-panel" id="swPanel" role="region" aria-labelledby="swTitre" hidden>
+        <button type="button" class="sw-x" id="swX" aria-label="Fermer la liste des parties">×</button>
+        <h2 class="sw-t" id="swTitre"></h2>
+        <p class="sw-s" id="swSous"></p>
+        <div class="sw-bar" aria-hidden="true"><i id="swBarre"></i></div>
+        <ol class="sw-l" id="swListe"></ol>
+      </div>
+    </aside>
+    <!-- Assistant du livret (31/12/2026) : bulle en bas à droite (livret et Web) ; ne cherche que dans les textes du livret, jamais dans les saisies ; rien n'est envoyé ni conservé.
+         Logique : js/assistant.js, questions-réponses : js/assistant-data.js, style : css/assistant.css. .chrome = jamais imprimé -->
+    <div class="as chrome" id="assistant">
+      <section class="as-panel" id="asPanel" role="dialog" aria-modal="false" aria-labelledby="asTitre" hidden>
+        <header class="as-hd">
+          <img class="as-logo" src="images/ensosp_blanc.svg" alt="Ensosp" width="60" height="30">
+          <h2 id="asTitre">Assistant du livret</h2>
+          <button type="button" class="as-x" id="asX" aria-label="Fermer l’assistant">×</button>
+        </header>
+        <p class="as-bjr">Bonjour,</p>
+        <form class="as-form" id="asForm" role="search" autocomplete="off">
+          <label class="sr-only" for="asQ">Votre question</label>
+          <input type="text" id="asQ" maxlength="140" placeholder="Ex. : où déposer mon badge ?" enterkeyhint="search">
+          <button type="submit" class="as-go">Envoyer</button>
+        </form>
+        <div class="as-log" id="asLog" role="log" aria-live="polite" aria-relevant="additions" aria-label="Réponses de l’assistant"></div>
+      </section>
+      <button type="button" class="as-bulle" id="asBulle" aria-expanded="false" aria-controls="asPanel" aria-haspopup="dialog" aria-label="Assistant du livret : poser une question" title="Assistant du livret : poser une question">
+        <svg viewBox="0 0 666.7 711.8" fill="currentColor" aria-hidden="true" focusable="false"><!-- images/icone_bot.svg, en currentColor --><path d="M233.3,445.1c0,18.4-14.9,33.3-33.3,33.3s-33.3-14.9-33.3-33.3,14.9-33.3,33.3-33.3S233.3,426.7,233.3,445.1Z"/><path d="M358.8,445.1c0,18.4-14.9,33.3-33.3,33.3s-33.4-14.9-33.4-33.3,14.9-33.3,33.4-33.3S358.8,426.7,358.8,445.1Z"/><path d="M503.5,445.1c0,23.7-19.2,43-43,43s-42.9-19.3-42.9-43,19.2-43,42.9-43S503.5,421.4,503.5,445.1Z"/><path d="M415.9,387.8c-11.4,2.6-17.2-11.9-19.2-20.5q-3-12.8-3-25.4,0-33.4,13.4-57t39-44.7q14.1-12.3,25-22.8,11-10.6,18.8-21.4,8.1-10.4,12.2-21.7,4.1-11.3,4.1-25.4,0-23.4-16.5-39.2-16.5-15.8-44-15.8-24.1,0-44.7,7.3-20.6,7.2-45.5,20.6l-41.6-79.1q36-23.8,71.8-33.2Q421.6,0,457.9,0q68.7,0,115.1,31.6,46.4,31.5,46.4,101.7,0,23-5.5,41.5-5.6,18.6-15.6,34.9-10.4,16.8-25.3,31.8-14.8,15-34.1,30.6-24.9,20.8-37.9,37.7-13,16.9-13,38c0,4.7.6,8.7.9,12.1.7,5.4-3.1,11.2-10.3,12.6L415.9,387.8Z"/><path fill="none" stroke="currentColor" stroke-width="66.7" stroke-linecap="round" stroke-miterlimit="133.3" d="M290.3,145.1h-123.6c-73.7,0-133.4,59.7-133.4,133.3v175.5c0,73.6,59.7,133.3,133.4,133.3v87.9c0,2.8,3.2,4.3,5.4,2.6l114.6-90.5h213.3c73.6,0,133.3-59.7,133.3-133.3v-175.5"/></svg>
+      </button>
+    </div>
+    <footer class="footbar chrome" id="footbar">
+      <nav class="pgsq-nav" id="pgNav" aria-label="Pages du livret"></nav>
+    </footer>
+  </div>
+
+  <!-- Modale Imprimer/Exporter : un seul choix par validation ; .chrome = jamais imprimée.
+       Les 4 choix sont masqués selon le rôle (LF.ROLES[].actions dans js/config.js, js/app.js droitsExport) ; l'interrupteur Animations reste proposé à tous les rôles -->
+  <dialog class="xd chrome" id="exportDialog" aria-labelledby="exportTitle">
+    <div class="xd-in">
+      <form id="exportForm" novalidate>
+        <h2 class="xd-title" id="exportTitle">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 15V4M7.5 8.5L12 4l4.5 4.5M4 14v4.5A1.5 1.5 0 0 0 5.5 20h13a1.5 1.5 0 0 0 1.5-1.5V14"/></svg>
+          Imprimer / Exporter
+        </h2>
+        <fieldset class="xd-group">
+          <legend class="xd-sr">Action à effectuer</legend>
+          <label class="xd-opt"><input type="radio" name="export-action" value="print"><span class="xd-tg" aria-hidden="true"></span><span><img class="xd-ic" src="images/print_pdf.svg" alt="" width="18" height="18">Imprimer / PDF</span></label>
+          <!-- Choix des pages à imprimer (FORACC et RP seulement, js/app.js « Choix des pages à imprimer ») : visible quand « Imprimer / PDF » est sélectionné ; par défaut tout le livret -->
+          <div class="xd-pg" id="exportPages" hidden>
+            <div class="xd-pg-scope" role="radiogroup" aria-label="Pages à imprimer">
+              <label class="xd-sc"><input type="radio" name="print-scope" value="all" checked>Tout le livret</label>
+              <label class="xd-sc"><input type="radio" name="print-scope" value="sel">Choisir les pages</label>
+            </div>
+            <div class="xd-pg-sel" id="exportPagesSel" hidden>
+              <label class="xd-pg-lbl" for="exportPagesTxt">Pages à imprimer : une à une ou par lot (ex. 3, 5-8)</label>
+              <input type="text" class="xd-pg-txt" id="exportPagesTxt" autocomplete="off" spellcheck="false" placeholder="3, 5-8" aria-describedby="exportPagesInfo">
+              <p class="xd-pg-info" id="exportPagesInfo" role="status" aria-live="polite"></p>
+              <div class="xd-pg-btns">
+                <button type="button" class="xd-pg-b" id="exportPagesCur">Page affichée</button>
+              </div>
+              <div class="xd-pg-list" id="exportPagesList" hidden></div>
+            </div>
+          </div>
+          <label class="xd-opt"><input type="radio" name="export-action" value="export"><span class="xd-tg" aria-hidden="true"></span><span><img class="xd-ic" src="images/disquette.svg" alt="" width="18" height="18">Sauvegarder ce livret</span></label>
+          <label class="xd-opt"><input type="radio" name="export-action" value="import"><span class="xd-tg" aria-hidden="true"></span><span><img class="xd-ic" src="images/import.svg" alt="" width="18" height="18">Importer un livret</span></label>
+          <!-- « Export API » (31/12/2026) : proposé au seul RP référent (LF.ROLES[].actions contient « api », js/app.js droitsExport), grisé et inactif : branchement ultérieur.
+               Radio désactivé hors du groupe export-action (nom export-api) : aucune incidence sur choixExport() ni sur la validation -->
+          <label class="xd-opt xd-opt-off" id="exportApi" hidden><input type="radio" name="export-api" value="api" disabled aria-describedby="exportApiInfo"><span class="xd-tg" aria-hidden="true"></span><span><svg class="xd-ic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><path d="M8 7l-5 5 5 5M16 7l5 5-5 5M14 4l-4 16"/></svg>Export API <small class="xd-bientot" id="exportApiInfo">Bientôt disponible</small></span></label>
+          <label class="xd-opt xd-opt-danger"><input type="radio" name="export-action" value="reset"><span class="xd-tg" aria-hidden="true"></span><span><img class="xd-ic" src="images/poubelle.svg" alt="" width="18" height="18">Tout effacer</span></label>
+        </fieldset>
+        <button type="submit" class="xd-go" id="exportGo" disabled>Valider</button>
+      </form>
+      <div class="xd-prefs">
+        <p class="xd-cap">Transitions dynamiques des pages</p>
+        <label class="xd-opt"><input type="checkbox" role="switch" id="exportAnim"><span class="xd-tg" aria-hidden="true"></span><span>Animations</span></label>
+      </div>
+      <button type="button" class="xd-x" id="exportClose" aria-label="Fermer">
+        <svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><path d="M3.5 3.5l9 9M12.5 3.5l-9 9"/></svg>
+      </button>
+    </div>
+  </dialog>
+
+  <!-- Modale d'aide : même gabarit que la modale Exporter (.xd) ; .chrome = jamais imprimée.
+       Notice : 4 onglets, « À savoir » (pour tous) en premier, puis un onglet par profil (officier-élève, FORACC, RP référent) ; js/app.js, bindAideDialog ouvre « À savoir ».
+       Les rubriques sont citées par leur nom du menu, pas par leur numéro de page (la numérotation change selon le profil). Vouvoiement. -->
+  <dialog class="xd xd-aide chrome" id="aideDialog" aria-labelledby="aideTitle">
+    <div class="xd-in">
+      <h2 class="xd-title" id="aideTitle"><img class="xd-logo" src="images/ensosp_bleu.svg" alt="" width="60" height="30">Comprendre et utiliser le Livret individuel de formation</h2>
+      <div class="xd-aide-corps" id="aideCorps">
+        <div class="ai-tabs" role="tablist" aria-label="Rubriques de la notice">
+          <button type="button" class="ai-tab" role="tab" id="aiTab-savoir" aria-controls="aiPan-savoir" aria-selected="true" data-ai="savoir">À savoir</button>
+          <button type="button" class="ai-tab" role="tab" id="aiTab-stagiaire" aria-controls="aiPan-stagiaire" aria-selected="false" tabindex="-1" data-ai="stagiaire">Officier-élève</button>
+          <button type="button" class="ai-tab" role="tab" id="aiTab-foracc" aria-controls="aiPan-foracc" aria-selected="false" tabindex="-1" data-ai="foracc">FORACC</button>
+          <button type="button" class="ai-tab" role="tab" id="aiTab-rp" aria-controls="aiPan-rp" aria-selected="false" tabindex="-1" data-ai="rp">RP référent</button>
+        </div>
+
+        <section class="ai-pan" role="tabpanel" id="aiPan-savoir" aria-labelledby="aiTab-savoir" data-ai="savoir" tabindex="0">
+          <div class="ai-commun">
+            <ul>
+              <li><b>Naviguer</b> : menu de gauche, flèches du haut, pastilles de pages en bas de l’écran. Les boutons « − » et « + » règlent le zoom.</li>
+              <li><b>Livret ou Web</b> : l’interrupteur « Livret / Web » du haut change seulement la présentation. En mode Web, le contenu s’affiche comme un site : une page centrée et aérée, sans couvertures ni pagination, le PAA sur une seule page, la synthèse et la validation sur une autre. Vos saisies et vos validations sont les mêmes dans les deux modes, et le PDF reste le livret A4.</li>
+              <li><b>Enregistrement</b> : vos saisies sont enregistrées automatiquement dans ce navigateur, sur cet appareil. Le message « Enregistré sur cet appareil » le confirme.</li>
+              <li><b>Valider ou enregistrer</b> : le bouton horodate la page et la verrouille. Seul le RP référent peut la déverrouiller pour une correction.</li>
+              <li><b>Champs à compléter</b> : tous les champs d’une page doivent être renseignés avant de la valider ou de l’enregistrer, sauf pour l’Autodiagnostique, le Bilan des compétences et le PAA, que vous pouvez valider ou enregistrer même avec des champs vides. Si un champ ne vous concerne pas, notez « Sans objet ». Sinon, une fenêtre vous liste ce qu’il reste à compléter et vous conduit au premier champ. Les dates, les notes sur 20, les choix de niveau (A, ECA, NA), les listes de choix et la photo d’identité ne peuvent pas être remplacés par « Sans objet ».</li>
+              <li><b>Imprimer</b> : bouton « Exporter », puis « Imprimer / PDF ».</li>
+            </ul>
+          </div>
+        </section>
+
+        <section class="ai-pan" role="tabpanel" id="aiPan-stagiaire" aria-labelledby="aiTab-stagiaire" data-ai="stagiaire" tabindex="0" hidden>
+          <p class="ai-role">Vous êtes l’officier-élève : vous renseignez votre livret au fil de la formation, dans l’ordre du menu.</p>
+          <ol class="ai-etapes">
+            <li><b>Identité</b> : complétez votre fiche (photo, situation, contact, dates de formation), puis cliquez sur « Valider ma fiche ». Tous les champs doivent être renseignés. La photo s’ajoute en mode Livret : en mode Web, la fiche ne peut pas être validée tant qu’elle manque.</li>
+            <li><b>Autodiagnostique</b> : pour chacune des 7 compétences, choisissez A (acquis), ECA (en cours d’acquisition) ou NA (non acquis) et indiquez les actions envisagées. Rédigez ensuite vos observations et votre plan d’action initial, puis cliquez sur « Valider mon évaluation ».</li>
+            <li><b>FOAD Discrimination et FOAD Officier de garde</b> : ouvrez la formation avec le bouton de la page (elle s’ouvre dans un nouvel onglet, le livret reste ouvert). À la fin, déposez sur la page le badge obtenu.</li>
+            <li><b>Mise en situation professionnelle</b> : déposez le compte rendu demandé (Jpeg ou PDF, 5 Mo au maximum, un seul fichier : un nouveau dépôt remplace le précédent). Le bilan de vos MSP, renseigné par les formateurs, s’affiche en bas de page, en lecture seule.</li>
+            <li><b>Entretien managérial</b> : le contenu de cette page sera ajouté ultérieurement.</li>
+            <li><b>PAA (Phase d’analyse de l’activité, 6 pages)</b> : complétez chaque zone, puis cliquez sur « Enregistrer ». La partie « Mentor » de la dernière page est renseignée avec votre mentor, en votre présence. Les champs peuvent rester vides.</li>
+            <li><b>Contrat pédagogique (2 pages)</b> : renseignez la grille d’évaluation (notes de 0 à 20). Le RP référent la valide.</li>
+            <li><b>Manière de servir</b> : Le Référent Pédagogique complète et note cette rubrique. Vous n’avez rien à saisir.</li>
+            <li><b>Bilan de compétences</b> : en fin de formation, même démarche que l’autodiagnostique : un niveau (A, ECA ou NA) pour chacune des 7 compétences, votre bilan et votre plan d’action, puis « Valider mon évaluation ».</li>
+            <li><b>Synthèse et validation</b> : vous consultez votre avancement et la synthèse de la formation. La synthèse pour la commission est renseignée et validée par le RP référent.</li>
+          </ol>
+          <p class="ai-note">Une page validée ou enregistrée est verrouillée. Pour la corriger, demandez au RP référent de la déverrouiller.</p>
+        </section>
+
+        <section class="ai-pan" role="tabpanel" id="aiPan-foracc" aria-labelledby="aiTab-foracc" data-ai="foracc" tabindex="0" hidden>
+          <p class="ai-role">Vous êtes FORACC : vous évaluez l’officier-élève dont le livret est ouvert, sur le plateau technique. Vos rubriques sont limitées à celles qui vous concernent.</p>
+          <ol class="ai-etapes">
+            <li><b>Identité</b> : la fiche de l’officier-élève est en lecture seule.</li>
+            <li><b>FOAD Officier de garde</b> : le bouton ouvre la formation dans un nouvel onglet. Rien n’est enregistré par votre ouverture.</li>
+            <li><b>Mise en situation professionnelle</b> : le bouton « Accéder aux Mises en situation professionnelles » ouvre le Concepteur MSP dans un nouvel onglet, avec l’officier-élève du livret déjà sélectionné. Choisissez la situation et la MSP, évaluez, puis validez : tous les champs de l’évaluation doivent être complétés (notez « Sans objet » si besoin). Au retour dans le livret, le bilan MSP se met à jour ; il peut aussi être actualisé depuis le tableau de bord de la synthèse.</li>
+            <li><b>Entretien managérial</b> : le contenu de cette page sera ajouté ultérieurement.</li>
+            <li><b>Synthèse de la formation</b> : consultation de l’avancement et du bilan MSP.</li>
+          </ol>
+          <p class="ai-note">Vous ne modifiez ni ne validez les évaluations de l’officier-élève. Dans « Exporter », vous pouvez imprimer (avec le choix des pages) et sauvegarder le livret.</p>
+        </section>
+
+        <section class="ai-pan" role="tabpanel" id="aiPan-rp" aria-labelledby="aiTab-rp" data-ai="rp" tabindex="0" hidden>
+          <p class="ai-role">Vous êtes RP référent : vous avez accès à toutes les rubriques, vous validez les évaluations qui vous reviennent et vous déverrouillez les pages de l’officier-élève si une correction est nécessaire.</p>
+          <ol class="ai-etapes">
+            <li><b>Identité, Autodiagnostique, FOAD, PAA, Bilan de compétences</b> : vous consultez les saisies de l’officier-élève. Le bouton « Déverrouiller » efface l’horodatage d’une validation et rend la page de nouveau modifiable par l’officier-élève.</li>
+            <li><b>Mise en situation professionnelle</b> : comme le FORACC, vous ouvrez le Concepteur MSP depuis le bouton de la page, puis vous actualisez le bilan MSP si besoin.</li>
+            <li><b>Contrat pédagogique</b> : l’officier-élève renseigne la grille ; vous la validez avec « Valider la grille ». Un nouveau clic sur le bouton dévalide.</li>
+            <li><b>Manière de servir</b> : évaluez les 9 critères (A, ECA ou NA), ajoutez votre observation, puis « Valider cette évaluation ». Un nouveau clic dévalide. Tous les champs doivent être renseignés.</li>
+            <li><b>Synthèse et validation</b> : renseignez les 16 évaluations (12 savoirs-agir et 4 compétences transversales) de la synthèse pour la commission. Le bouton de validation devient actif lorsque les 16 sont renseignées ; un nouveau clic dévalide.</li>
+          </ol>
+          <p class="ai-note">Le bloc « Votre Responsable Pédagogique », en bas du menu, affiche le RP référent de la promo ; le crayon permet de modifier le nom, le courriel et la photo. Dans « Exporter », vous disposez de : imprimer, sauvegarder, importer un livret et tout effacer (attention : cette dernière action efface les saisies de l’officier-élève sur cet appareil). Le choix « Export API », grisé pour l’instant, sera branché plus tard.</p>
+        </section>
+      </div>
+      <p class="ai-pied">Ensosp - LIF_ODG_V1.0 by PX - janvier 2027</p>
+      <button type="button" class="xd-x" id="aideClose" aria-label="Fermer">
+        <svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><path d="M3.5 3.5l9 9M12.5 3.5l-9 9"/></svg>
+      </button>
+    </div>
+  </dialog>
+
+  <!-- Modale RGPD : même gabarit que l'aide (.xd .xd-aide) ; .chrome = jamais imprimée. Texte rédigé d'après le code (js/config.js, js/store.js, js/msp.js, js/app.js, CSP de livret.html) ;
+       les mentions juridiques non établies restent « à préciser par le DPO ». Projet à valider par le DPO. Vouvoiement. -->
+  <dialog class="xd xd-aide xd-rgpd chrome" id="rgpdDialog" aria-labelledby="rgpdTitle">
+    <div class="xd-in">
+      <h2 class="xd-title" id="rgpdTitle">
+        <img class="xd-logo" src="images/ensosp_bleu.svg" alt="" width="60" height="30">
+        Protection des données personnelles (RGPD)
+      </h2>
+      <div class="xd-aide-corps rg-corps" id="rgpdCorps" tabindex="0">
+        <p class="rg-etat" role="note"><b>Projet à valider par le DPO.</b> Cette notice décrit le fonctionnement technique actuel du livret (démonstrateur). Les mentions juridiques que le livret ne permet pas d’établir sont signalées « à préciser par le DPO ».</p>
+
+        <section aria-labelledby="rgH1">
+          <h3 id="rgH1">Quelles données le livret enregistre-t-il ?</h3>
+          <ul>
+            <li><b>Fiche Identité</b> : nom, prénom, grade, date de naissance, ancienneté SP, statut, SDIS, centre ou service, téléphone, courriel, référence Formaltis, dates de formation et photo d’identité.</li>
+            <li><b>Suivi de formation</b> : niveaux A, ECA ou NA, notes sur 20, observations et plans d’action (autodiagnostique, bilan de compétences, PAA, contrat pédagogique, manière de servir, synthèse), avec la date et l’heure de chaque validation.</li>
+            <li><b>Pièces déposées</b> : badge de fin de FOAD (image) et compte rendu de mise en situation professionnelle (JPEG ou PDF).</li>
+            <li><b>Responsable pédagogique</b> : nom, courriel et photo du RP référent, modifiables depuis le bloc du menu.</li>
+            <li><b>Utilisation</b> : profil et officier-élève choisis pour la session en cours, préférence d’animations.</li>
+          </ul>
+        </section>
+
+        <section aria-labelledby="rgH2">
+          <h3 id="rgH2">Où sont-elles conservées ?</h3>
+          <ul>
+            <li>Uniquement <b>dans le navigateur de l’appareil</b> que vous utilisez (stockage local du navigateur, et base du navigateur pour le compte rendu MSP). Les saisies sont enregistrées automatiquement ; le message « Enregistré sur cet appareil » le confirme.</li>
+            <li>Le livret <b>n’envoie vos saisies à aucun serveur</b> : aucun enregistrement en ligne n’est branché, et la politique de sécurité de la page n’autorise de connexion que vers le site qui l’héberge (aucune vers l’extérieur, hors liens que vous ouvrez vous-même). Les pièces que vous déposez (badges, compte rendu MSP, photo) restent dans ce navigateur : elles ne sont pas téléversées, donc non visibles depuis un autre appareil.</li>
+            <li>Comme pour tout site, votre navigateur demande au serveur d’hébergement les fichiers de la page (textes, images, polices, photo d’identité publiée). Ce serveur reçoit donc <b>votre adresse IP et ces requêtes</b>, dont l’adresse du fichier photo, qui contient l’identifiant de l’officier-élève affiché (voir « Hébergement temporaire »).</li>
+            <li>Une personne qui utilise le même navigateur et le même profil de session peut voir ces données. Changer de profil dans le livret n’est pas une sécurité : il n’y a pas d’authentification.</li>
+          </ul>
+        </section>
+
+        <section aria-labelledby="rgH3">
+          <h3 id="rgH3">Cookies et traceurs</h3>
+          <p>Le livret lui-même ne dépose <b>aucun cookie</b> et n’utilise <b>aucun outil de mesure d’audience</b>. Les polices et les images sont servies par le livret, sans service externe.</p>
+        </section>
+
+        <section aria-labelledby="rgH4">
+          <h3 id="rgH4">Ce qui peut sortir de l’appareil</h3>
+          <ul>
+            <li><b>Impression ou PDF</b> : produit par votre navigateur, sur votre appareil.</li>
+            <li><b>Sauvegarde du livret</b> (FORACC et RP référent) : fichier JSON téléchargé sur l’appareil, qui contient les saisies, la photo et les badges (pas le compte rendu MSP). Il est ensuite sous la responsabilité de la personne qui le détient. L’import (RP référent) relit un fichier de ce type.</li>
+            <li><b>Liens vers ENASIS</b> (formations FOAD) : s’ouvrent dans un nouvel onglet. Le livret ne leur transmet aucune donnée. Le site enasis.fr a sa propre politique de protection des données (compte avec mot de passe, cookies de session, mesure d’audience), distincte de cette notice : consultez-la sur ce site.</li>
+            <li><b>Concepteur MSP</b> (FORACC et RP référent) : application distincte, ouverte depuis le livret dans le même navigateur, avec l’officier-élève sélectionné. Elle garde ses saisies dans ce navigateur. Elle contient toutefois un module de synchronisation vers un stockage central (Cloudflare), prévu pour un hébergement qui le fournit : à valider par le DPO. Pour le test sur GitHub Pages, ce stockage n’existe pas : elle tente seulement une requête de lecture, sans donnée personnelle, qui reçoit une erreur, et aucune saisie n’est envoyée.</li>
+          </ul>
+        </section>
+
+        <section aria-labelledby="rgHeb">
+          <h3 id="rgHeb">Hébergement temporaire du test (GitHub Pages)</h3>
+          <ul>
+            <li>Le temps du test, le livret est hébergé sur <b>GitHub Pages</b> (GitHub, société américaine). GitHub ne reçoit pas vos saisies, qui restent dans votre navigateur : il fournit les fichiers du livret et reçoit les requêtes de page qui les demandent.</li>
+            <li><b>Adresses IP</b> : selon la documentation officielle de GitHub, quand un site GitHub Pages est consulté, l’adresse IP du visiteur est journalisée et conservée à des fins de sécurité, qu’il soit connecté ou non à GitHub. Source : <a href="https://docs.github.com/en/pages/getting-started-with-github-pages/what-is-github-pages" target="_blank" rel="noopener noreferrer">GitHub Docs, « What is GitHub Pages? »</a> (consultée le 31/12/2026). La durée de conservation de ces journaux n’y est pas indiquée.</li>
+            <li><b>Transferts hors Union européenne</b> : GitHub déclare adhérer au Data Privacy Framework UE États-Unis et s’appuyer en général sur les clauses contractuelles types de la Commission européenne. Source : <a href="https://docs.github.com/en/site-policy/privacy-policies/github-general-privacy-statement" target="_blank" rel="noopener noreferrer">GitHub General Privacy Statement</a> (version en vigueur le 27 avril 2026, consultée le 31/12/2026).</li>
+            <li>Ces points restent <b>à valider par le DPO</b> avant tout usage réel.</li>
+          </ul>
+        </section>
+
+        <section aria-labelledby="rgH5">
+          <h3 id="rgH5">Effacer ses données</h3>
+          <p>Le RP référent dispose de « Exporter », puis « Tout effacer » (efface les saisies de l’officier-élève sur cet appareil). Vous pouvez aussi supprimer les données du site dans les réglages de votre navigateur.</p>
+        </section>
+
+        <section class="rg-dpo" aria-labelledby="rgH6">
+          <h3 id="rgH6">À préciser par le DPO</h3>
+          <ul>
+            <li><b>Responsable du traitement et coordonnées du DPO</b> : responsable à préciser par le DPO. Contact DPO du démonstrateur (adresse <b>fictive</b>) : dpo.demonstrateur@example.org.</li>
+            <li><b>Finalités et base juridique</b> : à préciser par le DPO.</li>
+            <li><b>Destinataires</b> (formateurs, RP référent, commission) : à préciser par le DPO. Pour le test, GitHub reçoit les adresses IP des visiteurs (voir ci-dessus).</li>
+            <li><b>Durée de conservation</b> : à préciser par le DPO. Le livret ne fixe aucune durée : les données restent dans le navigateur tant qu’elles ne sont pas effacées. Les journaux d’adresses IP de GitHub : durée non indiquée par GitHub.</li>
+            <li><b>Hébergement</b> : GitHub Pages, de façon temporaire le temps du test (à valider par le DPO). Hébergement définitif : à préciser par le DPO.</li>
+            <li><b>Droits des personnes et contact pour les exercer</b> : à préciser par le DPO. Pour le démonstrateur : dpo.demonstrateur@example.org (adresse fictive, aucun message n’est lu).</li>
+          </ul>
+        </section>
+
+        <p class="ai-note">Démonstrateur : saisissez uniquement des données fictives.</p>
+      </div>
+      <button type="button" class="xd-x" id="rgpdClose" aria-label="Fermer">
+        <svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><path d="M3.5 3.5l9 9M12.5 3.5l-9 9"/></svg>
+      </button>
+    </div>
+  </dialog>
+
+  <div class="anim-note chrome" id="animNote" role="status" hidden>
+    <p>Animations désactivées par le système (Windows : Effets d'animation) : les pages changent sans défilement. Réglage disponible dans la fenêtre Imprimer/Exporter.</p>
+    <div class="anim-note-actions">
+      <button type="button" class="anim-note-on" id="animNoteOn">Activer ici</button>
+      <button type="button" class="anim-note-close" id="animNoteClose">Fermer</button>
+    </div>
+  </div>
+
+  <script src="js/config.js?v=20261231h"></script>
+  <script src="js/guard.js?v=20261231h"></script>
+  <script src="js/store.js?v=20261231h"></script>
+  <script src="js/loader.js?v=20261231h"></script>
+  <script src="js/content-bundle.js?v=20261231h"></script>
+  <script src="js/carousel.js?v=20261231h"></script>
+  <script src="js/depot.js?v=20261231h"></script>
+  <script src="js/msp.js?v=20261231h"></script>
+  <script src="js/app.js?v=20261231h"></script>
+  <script src="js/assistant-data.js?v=20261231h"></script>
+  <script src="js/assistant.js?v=20261231h"></script>
+</body>
+</html>

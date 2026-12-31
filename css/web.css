@@ -1,0 +1,227 @@
+/* ==========================================================================
+   Mode Web du livret (commutateur « Livret / Web » du header ; js/app.js, section « Mode Web »).
+   Même contenu et mêmes champs que le livret A4, présentation de site Web : page centrée, large, aérée, texte agrandi.
+   Écran uniquement (@media screen) : le PDF reste le livret A4 (css/style.css, section 6). Tout est limité à html[data-mode="web"].
+   Variables posées par fitWeb() : --web-lw (largeur de mise en page) et --web-z (zoom), de sorte que la page s'affiche sur au plus 1120 px.
+   ========================================================================== */
+@media screen {
+  html[data-mode="web"] { --web-lw: 1018px; --web-z: 1.1; }
+
+  /* Header : ni pagination ni zoom (les flèches restent : page Web précédente / suivante) */
+  html[data-mode="web"] #pageCount,
+  html[data-mode="web"] .tb-sep,
+  html[data-mode="web"] .zoom,
+  html[data-mode="web"] .footbar,
+  html[data-mode="web"] .car-nav { display: none !important; }
+
+  /* Zone de lecture : défilement normal de la page, pas de carrousel */
+  html[data-mode="web"] .stage,
+  html[data-mode="web"] .stage.carousel {
+    display: block !important;
+    zoom: 1 !important;
+    overflow: visible !important;
+    padding: 32px 16px 72px;
+  }
+  html[data-mode="web"] .page,
+  html[data-mode="web"] .stage.carousel .page[data-car] { display: none !important; }
+  html[data-mode="web"] .page.web-on,
+  html[data-mode="web"] .stage.carousel .page[data-car].web-on {
+    display: flex !important;
+    transform: none;
+    filter: none;
+    opacity: 1;
+    visibility: visible;
+    pointer-events: auto;
+    user-select: auto;
+  }
+  html[data-mode="web"] .page::after { display: none !important; }
+
+  /* Fond blanc uni sur toute la zone de contenu : pas de feuille, pas d'ombre, pas de cadre (contenu à plat) */
+  html[data-mode="web"],
+  html[data-mode="web"] body,
+  html[data-mode="web"] .stage { background: #fff; }
+  html[data-mode="web"] .page.web-on {
+    zoom: var(--web-z);
+    width: var(--web-lw);
+    height: auto;
+    min-height: 0;
+    margin: 0 auto;
+    overflow: visible;
+    background: #fff;
+    border: 0;
+    border-radius: 0;
+    box-shadow: none;
+  }
+  /* Pages fusionnées (PAA, synthèse) : un simple filet les sépare */
+  html[data-mode="web"] .page.web-on:not(.web-first) { border-top: 1px solid var(--color-border); margin-top: 8mm; padding-top: 8mm; }
+  html[data-mode="web"] .page.web-on .pf { display: none; } /* pied de page A4 : numéro et adresse */
+  html[data-mode="web"] .page.web-on .page-warn { display: none; }
+
+  /* Corps : plus d'air, rien de coupé */
+  html[data-mode="web"] .page.web-on .ph { padding: 8mm 16mm 0; }
+  html[data-mode="web"] .page.web-on .pbody { overflow: visible; flex: 0 0 auto; gap: 7mm; padding: 8mm 16mm 12mm; }
+
+  /* Pages A4 dont les blocs se partageaient la hauteur (flex: 1 1 0) : en Web, hauteur selon le contenu */
+  html[data-mode="web"] .page.web-on .pbody > .fill,
+  html[data-mode="web"] .page.web-on .pbody > .ext-shot,
+  html[data-mode="web"] .page.web-on .ct-blk,
+  html[data-mode="web"] .page.web-on .ct-ln { flex: 0 0 auto; }
+  html[data-mode="web"] .page.web-on .ct-ln { min-height: 13mm; }
+  html[data-mode="web"] .page.web-on .ext-zone { flex: 0 0 auto; min-height: 0; padding: 6mm 0; } /* FOAD : le bouton ne chevauche plus le texte ni la mention « Formation consultée » */
+  html[data-mode="web"] .page.web-on .ct-ln .ct-cm { min-height: 11mm; }
+
+  /* Retouches propres au mode Web (le livret et le PDF A4 gardent logo, identité, photo, 1/6 à 6/6 et titres PAA) */
+  html[data-mode="web"] .page .hd { display: none; } /* logo Ensosp et bloc « Formation Officier de Garde + nom » */
+  html[data-mode="web"] .page.web-on .ph { padding-top: 12mm; }
+  html[data-mode="web"] .page.web-on .fp { padding-top: 12mm; }
+  html[data-mode="web"] .page.web-on .fp-ph { display: none; } /* photo d'identité et bouton Importer */
+  html[data-mode="web"] .page.web-on .fp-top { grid-template-columns: 1fr; }
+  html[data-mode="web"] .page.web-on .ph-part { display: none; } /* 1/6 à 6/6 du PAA */
+  html[data-mode="web"] #paa8 > .ph, html[data-mode="web"] #paa9 > .ph, html[data-mode="web"] #paa10 > .ph,
+  html[data-mode="web"] #paa12 > .ph, html[data-mode="web"] #paa14 > .ph { display: none; } /* titre PAA une seule fois */
+  html[data-mode="web"] #paa8 > .pbody, html[data-mode="web"] #paa9 > .pbody, html[data-mode="web"] #paa10 > .pbody,
+  html[data-mode="web"] #paa12 > .pbody, html[data-mode="web"] #paa14 > .pbody { padding-top: 8mm; }
+
+  /* ---- Typographie du mode Web : échelle alignée sur le menu de gauche (rubriques 14 px, sous-titres 11,5 px) ----
+     Le livret A4 est en pt (texte 6 à 10 pt) : agrandi tel quel il paraissait trop gros pour le texte courant et trop petit pour les libellés.
+     Ici (zoom 1,1) : titre de page 25 px, titres de blocs 13 px, texte courant 14 px, boutons 14 px, libellés et tableaux 11,4 px, micro-textes (A / ECA / NA) 10 px. */
+  html[data-mode="web"] .page.web-on .btn { font-size: 12.8px; }
+  html[data-mode="web"] .page.web-on .ph h2, html[data-mode="web"] .page.web-on .fp-title h2 { font-size: 22.5px; }
+  html[data-mode="web"] .page.web-on .ph small, html[data-mode="web"] .page.web-on .fp-title small { font-size: 10.4px; }
+  html[data-mode="web"] .page.web-on h3, html[data-mode="web"] .page.web-on .bt, html[data-mode="web"] .page.web-on .ct-bh b { font-size: 11.8px; }
+  /* Libellés, en-têtes de tableaux, mentions : 10,4 px au moins (soit ~11,4 px affichés) */
+  html[data-mode="web"] .page.web-on .f > span,
+  html[data-mode="web"] .page.web-on th,
+  html[data-mode="web"] .page.web-on .rd,
+  html[data-mode="web"] .page.web-on .ct-l,
+  html[data-mode="web"] .page.web-on .ct-bh small,
+  html[data-mode="web"] .page.web-on .ct-sub,
+  html[data-mode="web"] .page.web-on .ct-cm,
+  html[data-mode="web"] .page.web-on .val-stamp,
+  html[data-mode="web"] .page.web-on .bm-h,
+  html[data-mode="web"] .page.web-on .syn-ct,
+  html[data-mode="web"] .page.web-on .syn-req,
+  html[data-mode="web"] .page.web-on .syn-cd,
+  html[data-mode="web"] .page.web-on .syn-rw span,
+  html[data-mode="web"] .page.web-on .syn-vd,
+  html[data-mode="web"] .page.web-on .syn-src,
+  html[data-mode="web"] .page.web-on .syn-hint,
+  html[data-mode="web"] .page.web-on .syn-rule span,
+  html[data-mode="web"] .page.web-on .syn-bx h4,
+  html[data-mode="web"] .page.web-on .db-mp,
+  html[data-mode="web"] .page.web-on .db-sd,
+  html[data-mode="web"] .page.web-on .db-pill,
+  html[data-mode="web"] .page.web-on .db-sl,
+  html[data-mode="web"] .page.web-on .db-cr b,
+  html[data-mode="web"] .page.web-on .db-cc em,
+  html[data-mode="web"] .page.web-on .db-txt small,
+  html[data-mode="web"] .page.web-on .db-msp-b,
+  html[data-mode="web"] .page.web-on .db-msp-d,
+  html[data-mode="web"] .page.web-on .db-leg span,
+  html[data-mode="web"] .page.web-on .db-leg em { font-size: 10.4px; }
+  /* Micro-textes dans des pastilles de taille fixe (niveaux A / ECA / NA) */
+  /* Cercles A / ECA / NA (évaluations à cocher et légendes) : même diamètre (7,4 mm) et même texte (9,5 px gras) sur toutes les pages, « ECA » tient dans son cercle.
+     Le livret fixe un diamètre par page (5,2 / 5,4 / 7 mm) : ici une seule valeur, posée aussi sur les variables --rb et --rbf. */
+  html[data-mode="web"] .page.web-on .t, html[data-mode="web"] .page.web-on .syn-sg, html[data-mode="web"] .page.web-on .rq { --rb: 7.4mm; --rbf: 9.5px; }
+  html[data-mode="web"] .page.web-on .ropt .rb, html[data-mode="web"] .page.web-on .lgd:not(:empty) { width: 7.4mm; height: 7.4mm; font-size: 9.5px; font-weight: 700; letter-spacing: 0; line-height: 1; }
+  html[data-mode="web"] .page.web-on .syn-sg .ropt { width: 7.4mm; height: 7.4mm; }
+  /* Synthèse : la colonne des cercles est élargie (3 cercles de 7,4 mm) pour ne plus rogner « Bilan » et « Manière de servir » */
+  html[data-mode="web"] .page.web-on .syn-sg { gap: 1.6mm; }
+  html[data-mode="web"] .page.web-on .syn-rw { grid-template-columns: 7mm 1fr 34mm 27mm; }
+  html[data-mode="web"] .page.web-on .syn-rw.syn-ns { grid-template-columns: 7mm 1fr 27mm; }
+  html[data-mode="web"] .page.web-on .syn-rw.syn-tv { grid-template-columns: 7mm 1fr auto 27mm; }
+  /* Pastilles de légende « A » / « ECA » de la synthèse (en-têtes de critères, règles de validation) : un seul diamètre (6,2 mm) et un seul texte (8,5 px) */
+  html[data-mode="web"] .page.web-on .syn-dot, html[data-mode="web"] .page.web-on .syn-rule .syn-dot { width: 6.2mm; height: 6.2mm; font-size: 8.5px; letter-spacing: 0; }
+  /* Intitulés des lignes de tableau (compétences, critères) : 11,4 px, proche du texte courant */
+  html[data-mode="web"] .page.web-on th.rl, html[data-mode="web"] .page.web-on td.rl { font-size: 11.4px; }
+
+  /* ---- Mode Web : pages plus aérées (rubriques 2, 8, 9, 10 et fiche Identité) ---- */
+  /* Fiche Identité : espace plus grand entre les derniers champs et « Valider ma fiche » */
+  html[data-mode="web"] .page.web-on .fiche-val { margin-top: 14mm; }
+  /* Autodiagnostic (2), manière de servir (9), bilan de compétences (10) : blocs espacés en flex, lignes de tableau plus hautes */
+  html[data-mode="web"] #ad1 .pbody, html[data-mode="web"] #bil1 .pbody, html[data-mode="web"] #mds .pbody { gap: 8mm; }
+  html[data-mode="web"] #ad1 table.t, html[data-mode="web"] #bil1 table.t, html[data-mode="web"] #mds table.t { border-spacing: 1.6mm; }
+  html[data-mode="web"] #ad1 .t td, html[data-mode="web"] #bil1 .t td, html[data-mode="web"] #mds .t td,
+  html[data-mode="web"] #ad1 .t th.rl, html[data-mode="web"] #bil1 .t th.rl, html[data-mode="web"] #mds .t th.rl { padding-top: 2.6mm; padding-bottom: 2.6mm; }
+  html[data-mode="web"] #ad1 .t.xs th.rl.long, html[data-mode="web"] #bil1 .t.xs th.rl.long { padding: 2.6mm 3mm; }
+  html[data-mode="web"] #ad1 .card, html[data-mode="web"] #bil1 .card, html[data-mode="web"] #mds .card { gap: 4mm; padding: 4mm 5mm; }
+  /* Contrat pédagogique (8, deux parties) : blocs de domaine et lignes de critères espacés */
+  html[data-mode="web"] #contrat .pbody, html[data-mode="web"] #contrat2 .pbody { gap: 9mm; padding-top: 8mm; }
+  html[data-mode="web"] #contrat .ct-blk, html[data-mode="web"] #contrat2 .ct-blk { gap: 4mm; }
+  html[data-mode="web"] #contrat .ct-ln, html[data-mode="web"] #contrat2 .ct-ln { gap: 4mm; min-height: 17mm; }
+  html[data-mode="web"] #contrat .ct-ln .ct-cm, html[data-mode="web"] #contrat2 .ct-ln .ct-cm { min-height: 15mm; padding: 2.4mm 3mm; }
+  html[data-mode="web"] #ad1 .val-bar, html[data-mode="web"] #bil1 .val-bar, html[data-mode="web"] #mds .val-bar, html[data-mode="web"] #contrat2 .val-bar { margin-top: 6mm; }
+  /* PAA : plus aucune ligne de séparation entre les parties fusionnées, un simple espace */
+  html[data-mode="web"] .page.web-on[data-nav="paa"]:not(.web-first),
+  html[data-mode="web"] .page.web-on[data-nav="contrat"]:not(.web-first) { border-top: 0; margin-top: 10mm; padding-top: 0; }
+  /* PAA sur une seule page continue : espacement régulier entre les parties et les blocs (31/12/2026). Les grands vides venaient de la mise en page A4 : marge basse de chaque partie (12 mm)
+     + marge haute de la suivante (10 mm + 8 mm), et zones de saisie à hauteur minimale de page A4 (« Vos remarques » 120 mm). Ici : 8 mm entre deux parties (la marge basse est retirée sauf à la dernière),
+     zones de saisie de 40 mm au plus au départ (elles grandissent avec le texte). Livret et PDF inchangés (écran seulement, mode Web). */
+  html[data-mode="web"] .page.web-on[data-nav="paa"]:not(.web-first) { margin-top: 0; }
+  html[data-mode="web"] .page.web-on[data-nav="paa"]:not(.web-last) > .pbody { padding-bottom: 0; }
+  html[data-mode="web"] .page.web-on[data-nav="paa"] .v.area { min-height: min(var(--h, 24mm), 40mm); }
+  /* PAA en Web : un seul bouton « Enregistrer » après la 1re rubrique (Bilan des compétences, page 7) et celui de la rubrique 5 (partie réservée au mentor, dernière page) ; les autres sont masqués
+     (31/12/2026). Les saisies restent enregistrées automatiquement ; l'horodatage et le verrouillage de ces zones restent possibles en mode Livret. */
+  html[data-mode="web"] #paa8 .val-bar, html[data-mode="web"] #paa9 .val-bar, html[data-mode="web"] #paa10 .val-bar, html[data-mode="web"] #paa12 .val-bar { display: none; }
+  /* Contrat pédagogique sur une seule page Web : le titre de la 2e partie n'est pas répété */
+  html[data-mode="web"] #contrat2 > .ph { display: none; }
+  html[data-mode="web"] #contrat2 > .pbody { padding-top: 8mm; }
+
+  /* ---- Début de page identique sur toutes les pages Web : même marge haute, même carré de numéro de rubrique, même retrait gauche ---- */
+  /* Fiche Identité : carré « 1 » avant le titre, comme les autres pages (.ph .num) ; le numéro vient de data-web-num (js/app.js, decorate) */
+  html[data-mode="web"] .page.web-on .fp-title { display: grid; grid-template-columns: auto 1fr; grid-template-rows: auto auto 1fr; column-gap: 5mm; padding: 0 0 5mm; }
+  html[data-mode="web"] .page.web-on .fp-title::before { content: attr(data-web-num); grid-row: 1 / 4; display: grid; place-items: center; min-width: 12mm; height: 12mm; padding: 0 2mm; border-radius: 1mm; background: var(--c-primary); color: var(--c-yellow); font-size: 13pt; font-weight: 700; }
+  html[data-mode="web"] .page.web-on .fp-title:not([data-web-num])::before { content: none; }
+  html[data-mode="web"] .page.web-on .fp-title small { grid-column: 2; grid-row: 1; }
+  html[data-mode="web"] .page.web-on .fp-title h2 { grid-column: 2; grid-row: 2; }
+  html[data-mode="web"] .page.web-on .fp { padding-left: 16mm; padding-right: 16mm; }
+  /* Carré de numéro toujours calé en haut du bloc titre (sans cela il descendait avec les titres de 2 ou 3 lignes, ex. contrat pédagogique) ;
+     le libellé au-dessus du titre démarre sur la même ligne que le carré ; un titre sans libellé est centré sur le carré. */
+  html[data-mode="web"] .page.web-on .ph { align-items: flex-start; }
+  html[data-mode="web"] .page.web-on .ph .tt { min-height: 12mm; display: flex; flex-direction: column; justify-content: flex-start; } /* libellé calé sur le haut du carré : même ligne sur toutes les pages */
+  html[data-mode="web"] .page.web-on .ph .tt:not(:has(small)) { justify-content: center; } /* titre seul : centré sur le carré */
+        /* Rubrique 5 (Mise en situation professionnelle), profils FORACC et RP : plus d'espace entre le bouton d'accès aux MSP et le tableau récapitulatif */
+  html[data-mode="web"] #msp .ext-go { margin-bottom: 18mm; }
+  html[data-mode="web"] #msp .bm { margin-top: 6mm; }
+  html[data-mode="web"] #msp .bm-row { grid-template-columns: minmax(0, 1.25fr) repeat(4, 20.5mm) minmax(0, 0.75fr); column-gap: 1mm; } /* colonnes élargies : « Connaissances » n'est plus rogné au corps de texte du mode Web */
+  html[data-mode="web"] #msp .bm-h { font-size: 10.4px; padding: 0 1mm; }
+  /* Tableau récapitulatif : mêmes tailles de texte que dans le livret (8 pt), mais en Web la hauteur est libre : ligne FORACC à la ligne et observations sans limite de lignes */
+  html[data-mode="web"] #msp .bm-for { white-space: normal; text-overflow: clip; }
+  html[data-mode="web"] #msp .bm-obs-t { display: block; -webkit-line-clamp: unset; overflow: visible; }
+  html[data-mode="web"] #msp .bm-obs { overflow: visible; }
+  html[data-mode="web"] #msp .bm-ti { -webkit-line-clamp: 4; }
+  html[data-mode="web"] #msp .bm-cx { flex-wrap: wrap; gap: 1mm 2mm; }
+  html[data-mode="web"] #msp .bm-m { flex-direction: column; align-items: flex-start; justify-content: center; padding: 1.6mm; } /* étiquette « MSP N° » au-dessus : le titre et les 3 cases prennent toute la largeur */
+  html[data-mode="web"] #msp .bm-num { align-self: flex-start; }
+  html[data-mode="web"] #msp .bm-mt { flex: none; width: 100%; }
+  /* Contrat pédagogique (8) : l'espace entre la fin de la 1re partie (PAA) et le début de la 2e (Vie de la promo) est le même que entre deux blocs (9 mm) ;
+     il correspondait avant à la coupure de page du livret (marges bas et haut de chaque page + 10 mm de séparation). */
+  html[data-mode="web"] #contrat > .pbody { padding-bottom: 0; }
+  html[data-mode="web"] #contrat2 > .pbody { padding-top: 0; }
+  html[data-mode="web"] .page.web-on[data-nav="contrat"]:not(.web-first) { margin-top: 9mm; }
+  /* Contrat pédagogique : « (sur 20) » retiré de l'intitulé « Échelle de notation » en mode Web (conservé en Livret et PDF) */
+  html[data-mode="web"] .ct-sur20 { display: none; }
+  /* Synthèse et validation : intitulés des items (critères) à la même taille que les items de la rubrique 9 (th.rl / td.rl) */
+  html[data-mode="web"] .page.web-on .syn-rw > span:nth-child(2), html[data-mode="web"] .page.web-on .syn-rw > .syn-cd { font-size: 11.4px; line-height: 1.3; font-weight: 500; }
+  html[data-mode="web"] .page.web-on .syn-rw { padding-top: 1.4mm; padding-bottom: 1.4mm; }
+  /* ---- Uniformité des textes en mode Web : une taille et une graisse par niveau ----
+     Titre de page .ph h2 : 22,5 px / 700 ; libellé de page .ph small : 10,4 px / 600
+     Titres de section (h3, .syn-sec) : 11,8 px / 700 ; titres de blocs (barres bleues .bt, .ct-bh b, .syn-ct, .syn-cid, .db-ttl) : 11,8 px / 600
+     Sous-titres de blocs (.ct-bh small) : 10,4 px / 600 ; en-têtes de tableau (th, .bm-h) : 10,4 px / 600
+     Items (th.rl, intitulés de la synthèse, .ct-l) : 11,4 px / 500 */
+  html[data-mode="web"] .page.web-on .ct-bh small { font-weight: 600; }
+  html[data-mode="web"] .page.web-on .syn-ct, html[data-mode="web"] .page.web-on .syn-cid { font-size: 11.8px; font-weight: 600; }
+  html[data-mode="web"] .page.web-on .syn-sec, html[data-mode="web"] .page.web-on .syn-bx h4 { font-size: 11.8px; font-weight: 700; }
+  html[data-mode="web"] .page.web-on .db-ttl { font-weight: 600; }
+  html[data-mode="web"] .page.web-on .bm-h { font-weight: 600; }
+  html[data-mode="web"] .page.web-on .ct-l { font-size: 11.4px; font-weight: 500; }
+  html[data-mode="web"] .page.web-on .ct-sur20 { font-size: inherit; }
+  html[data-mode="web"] .page.web-on .val-stamp { font-size: 10.4px; }
+  /* Header : position entre les flèches (rubrique / total · libellé), mode Web seulement ; en dessous de 1250 px de large (le titre « FORMATION ODG » occupe la place), numéros seuls */
+  html[data-mode="web"] .web-pos { display: inline-flex; min-width: 0; max-width: 24rem; align-items: baseline; gap: 0; white-space: nowrap; font-size: 0.82rem; font-weight: 600; color: var(--c-primary); }
+  html[data-mode="web"] .web-pos .wp-n { font-weight: 700; }
+  html[data-mode="web"] .web-pos .wp-l { margin-left: 0.8em; overflow: hidden; text-overflow: ellipsis; font-weight: 500; }
+}
+@media screen and (max-width: 1249px) {
+  html[data-mode="web"] .web-pos .wp-l { display: none; }
+}

@@ -1,0 +1,8 @@
+# Fichiers qui ne doivent jamais entrer dans le depot
+.construit-par-construire_publication
+*.bak*
+*.psd
+*.csv
+.dev.vars
+Thumbs.db
+desktop.ini

@@ -1,0 +1,33 @@
+/* Jetons de design du livret ODG v2.
+   Palette ENSOSP relevée sur https://www.ensosp.fr/ le 28/09/2026 (voir livret_de_formation_ODG/css/tokens.css) :
+   --c-primary #141460, --c-text #02121C, jaune #FBD600, orange #EB7815, ambre #FFBF39, rouge #E03A3E.
+   Les noms de variables suivent ceux du livret de référence (style.css) ; les valeurs de palette sont celles du livret ODG actuel. */
+:root {
+  --c-primary: #141460;
+  --c-yellow: #fbd600;
+  --c-orange: #eb7815;
+  --c-red: #e03a3e;
+  --c-progress: #000066;
+  --c-progress-track: rgba(30, 99, 224, 0.18);
+  --c-text: #02121c;
+  --c-muted: #5d6080;
+  --c-background-section: #f6f6f9;
+
+  --c-bg-app: #e8eaf3;
+  --c-tint: #eef0f8;
+  --c-tint-2: #e0e4f3;
+  --c-primary-soft: rgba(20, 20, 96, 0.09);
+
+  --font-main: "Poppins", system-ui, -apple-system, "Segoe UI", sans-serif;
+  --radius-btn: 3px;
+  --radius-card: 3px;
+  --shadow-card: 0 8px 30px rgba(20, 20, 96, 0.18);
+
+  --color-border: rgba(20, 20, 96, 0.25);
+  --color-toolbar-bg: rgba(255, 255, 255, 0.96);
+  --color-btn-bg: #ffffff;
+
+  --sidebar-w: 280px;
+  --topbar-h: 44px;
+  --progress-h: 7px;
+}

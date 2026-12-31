@@ -1,0 +1,50 @@
+{
+  "format": "concepteur-msp",
+  "version": 1,
+  "nom": "MSP 1 Retard à la garde",
+  "pages": [
+    {
+      "titre": "MSP N° 1 : Retard à la garde (alcool la veille, réveil manqué)",
+      "situation": "<p>Lors du rassemblement de la garde à 07h30, l'absence d'un SP affecté au FPT est constatée. L'agent est découvert à 07h40 endormi en chambre de garde, s'étant couché à 05h30 après une soirée bien arrosée. Présentant une fatigue extrême et une imprégnation alcoolique présumée, son état compromet son aptitude opérationnelle immédiate.</p>",
+      "ressources": "<p><a href=\"https://www.legifrance.gouv.fr/codes/article_lc/LEGIARTI000018531956\"><b style=\"color:#c0141f;font-size:9.5pt\">• Code du Travail :</b> Article R4228-21<br>Interdiction de l'ivresse sur son lieu de travail :</a></p><p><br></p><p><a href=\"https://www.legifrance.gouv.fr/codes/section_lc/LEGITEXT000044416551/LEGISCTA000044420599/\"><b style=\"color:#c0141f;font-size:9.5pt\">• CGFP :</b> Droits et obligations des fonctionnaires :<br>Assiduité, sobriété et obeïssance.</a></p><p><br></p><p><b style=\"color:#c0141f;font-size:9.5pt\">• Règlement Intérieur du SDIS (RI) :</b><br>Horaires, sobriété, hébergement.</p><p><br></p><p><b style=\"color:#c0141f;font-size:9.5pt\">• Règlement opérationnel du SDIS (RO) :</b><br>POJ 100% opérationnel.</p><p><br></p><p><b style=\"color:#c0141f;font-size:9.5pt\">• Code de la route :</b></p>",
+      "problematiques": "<p><b>T - Techniques :</b></p><p>Risque d'indisponibilité ou d'incomplétude de l'équipage de l'engin.</p><p><br></p><p><b>H - Humaines :</b></p><p>Coucher 05h30, fatigue/alcool, agacement de la garde, posture ODG.</p><p><br></p><p><b>E - Economiques :</b></p><p>Sucoût financier (rappel astreinte ou heures sup)</p><p><br></p><p><b>E - Environnementales :</b></p><p>Qualité de vie et conditions de travail (QVS) et prévention des addictions.</p><p><br></p><p><b>O - Organisationnelles :</b></p><p>Perturbation du rassemblement et désorganisation des piquets de garde.</p><p><br></p><p><b>R - Règlementaires :</b></p><p>Non-respect des règles de ponctualité, sobriété et d'aptitude au service.</p><p><br></p><p><b>I - Image du Service :</b></p><p>Atteinte à la crédibilité de la chaîne de commandement.</p>",
+      "actions": "<p><b>- Immédiates :</b></p><ul><li>Réveiller l'agent et évaluer son état de santé.</li><li>Procéder à son remplacement</li><li>Prévenir le SSSM pour validation aptitude</li></ul><p><br></p><p><b>- Réfléchies :</b></p><ul><li>Convoquer l'agent pour un entretien de recadrage.</li><li>Rappeler formellement le CGFP et le RI</li><li>Demander un comptre rendu à l'agent</li><li>Rédiger un compte rendu hiérarchique</li><li>Prise en charge de l'agent par le SSSM pour évaluation alcoolémie (alcotest, prise de sang suivant RI du SDIS)</li></ul><p><br></p><p><b>- Différées :</b></p><ul><li>Rappel collectif sur l'hygiène de vie et la sobriété.</li><li>Inscire l'évènement dans le suivi managérial.</li><li>Sensibilisation SST / QVT sur les riques liés à l'alcool</li></ul>",
+      "evaluation": {
+        "referentiel": "RNAC ODG",
+        "lignes": [
+          {
+            "label": "Compétence :",
+            "texte": "Intégrer la préservation du potentiel physique et psychologique",
+            "niveau": ""
+          },
+          {
+            "label": "Savoir-agir :",
+            "texte": "Proscrire tout comportement addictif (substances dopantes, alcool, activités sportives excessives, jeux...)",
+            "niveau": ""
+          },
+          {
+            "label": "Attitudes :",
+            "texte": "Réagir à toute situation dangereuse ou comportement déviant et remonter l'information (hiérarchie, SSSM, collègue...)",
+            "niveau": ""
+          },
+          {
+            "label": "Connaissances :",
+            "texte": "Réagir à toute situation dangereuse ou comportement déviant et remonter l'information (hiérarchie, SSSM, collègue...)",
+            "niveau": ""
+          }
+        ]
+      },
+      "apprenant": {
+        "nom": "",
+        "prenom": "",
+        "date": ""
+      },
+      "formateur": {
+        "nom": "",
+        "prenom": "",
+        "date": ""
+      },
+      "observations": ""
+    }
+  ]
+}

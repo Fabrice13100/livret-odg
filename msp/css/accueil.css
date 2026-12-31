@@ -1,0 +1,514 @@
+/* ==========================================================================
+   Concepteur MSP : écran d'accueil et rendu selon le mode
+   Dépend de concepteur.css (variables, .btn). Mode porté par .app[data-mode] : accueil, evaluation, conception (app.js).
+   Aplats de couleur, sans liseré.
+   ========================================================================== */
+
+/* ---------- Affichage selon le mode ---------- */
+.app[data-mode="accueil"] .sheet-sizer { display: none; }
+/* Conception : seule la barre d'outils de mise en forme reste dans le header (boutons d'action .tb-act masqués) */
+.app[data-mode="conception"] .tb-act { display: none; }
+.app:not([data-mode="accueil"]) .accueil { display: none; }
+/* Évaluation : liste des MSP figée (ajout et suppression retirés ; verrouillés aussi dans app.js) */
+.app[data-mode="evaluation"] .sb-add,
+.app[data-mode="evaluation"] .thumb-tools { display: none; }
+
+/* Vignettes : seul le bouton de suppression subsiste (réordonnancement retiré), aligné à droite ;
+   conception : masqué sur les fiches du modèle et la fiche vierge, qui ne se suppriment pas */
+.thumb-tools { justify-content: flex-end; }
+.app[data-mode="conception"] .thumb .ico:disabled { display: none; }
+
+/* ---------- Écriture des fiches dans le dossier de l'application (colonne MSP, conception uniquement) ---------- */
+.app:not([data-mode="conception"]) .sb-sync { display: none; }
+.sb-sync {
+  flex: none; display: flex; align-items: center; flex-wrap: wrap; gap: 6px 8px;
+  padding: 8px 16px; background: var(--panel-2); font-size: 0.72rem; line-height: 1.35; color: var(--muted);
+}
+.sb-sync-pt { flex: none; width: 8px; height: 8px; border-radius: 50%; background: #98a2b3; }
+.sb-sync[data-etat="synchro"] .sb-sync-pt { background: #2e7d32; }
+.sb-sync[data-etat="autorisation"] .sb-sync-pt,
+.sb-sync[data-etat="erreur"] .sb-sync-pt { background: #c0141f; }
+.sb-sync[data-etat="non-lie"] .sb-sync-pt,
+.sb-sync[data-etat="telechargement"] .sb-sync-pt { background: var(--yellow); }
+.sb-sync-txt { flex: 1 1 140px; min-width: 0; }
+.sb-sync-btn { flex: none; height: 28px; padding: 0 10px; font-size: 0.72rem; }
+.sb-sync-btn[hidden] { display: none; }
+
+/* ---------- Fiche du modèle ouverte en conception : lecture seule (affichage écran, hors PDF et impression) ---------- */
+.msp-page.lecture-seule::after {
+  content: "Modèle en lecture seule";
+  position: absolute; top: 0.7mm; left: 50%; transform: translateX(-50%); z-index: 5;
+  padding: 0 3mm; border-radius: 1.5mm;
+  background: var(--yellow); color: var(--ink);
+  font: 700 6.5pt/3mm Arial, sans-serif; letter-spacing: 0.04em; text-transform: uppercase; white-space: nowrap; pointer-events: none;
+}
+
+/* ---------- Fond de l'accueil : logotype à 15 % d'opacité (calque sous l'espace de défilement, sans effet sur le contenu) ---------- */
+.app[data-mode="accueil"] .stage-wrap { background: var(--bg); }
+.app[data-mode="accueil"] .stage-wrap::before {
+  content: ""; position: absolute; inset: 16px; pointer-events: none;
+  background: url("../images/logotype.png") center / contain no-repeat;
+  opacity: 0.15;
+  transform: scale(0.65);   /* logotype réduit de 35 %, centré */
+}
+.app[data-mode="accueil"] .stage { position: relative; background: transparent; }
+
+/* ---------- Carte d'accueil : « Évaluer un officier » (largeur doublée, verre dépoli glossy et translucide) ---------- */
+.accueil {
+  flex: 1 1 auto; min-width: 0; margin: auto 0;
+  display: flex; align-items: stretch; justify-content: center;
+}
+.ac-carte {
+  position: relative; overflow: hidden; isolation: isolate;
+  flex: 0 1 768px; min-width: 0; display: flex; flex-direction: column;
+  padding: 28px 24px 22px; border-radius: 16px;
+  background: linear-gradient(145deg, rgba(255, 255, 255, 0.62) 0%, rgba(255, 255, 255, 0.28) 55%, rgba(255, 255, 255, 0.4) 100%);
+  -webkit-backdrop-filter: blur(16px) saturate(170%); backdrop-filter: blur(16px) saturate(170%);
+  box-shadow: 0 12px 36px rgba(15, 36, 53, 0.18);
+}
+/* Reflet glossy : voile lumineux en biais sur la moitié haute de la carte */
+.ac-carte::before {
+  content: ""; position: absolute; inset: 0; z-index: -1; pointer-events: none;
+  background: linear-gradient(160deg, rgba(255, 255, 255, 0.55) 0%, rgba(255, 255, 255, 0.12) 42%, rgba(255, 255, 255, 0) 43%);
+}
+.ac-carte[hidden] { display: none; }
+/* Bouton fermer : croix en haut à droite de la carte */
+.ac-fermer { position: absolute; top: 12px; right: 12px; color: var(--muted); }
+.ac-titre { display: flex; align-items: center; gap: 10px; margin: 0 0 6px; font: 700 1.2rem/1.3 var(--font-ui); color: var(--ink); }
+/* Carte « Évaluer un officier » : espaces entre le titre, les blocs de champ et la note (la fenêtre « +/- Liste stagiaires » garde ses espacements) */
+.ac-carte .ac-titre { margin-bottom: 26px; }
+.ac-carte .ac-champ { margin-bottom: 28px; }
+.ac-carte .ac-aide { margin-top: 0; }
+.ac-ico { flex: none; display: block; color: var(--navy); }
+
+.ac-champ { margin: 0 0 16px; }
+.ac-lbl { display: block; margin: 0 0 6px; font: 600 0.7rem var(--font-ui); letter-spacing: 0.06em; text-transform: uppercase; color: var(--navy); }
+.ac-sel {
+  -webkit-appearance: none; appearance: none;
+  width: 100%; height: 42px; padding: 0 40px 0 14px;
+  border: 0; border-radius: var(--r);
+  background: var(--panel-2) url("../images/chevron-bas.svg") no-repeat right 14px center / 16px 16px;
+  color: var(--text); font: 500 0.88rem var(--font-ui);
+  text-overflow: ellipsis; cursor: pointer;
+  transition: background-color 0.15s ease;
+}
+.ac-sel:hover:not(:disabled) { background-color: #e6eaf2; }
+/* Menus translucides sur la carte glossy (le chevron de fond est conservé) */
+.ac-carte .ac-sel { background-color: rgba(255, 255, 255, 0.6); }
+.ac-carte .ac-sel:hover:not(:disabled) { background-color: rgba(255, 255, 255, 0.85); }
+.ac-sel:disabled { opacity: 0.45; cursor: default; }
+.ac-sel option:disabled { color: #98a2b3; }
+.ac-sel:focus-visible { outline: 3px solid var(--yellow); outline-offset: 2px; box-shadow: 0 0 0 5px var(--navy); }
+.ac-aide { margin: 4px 0 0; font-size: 0.74rem; line-height: 1.5; color: var(--muted); }
+
+/* ---------- Situation : liste des MSP à choix unique (radios masqués, cartes en aplat) puis bouton VALIDER ---------- */
+.ac-msp-nb { margin-left: 8px; padding: 1px 9px; border-radius: 999px; background: var(--navy); color: #fff; font-size: 0.68rem; letter-spacing: 0; }
+/* Marges internes : l'anneau de focus des cartes n'est pas rogné par le défilement */
+.ac-msp-liste { display: grid; gap: 8px; max-height: min(30vh, 260px); margin: 0 -8px; padding: 4px 8px 8px; overflow-y: auto; list-style: none; }
+.ac-msp-opt { position: relative; display: block; cursor: pointer; }
+.ac-msp-opt input { position: absolute; inset: 0; width: 100%; height: 100%; margin: 0; opacity: 0; cursor: pointer; }
+.ac-msp-carte { display: flex; align-items: center; gap: 12px; padding: 10px 12px; border-radius: var(--r); background: rgba(255, 255, 255, 0.6); color: var(--text); transition: background-color 0.15s ease, color 0.15s ease; }
+.ac-msp-opt:hover .ac-msp-carte { background: rgba(255, 255, 255, 0.85); }
+.ac-msp-opt input:focus-visible + .ac-msp-carte { outline: 3px solid var(--yellow); outline-offset: 2px; box-shadow: 0 0 0 5px var(--navy); }
+.ac-msp-opt input:checked + .ac-msp-carte { background: var(--navy); color: #fff; }
+.ac-msp-num { flex: none; min-width: 74px; padding: 5px 8px; border-radius: 6px; background: var(--navy); color: #fff; font: 700 0.68rem var(--font-ui); text-align: center; white-space: nowrap; }
+.ac-msp-opt input:checked + .ac-msp-carte .ac-msp-num { background: #fff; color: var(--navy); }
+.ac-msp-txt { display: flex; flex-direction: column; min-width: 0; }
+.ac-msp-titre { font: 500 0.86rem/1.3 var(--font-ui); }
+.ac-msp-cat { font-size: 0.7rem; opacity: 0.7; }
+.ac-carte .ac-action { margin-bottom: 18px; }
+.ac-valider { width: 100%; height: 44px; justify-content: center; font-size: 0.88rem; letter-spacing: 0.08em; }
+
+/* ---------- Version web (> 768 px) : carte limitée à la hauteur de l'espace de travail, seule la liste des MSP défile (VALIDER reste visible) ----------
+   La version mobile (<= 768 px) garde la carte et la liste d'origine. */
+@media (min-width: 769px) {
+  /* La zone d'accueil prend toute la hauteur de l'espace de travail ; la carte y est centrée par des marges automatiques (pas de débordement vers le haut)
+     et bornée à cette hauteur (960 px au plus). --ac-plancher : hauteur minimale de la carte (liste d'environ 200 px, soit 4 MSP visibles,
+     avec les champs empilés et la carte compacte) ; quand l'espace de travail est plus bas, la carte garde cette hauteur et l'espace de travail défile, comme auparavant. */
+  .accueil { margin: 0; }
+  /* Carte compacte : note « Phase d'essai » masquée, espaces réduits entre titre, champs et bouton, cartes MSP moins hautes */
+  .ac-carte .ac-aide { display: none; }
+  .ac-carte .ac-titre { margin-bottom: 18px; }
+  .ac-carte .ac-champ { margin-bottom: 16px; }
+  .ac-carte .ac-action { margin-bottom: 0; }
+  .ac-msp-liste { gap: 6px; }
+  .ac-msp-carte { padding: 6px 12px; }
+  .ac-msp-num { padding: 4px 8px; }
+  .ac-zone { --ac-plancher: 700px; margin-block: auto; max-height: max(min(100%, 960px), var(--ac-plancher)); }
+  /* Bloc « MSP disponibles » : colonne dont seule la liste se réduit */
+  .ac-carte .ac-msp { display: flex; flex-direction: column; flex: 0 1 auto; min-height: 0; }
+  .ac-carte .ac-msp > * { flex: none; }
+  .ac-carte .ac-msp-liste { flex: 0 1 auto; min-height: 0; max-height: none; }
+  /* Défilement fin aux couleurs de la charte (propriétés standard, repli WebKit pour les navigateurs sans scrollbar-color) */
+  .ac-msp-liste { scrollbar-width: thin; scrollbar-color: var(--navy) transparent; }
+  .ac-msp-liste::-webkit-scrollbar { width: 8px; }
+  .ac-msp-liste::-webkit-scrollbar-thumb { background: var(--navy); border-radius: 8px; }
+  .ac-msp-liste::-webkit-scrollbar-track { background: transparent; }
+  /* Fondu en bas de liste tant qu'il reste des MSP à découvrir (classe posée par accueil.js, majFondu) */
+  .ac-msp-liste.ac-fondu { -webkit-mask-image: linear-gradient(to bottom, #000 calc(100% - 32px), transparent); mask-image: linear-gradient(to bottom, #000 calc(100% - 32px), transparent); }
+}
+
+/* ---------- Fenêtre « +/- Liste stagiaires » : même largeur (768 px) que la carte « Évaluer un officier ».
+   Onglets « + Nouvelle liste » (3 étapes) et « Listes existantes » (tableau). Aplats de couleur, sans liseré. ---------- */
+.dlg-listes {
+  overflow: auto; isolation: isolate;
+  width: min(768px, calc(100vw - 32px)); max-height: calc(100vh - 32px); max-height: calc(100dvh - 32px);
+  padding: 22px 26px 24px; border-radius: 18px;
+  /* Verre dépoli : fond blanc translucide, flou et saturation de ce qui est derrière (opacité 0,86 : transparence réduite à 14 %) */
+  background: rgba(255, 255, 255, 0.86);
+  -webkit-backdrop-filter: blur(18px) saturate(1.4); backdrop-filter: blur(18px) saturate(1.4);
+  box-shadow: 0 30px 80px rgba(15, 36, 53, 0.35), inset 0 1px 0 rgba(255, 255, 255, 0.7);
+  /* Blocs internes (onglets, champs, zone de dépôt, tableau) translucides eux aussi : surcharge locale de --panel-2 */
+  --panel-2: rgba(228, 233, 241, 0.86);
+  --dl-ligne: rgba(255, 255, 255, 0.9);
+}
+/* Navigateur sans backdrop-filter : fond presque opaque pour garder la lisibilité */
+@supports not ((backdrop-filter: blur(1px)) or (-webkit-backdrop-filter: blur(1px))) {
+  .dlg-listes { background: rgba(255, 255, 255, 0.96); --panel-2: #f3f5f9; --dl-ligne: #fff; }
+}
+.dlg-listes::backdrop { background: rgba(15, 36, 53, 0.28); -webkit-backdrop-filter: blur(2px); backdrop-filter: blur(2px); }
+
+/* En-tête : pastille bleue, icône blanche (comme dans la barre du header), titre et sous-titre */
+.dl-head { justify-content: flex-start; gap: 14px; margin-bottom: 18px; }
+.dl-badge { flex: none; display: grid; place-items: center; width: 42px; height: 42px; border-radius: 12px; background: var(--navy); color: #fff; }
+.dl-badge img { display: block; width: 22px; height: 22px; filter: brightness(0) invert(1); }   /* blanc, comme .btn-plein img */
+.dl-titres { flex: 1 1 auto; min-width: 0; }
+.dlg-listes .dlg-titre { font: 700 1.2rem/1.3 var(--font-ui); }
+.dlg-listes .dl-sous { margin: 0; font-size: 0.78rem; line-height: 1.4; color: var(--muted); }
+.dl-head .dlg-x { flex: none; align-self: flex-start; background: var(--panel-2); border-radius: 10px; }
+
+/* Onglets segmentés : pastille blanche glissante sous l'onglet actif */
+.dl-seg { position: relative; display: grid; grid-template-columns: 1fr 1fr; margin: 0 0 20px; padding: 5px; border-radius: 12px; background: var(--panel-2); }
+.dl-seg button {
+  position: relative; z-index: 1; display: inline-flex; align-items: center; justify-content: center; gap: 6px;
+  padding: 10px; border: 0; border-radius: 9px; background: none; cursor: pointer;
+  font: 600 0.88rem var(--font-ui); color: var(--muted); transition: color 0.2s ease;
+}
+.dl-seg button[aria-selected="true"] { color: var(--ink); }
+.dl-seg button:focus-visible { outline: 3px solid var(--yellow); outline-offset: 2px; }
+.dl-pill { position: absolute; top: 5px; bottom: 5px; left: 5px; width: calc(50% - 5px); border-radius: 9px; background: #fff; box-shadow: 0 2px 8px rgba(15, 36, 53, 0.12); transition: transform 0.28s cubic-bezier(0.4, 0.8, 0.3, 1); }
+.dl-seg[data-i="1"] .dl-pill { transform: translateX(100%); }
+.dl-cnt { display: inline-grid; place-items: center; min-width: 22px; height: 22px; padding: 0 6px; border-radius: 11px; background: var(--navy); color: #fff; font-size: 0.68rem; }
+.dl-pane { animation: dl-in 0.25s ease; }
+@keyframes dl-in { from { opacity: 0; transform: translateY(6px); } }
+
+/* Étapes numérotées : jaune = étape en cours, vert = étape complète */
+.dl-step { display: grid; grid-template-columns: 32px minmax(0, 1fr); gap: 14px; margin-bottom: 20px; }
+.dl-step:last-child { margin-bottom: 0; }
+.dl-num { display: grid; place-items: center; width: 32px; height: 32px; border-radius: 50%; background: var(--panel-2); color: var(--muted); font: 700 0.86rem var(--font-ui); transition: background-color 0.2s ease, color 0.2s ease; }
+.dl-cur .dl-num { background: var(--yellow); color: var(--ink); }
+.dl-ok .dl-num { background: var(--a); color: #fff; }
+.dl-st { margin: 5px 0 12px; font: 600 0.9rem/1.3 var(--font-ui); color: var(--ink); }
+.dl-grille { display: grid; grid-template-columns: minmax(0, 0.8fr) minmax(0, 1.6fr) minmax(0, 1.3fr); gap: 0 12px; }
+.dl-grille .ac-champ { margin: 0; }
+.dlg-listes .ac-lbl { color: var(--muted); }
+.dlg-listes .ac-in { background-color: var(--panel-2); border: 0; }
+.dlg-listes .ac-in:hover:not(:read-only) { background-color: rgba(255, 255, 255, 0.7); }
+.dlg-listes .ac-in:focus-visible { background-color: #fff; }
+
+/* Zone de dépôt du fichier */
+.dl-drop {
+  display: flex; align-items: center; gap: 16px; width: 100%; padding: 16px 18px; text-align: left;
+  border: 0; border-radius: 14px; background: var(--panel-2); color: var(--text); cursor: pointer;
+  font-family: var(--font-ui); transition: background-color 0.2s ease, box-shadow 0.2s ease;
+}
+.dl-drop:hover, .dl-drop.dl-over { background: #eceffe; }
+.dl-drop.dl-over { box-shadow: inset 0 0 0 2px var(--navy); }
+.dl-drop:focus-visible { outline: 3px solid var(--yellow); outline-offset: 2px; }
+.dl-drop-ic { flex: none; display: grid; place-items: center; width: 46px; height: 46px; border-radius: 12px; background: #fff; color: var(--navy); }
+.dl-drop-txt { flex: 1 1 auto; min-width: 0; }
+.dl-drop-txt b { display: block; font-size: 0.88rem; color: var(--ink); overflow-wrap: anywhere; }
+.dl-drop-txt small { display: block; margin-top: 2px; font-size: 0.74rem; line-height: 1.45; color: var(--muted); }
+/* Zone de dépôt et exemple de fichier côte à côte (exemple sous la zone quand la largeur manque) */
+.dl-depot-ligne { display: flex; flex-wrap: wrap; align-items: center; gap: 12px 16px; }
+.dl-depot-ligne .dl-drop { flex: 1 1 300px; width: auto; }
+/* Exemple présenté comme dans Excel : quadrillage obtenu par l'écart entre les cellules (fond de tableau visible), sans liseré */
+/* display: table : la légende prend la largeur du tableau et passe à la ligne au lieu d'élargir la figure */
+.dl-xl-fig { flex: none; display: table; margin: 0; }
+.dl-xl-fig figcaption { display: table-caption; caption-side: bottom; margin: 5px 0 0; font-size: 0.68rem; font-style: italic; line-height: 1.4; color: var(--muted); }
+.dl-xl { border-collapse: separate; border-spacing: 1px; background: #cdd2da; font: 400 0.72rem/1.2 Calibri, "Segoe UI", Arial, sans-serif; color: #1b2433; }
+.dl-xl th { padding: 3px 8px; background: #e9ecf1; color: #5b6472; font-weight: 500; text-align: center; }
+.dl-xl tbody th { min-width: 22px; padding: 3px 6px; }
+.dl-xl td { padding: 3px 10px; background: #fff; text-align: left; white-space: nowrap; }
+
+/* Aperçu des stagiaires lus */
+.dl-apercu { margin-bottom: 12px; padding: 12px; border-radius: 14px; background: var(--panel-2); animation: dl-in 0.25s ease; }
+.dl-apercu[hidden] { display: none; }
+.dl-chips { display: flex; flex-wrap: wrap; gap: 6px; margin-bottom: 10px; }
+.dl-chip { padding: 4px 10px; border-radius: 20px; font: 600 0.72rem/1.4 var(--font-ui); }
+.dl-chip.ok { background: var(--a-l); color: var(--a); }
+.dl-chip.att { background: var(--eca-l); color: var(--eca); }
+.dl-ap-tbl { max-height: 150px; overflow: auto; border-radius: 10px; background: var(--dl-ligne); }
+.dl-ap-tbl table { width: 100%; border-collapse: collapse; font-size: 0.8rem; }
+.dl-ap-tbl td { padding: 6px 12px; }
+.dl-ap-tbl tr:nth-child(even) td { background: rgba(255, 255, 255, 0.45); }
+.dl-ap-tbl .dl-g { width: 1%; font-size: 0.68rem; font-weight: 700; color: var(--navy); }
+.dl-ap-tbl .dl-n { font-weight: 600; }
+
+/* Bouton d'action et message d'état à sa droite (sous le bouton quand la largeur manque) */
+.dl-action { display: flex; flex-wrap: wrap; align-items: center; gap: 8px 14px; }
+.dl-btn { flex: none; height: 42px; padding: 0 20px; border-radius: 11px; font-size: 0.86rem; }
+
+/* Onglet « Listes existantes » : recherche, filtre de visibilité et tableau */
+.dl-barre { display: flex; flex-wrap: wrap; gap: 10px; margin-bottom: 14px; }
+.dl-recherche { position: relative; flex: 1 1 240px; min-width: 0; }
+.dl-filtre { flex: none; display: inline-flex; padding: 4px; border-radius: 10px; background: var(--panel-2); }
+.dl-filtre button { height: 34px; padding: 0 12px; border: 0; border-radius: 7px; background: none; font: 600 0.74rem var(--font-ui); color: var(--muted); cursor: pointer; }
+.dl-filtre button[aria-pressed="true"] { background: #fff; color: var(--ink); box-shadow: 0 1px 4px rgba(15, 36, 53, 0.12); }
+.dl-filtre button:focus-visible { outline: 3px solid var(--yellow); outline-offset: 1px; }
+.dl-recherche svg { position: absolute; left: 13px; top: 50%; transform: translateY(-50%); color: var(--muted); pointer-events: none; }
+.dl-recherche .ac-in { padding-left: 38px; }
+.dl-recherche .ac-in::-webkit-search-cancel-button { cursor: pointer; }
+.dl-tw { max-height: 380px; overflow: auto; border-radius: 14px; background: var(--panel-2); }
+.dl-tab { width: 100%; border-collapse: collapse; font: 400 0.84rem var(--font-ui); }
+.dl-tab thead th { position: sticky; top: 0; z-index: 1; padding: 12px 14px 8px; background: rgba(236, 240, 246, 0.96); text-align: left; font-size: 0.66rem; font-weight: 600; letter-spacing: 0.08em; text-transform: uppercase; color: var(--muted); white-space: nowrap; }
+.dl-tab td { padding: 10px 14px; background: var(--dl-ligne); vertical-align: middle; }
+.dl-tab tbody tr + tr td { box-shadow: inset 0 1px 0 var(--panel-2); }
+.dl-tab tbody tr:hover td { background: rgba(255, 255, 255, 0.95); }
+.dl-tab .dl-sg { display: inline-block; padding: 4px 9px; border-radius: 7px; background: var(--ink); color: var(--yellow); font-size: 0.74rem; font-weight: 700; }
+.dl-tab .dl-fo { font-weight: 600; color: var(--ink); }
+.dl-tab .dl-cd { font: 400 0.78rem ui-monospace, Consolas, monospace; color: var(--muted); white-space: nowrap; }
+.dl-or { display: inline-block; padding: 3px 9px; border-radius: 20px; background: var(--panel-2); color: var(--muted); font-size: 0.68rem; font-weight: 600; white-space: nowrap; }
+.dl-or.imp { background: #e8e8ff; color: var(--navy); }
+/* Colonnes d'action (lignes non sélectionnables : chaque ligne porte ses propres boutons) */
+.dl-ac { width: 1%; text-align: center; white-space: nowrap; }
+/* Bascule de visibilité : l'icône et le texte montrent l'état (vert : visible, gris : masquée), l'infobulle décrit l'action */
+.dl-vis { display: inline-flex; align-items: center; gap: 6px; height: 32px; padding: 0 11px 0 9px; border: 0; border-radius: 16px; font: 600 0.72rem var(--font-ui); cursor: pointer; transition: background-color 0.15s ease, color 0.15s ease; }
+.dl-vis svg { display: block; width: 17px; height: 17px; }
+.dl-vis[aria-pressed="true"] { background: var(--a-l); color: var(--a); }
+.dl-vis[aria-pressed="true"]:hover { background: #d5f1e0; }
+.dl-vis[aria-pressed="false"] { background: #e9ecf1; color: var(--muted); }
+.dl-vis[aria-pressed="false"]:hover { background: #dde1e8; }
+.dl-vis:focus-visible { outline: 3px solid var(--yellow); outline-offset: 1px; }
+/* Liste intégrée : cadenas (non supprimable) à la place de la poubelle */
+.dl-lock { display: inline-grid; place-items: center; width: 34px; height: 34px; color: #b6bdc8; cursor: help; }
+.dl-lock svg { display: block; width: 18px; height: 18px; }
+/* Poubelle (liste importée) */
+.dl-ib { display: inline-grid; place-items: center; width: 34px; height: 34px; border: 0; border-radius: 9px; background: transparent; color: var(--muted); cursor: pointer; transition: background-color 0.15s ease; }
+.dl-ib:hover { background: var(--panel-2); }
+.dl-ib.dl-del { color: var(--red); }
+.dl-ib.dl-del:hover { background: var(--na-l); }
+.dl-ib:focus-visible { outline: 3px solid var(--yellow); outline-offset: 1px; }
+.dl-ib svg { display: block; width: 18px; height: 18px; }
+/* Pied du tableau : décompte visibles / masquées et message d'état */
+.dl-pied { display: flex; flex-wrap: wrap; align-items: center; gap: 8px 14px; margin-top: 12px; }
+.dlg-listes .dl-compte { flex: none; margin: 0; font-size: 0.76rem; color: var(--muted); }
+.dl-compte:empty { display: none; }
+/* Liste masquée : grisée (opacité sur les pastilles seulement : sur une cellule td, le fond de la ligne deviendrait irrégulier) ;
+   liste ajoutée, masquée ou réaffichée : surlignage bref */
+.dl-tab tr.dl-masq td:not(.dl-ac), .dl-tab tr.dl-masq .dl-fo { color: #a3abb8; }
+.dl-tab tr.dl-masq .dl-sg, .dl-tab tr.dl-masq .dl-or { opacity: 0.5; }
+.dl-tab tr.dl-neuf td { animation: dl-neuf 1.6s ease; }
+@keyframes dl-neuf { from { background: #fff7c2; } }
+.dl-tab .dl-vide td { padding: 30px; text-align: center; color: var(--muted); }
+/* .app-dlg p (concepteur.css) imposerait sa marge et sa taille au message d'état */
+.dlg-listes .dl-statut { margin: 0; font-size: 0.82rem; }
+/* Champs de saisie : même gabarit que les menus .ac-sel, sans chevron */
+.ac-in {
+  -webkit-appearance: none; appearance: none;
+  width: 100%; height: 42px; padding: 0 14px;
+  border: 0; border-radius: var(--r);
+  background: rgba(255, 255, 255, 0.6);
+  color: var(--text); font: 500 0.88rem var(--font-ui);
+  transition: background-color 0.15s ease;
+}
+.ac-in:hover:not(:read-only) { background-color: rgba(255, 255, 255, 0.85); }
+.ac-in:read-only { opacity: 0.6; }
+.ac-in::placeholder { color: #98a2b3; }
+.ac-in:focus-visible { outline: 3px solid var(--yellow); outline-offset: 2px; box-shadow: 0 0 0 5px var(--navy); }
+.dl-maj { text-transform: uppercase; }
+.dl-maj::placeholder { text-transform: none; }
+/* Message d'état (import, suppression) : lu par les lecteurs d'écran (role="status") */
+.dl-statut { flex: 1 1 260px; min-width: 0; margin: 0; padding: 6px 10px; border-radius: var(--r); font-size: 0.82rem; line-height: 1.5; font-weight: 500; color: var(--navy); }
+.dl-statut:empty { display: none; }
+/* Surlignage jaune bref à l'apparition du message (rouvert à chaque nouveau message par modale-listes.js) */
+.dl-flash { animation: dl-flash 1.6s ease-out; }
+@keyframes dl-flash { from { background: rgba(251, 214, 0, 0.6); } to { background: rgba(251, 214, 0, 0); } }
+@media (prefers-reduced-motion: reduce) { .dl-flash { animation: none; } }
+@media (max-width: 768px) {
+  .dl-grille { grid-template-columns: minmax(0, 1fr); gap: 10px; }
+  .dlg-listes { padding: 18px 16px 20px; }
+  .dl-step { grid-template-columns: 28px minmax(0, 1fr); gap: 10px; }
+  .dl-num { width: 28px; height: 28px; }
+  /* petit écran : code, effectif et origine masqués (l'origine reste lisible : poubelle ou cadenas) ; bascule réduite à l'icône */
+  .dl-tab th:nth-child(3), .dl-tab td:nth-child(3), .dl-tab th:nth-child(4), .dl-tab td:nth-child(4),
+  .dl-tab th:nth-child(5), .dl-tab td:nth-child(5) { display: none; }
+  .dl-vis-txt { display: none; }
+  .dl-vis { padding: 0 8px; }
+  .dl-tab thead th, .dl-tab td { padding-left: 8px; padding-right: 8px; }
+}
+@media (prefers-reduced-motion: reduce) {
+  .dl-pill, .dl-num, .dl-drop, .dl-seg button { transition: none; }
+  .dl-pane, .dl-apercu, .dl-tab tr.dl-neuf td { animation: none; }
+}
+
+@media (max-width: 768px) {
+  /* colonne : justify-content au début (centré, le haut de la première carte serait coupé quand le contenu dépasse) */
+  .accueil { flex-direction: column; align-items: stretch; justify-content: flex-start; width: 100%; max-width: 520px; margin: 0 auto; gap: 16px; }
+  .ac-carte { flex: none; padding: 22px 16px 18px; }
+}
+
+/* ---------- Tiroir « Application mobile » (QR code) : accolé à droite de la carte « Évaluer un officier », ouvert par défaut, fermable (accueil.js, initTiroir) ---------- */
+/* Zone d'ancrage : reprend le gabarit de la carte (768 px) ; la carte la remplit */
+.ac-zone { position: relative; flex: 0 1 768px; min-width: 0; display: flex; }
+.ac-zone > .ac-carte { flex: 1 1 auto; }
+/* Fenêtre du tiroir : démarre au bord droit de la carte et rogne ce qui reste « derrière » elle (le tiroir sort de la carte). Les marges de débattement évitent de rogner le rebond et l'ombre. */
+.ac-tiroir {
+  --tiroir-w: 235px;
+  position: absolute; top: 43px; left: 100%; z-index: 1;
+  padding: 24px 40px 48px 0; overflow: hidden; pointer-events: none;
+}
+.ac-tiroir-rail { display: flex; align-items: flex-start; transition: transform 0.65s cubic-bezier(0.34, 1.56, 0.64, 1); }
+.ac-tiroir[data-ouvert="false"] .ac-tiroir-rail { transform: translateX(calc(-1 * var(--tiroir-w))); transition: transform 0.3s cubic-bezier(0.4, 0, 0.2, 1); }
+.ac-tiroir-corps {
+  flex: none; position: relative; box-sizing: border-box; width: var(--tiroir-w);
+  padding: 28px 20px 26px; border-radius: 0 16px 16px 0; text-align: center; pointer-events: auto;
+  background: linear-gradient(145deg, rgba(255, 255, 255, 0.8) 0%, rgba(255, 255, 255, 0.5) 100%);
+  -webkit-backdrop-filter: blur(16px) saturate(170%); backdrop-filter: blur(16px) saturate(170%);
+  box-shadow: 0 12px 36px rgba(15, 36, 53, 0.18);
+}
+/* Fermé : contenu retiré de l'ordre de tabulation et de l'arbre d'accessibilité, une fois le tiroir rentré */
+.ac-tiroir[data-ouvert="false"] .ac-tiroir-corps { visibility: hidden; transition: visibility 0s linear 0.3s; }
+.ac-tiroir-titre { width: min-content; margin: 0 auto 24px; font: 700 1.05rem/1.3 var(--font-ui); letter-spacing: 0.02em; text-transform: uppercase; text-wrap: balance; color: var(--ink); }
+.ac-tiroir-qr { display: block; box-sizing: border-box; width: 144px; height: 144px; margin: 0 auto; background: transparent; }
+/* Poignée : visible seulement tiroir fermé, au bord de la carte */
+.ac-tiroir-poignee {
+  flex: none; display: grid; place-items: center; width: 36px; height: 48px; margin-top: 12px; border: 0; border-radius: 0 12px 12px 0;
+  background: rgba(255, 255, 255, 0.8); color: var(--navy); cursor: pointer; pointer-events: auto;
+  -webkit-backdrop-filter: blur(16px) saturate(170%); backdrop-filter: blur(16px) saturate(170%);
+  box-shadow: 0 6px 18px rgba(15, 36, 53, 0.18);
+  transition: opacity 0.2s ease 0.15s, background-color 0.15s ease;
+}
+.ac-tiroir-poignee:hover { background: #fff; }
+.ac-tiroir-poignee:focus-visible { outline: 3px solid var(--yellow); outline-offset: 2px; box-shadow: 0 0 0 5px var(--navy); }
+.ac-tiroir[data-ouvert="true"] .ac-tiroir-poignee { visibility: hidden; opacity: 0; transition: opacity 0.1s ease, visibility 0s linear 0.1s; }
+/* Masqué avec la carte (bouton Fermer de la carte), en version mobile et quand la place manque à droite de la carte (stage = fenêtre - colonne MSP : 768 + 2 x 270 px) */
+.ac-carte[hidden] ~ .ac-tiroir { display: none; }
+@media (max-width: 1519px) { .ac-tiroir { display: none; } }
+@media (max-width: 768px) { .ac-zone { flex: none; } }
+@media (prefers-reduced-motion: reduce) {
+  .ac-tiroir-rail, .ac-tiroir[data-ouvert="false"] .ac-tiroir-rail, .ac-tiroir[data-ouvert="false"] .ac-tiroir-corps, .ac-tiroir-poignee { transition: none; }
+}
+
+/* ---------- Installation de la version mobile : lien sous le QR code du tiroir + fenêtre à deux onglets (Android, iPhone / iPad), js/accueil.js (initInstall) ---------- */
+.ins-lien {
+  display: inline-flex; align-items: center; justify-content: center; gap: 8px; max-width: 100%; margin: 18px auto 0; padding: 8px 10px;
+  border: 0; border-radius: var(--r); background: transparent; color: var(--navy); cursor: pointer;
+  font: 600 0.78rem/1.3 var(--font-ui); text-align: left; transition: background-color 0.15s ease;
+}
+.ins-lien img { flex: none; display: block; width: 20px; height: 20px; filter: brightness(0) saturate(100%) invert(9%) sepia(60%) saturate(4300%) hue-rotate(236deg) brightness(.82); }
+.ins-lien span { text-decoration: underline; text-decoration-color: transparent; text-underline-offset: 3px; transition: text-decoration-color 0.15s ease; }
+.ins-lien:hover { background: rgba(20, 20, 96, 0.08); }
+.ins-lien:hover span { text-decoration-color: currentColor; }
+.ins-lien:focus-visible, .ins-fermer:focus-visible { outline: 3px solid var(--yellow); outline-offset: 2px; box-shadow: 0 0 0 5px var(--navy); }
+
+/* Fenêtre : même base que .app-dlg (concepteur.css), en verre dépoli comme le tiroir */
+.dlg-install {
+  width: min(820px, 94vw); max-height: 94vh; padding: 0; overflow: hidden;
+  border: 1px solid rgba(255, 255, 255, 0.7); border-radius: 14px;
+  background:
+    linear-gradient(160deg, rgba(255, 255, 255, 0.55) 0%, rgba(255, 255, 255, 0.1) 42%, rgba(255, 255, 255, 0) 43%),
+    linear-gradient(145deg, rgba(255, 255, 255, 0.78) 0%, rgba(255, 255, 255, 0.46) 100%);
+  -webkit-backdrop-filter: blur(18px) saturate(170%); backdrop-filter: blur(18px) saturate(170%);
+  box-shadow: 0 16px 48px rgba(15, 36, 53, 0.3), inset 0 1px 0 rgba(255, 255, 255, 0.85);
+}
+.dlg-install[open] { display: flex; flex-direction: column; }
+.dlg-install::backdrop { background: rgba(15, 36, 53, 0.38); -webkit-backdrop-filter: blur(2px); backdrop-filter: blur(2px); }
+.ins-fermer {
+  position: absolute; top: 7px; right: 8px; z-index: 1; display: grid; place-items: center; width: 28px; height: 28px;
+  border: 0; border-radius: 6px; background: var(--ink); color: #fff; cursor: pointer; transition: background-color 0.15s ease, color 0.15s ease;
+}
+.ins-fermer:hover { background: var(--yellow); color: var(--navy); }
+.ins-fermer svg { width: 16px; height: 16px; fill: none; stroke: currentColor; stroke-width: 2; stroke-linecap: round; }
+
+/* Onglets (WAI-ARIA tabs) */
+.ins-onglets { display: flex; gap: 4px; padding: 8px 48px 0 12px; border-bottom: 1px solid rgba(15, 36, 53, 0.14); }
+.ins-onglet {
+  display: inline-flex; align-items: center; gap: 8px; -webkit-appearance: none; appearance: none; margin-bottom: -1px; padding: 9px 16px 8px;
+  border: 0; border-bottom: 3px solid transparent; border-radius: 8px 8px 0 0; background: transparent; color: var(--muted); cursor: pointer;
+  font: 600 0.78rem/1.2 var(--font-ui); letter-spacing: 0.07em; text-transform: uppercase;
+  transition: color 0.15s ease, background-color 0.15s ease, border-color 0.15s ease;
+}
+.ins-onglet img { flex: none; display: block; width: 18px; height: 18px; opacity: 0.5; transition: opacity 0.15s ease; }
+.ins-onglet:hover img, .ins-onglet[aria-selected="true"] img { opacity: 1; }
+.ins-onglet:hover { color: var(--ink); background: rgba(255, 255, 255, 0.45); }
+.ins-onglet[aria-selected="true"] { color: var(--ink); border-bottom-color: var(--navy); background: rgba(255, 255, 255, 0.5); }
+.ins-onglet:focus-visible { outline: 3px solid var(--yellow); outline-offset: -3px; box-shadow: 0 0 0 5px var(--navy); }
+.ins-panneau { padding: 12px 14px 14px; }
+.ins-panneau[hidden] { display: none; }
+.dlg-install .ins-panneau p { margin: 0 0 10px; font-size: 0.84rem; line-height: 1.6; }
+.ins-panneau b { color: var(--ink); font-weight: 600; }
+.ins-nav { display: inline-block; margin-right: 8px; padding: 1px 9px; border-radius: 999px; background: var(--navy); color: #fff; font: 600 0.68rem/1.5 var(--font-ui); vertical-align: 1px; }
+.ins-num { color: var(--red); font-weight: 700; font-size: 1.05em; }   /* repris des repères rouges des captures */
+.ins-panneau img { display: block; width: 100%; height: auto; }   /* PNG transparents : aucun fond, la capture se pose sur le verre de la fenêtre */
+@media (max-width: 560px) { .ins-onglets { padding-left: 8px; gap: 2px; } .ins-onglet { padding: 9px 10px 8px; letter-spacing: 0.04em; } .ins-panneau { padding: 10px; } }
+@media (prefers-reduced-motion: reduce) { .ins-lien, .ins-lien span, .ins-fermer, .ins-onglet, .ins-onglet img { transition: none; } }
+
+/* ---------- Menu « Stagiaire à évaluer » : tableau déroulant depuis le champ (js/combo-stagiaire.js, le select #acStagiaire reste la source masquée) ---------- */
+.cs-champ { position: relative; }
+.cs-in {
+  -webkit-appearance: none; appearance: none;
+  width: 100%; height: 42px; padding: 0 44px 0 14px; border: 0; border-radius: var(--r);
+  background: rgba(255, 255, 255, 0.6); color: var(--text); font: 500 0.88rem var(--font-ui); text-overflow: ellipsis;
+  transition: background-color 0.15s ease;
+}
+.cs-in::placeholder { color: var(--text); opacity: 1; }   /* même aspect que les menus voisins */
+.cs-in:hover:not(:disabled) { background: rgba(255, 255, 255, 0.85); }
+.cs-in:disabled { opacity: 0.45; cursor: default; }
+.cs-in:focus-visible { outline: 3px solid var(--yellow); outline-offset: 2px; box-shadow: 0 0 0 5px var(--navy); }
+.cs-tg { position: absolute; top: 0; right: 0; display: grid; place-items: center; width: 44px; height: 42px; border-radius: 0 var(--r) var(--r) 0; }
+.cs-tg:disabled { opacity: 0.45; }
+.cs-chev { width: 16px; height: 16px; fill: none; stroke: var(--navy); stroke-width: 2; stroke-linecap: round; stroke-linejoin: round; transition: transform 0.15s ease; }
+/* Ouvert : champ blanc, coins du côté du panneau carrés, contour unique autour du champ et du panneau */
+.cs-champ[data-ouvert] .cs-in, .cs-champ[data-ouvert] .cs-in:hover, .cs-champ[data-ouvert] .cs-in:focus-visible { background: #fff; outline: none; box-shadow: 0 0 0 2px var(--navy); }
+.cs-champ[data-ouvert="bas"] .cs-in { border-radius: var(--r) var(--r) 0 0; }
+.cs-champ[data-ouvert="haut"] .cs-in { border-radius: 0 0 var(--r) var(--r); }
+.cs-champ[data-ouvert] .cs-chev { transform: rotate(180deg); }
+
+/* Panneau (ajouté à body, position fixe placée par le script) : le contour et l'ombre sont rognés côté champ, aucune ligne à la jonction */
+.cs-panel { position: fixed; z-index: 100; display: flex; flex-direction: column; background: #fff; color: var(--text); font-family: var(--font-ui); overflow: hidden; }
+.cs-panel[data-sens="bas"] { border-radius: 0 0 12px 12px; box-shadow: 0 0 0 2px var(--navy), 0 18px 36px rgba(15, 36, 53, 0.3); clip-path: inset(0 -60px -80px -60px); }
+.cs-panel[data-sens="haut"] { border-radius: 12px 12px 0 0; box-shadow: 0 0 0 2px var(--navy), 0 -18px 36px rgba(15, 36, 53, 0.3); clip-path: inset(-80px -60px 0 -60px); }
+.cs-defil { flex: 1 1 auto; min-height: 0; overflow-y: auto; overscroll-behavior: contain; scroll-padding-top: 40px; padding: 0 6px; }
+.cs-tb { width: 100%; border-collapse: separate; border-spacing: 0; font-size: 0.86rem; }
+.cs-tb thead th { position: sticky; top: 0; z-index: 1; width: 50%; height: 38px; padding: 0 12px; background: #fff; text-align: left; font: 600 0.68rem var(--font-ui); letter-spacing: 0.06em; text-transform: uppercase; color: var(--navy); }
+.cs-tri { display: inline-flex; align-items: center; gap: 6px; height: 28px; padding: 0 8px; margin: 0 -8px; border-radius: 6px; font: inherit; letter-spacing: inherit; text-transform: inherit; color: inherit; }
+.cs-tri:hover { background: #eef1f7; }
+.cs-fl { width: 8px; height: 8px; opacity: 0; border: solid var(--navy); border-width: 0 2px 2px 0; transform: translateY(-2px) rotate(45deg); }
+.cs-tb th[aria-sort="ascending"] .cs-fl { opacity: 1; }
+.cs-tb th[aria-sort="descending"] .cs-fl { opacity: 1; transform: translateY(2px) rotate(-135deg); }
+.cs-tb td { height: 38px; padding: 0 12px; }
+.cs-tb tbody tr { cursor: pointer; }
+.cs-tb tbody tr td:first-child { border-radius: var(--r) 0 0 var(--r); }
+.cs-tb tbody tr td:last-child { border-radius: 0 var(--r) var(--r) 0; }
+.cs-tb tbody tr:hover:not(.off):not(.sel) td { background: #eef1f7; }
+.cs-tb tbody tr.is-actif:not(.off):not(.sel) td { background: #e2e7f1; }
+.cs-nom { font-weight: 600; }
+.cs-tb tr.off { color: #98a2b3; cursor: not-allowed; }
+.cs-tb tr.sel td { background: var(--navy); color: #fff; }
+.cs-panel mark { padding: 0; border-radius: 2px; background: rgba(251, 214, 0, 0.55); color: inherit; }
+.cs-tb tr.sel mark { color: var(--ink); }
+.cs-vide { padding: 22px 12px; text-align: center; color: var(--muted); cursor: default; }
+.cs-pied { flex: none; margin: 0; padding: 8px 18px 10px; font-size: 0.72rem; line-height: 1.5; color: var(--muted); }
+
+/* Évaluation verrouillée (ouverte depuis le livret) ou bloquée (msp ouvert directement) : bandeau d'état, menus de choix masqués (accueil.js, appliquerContexte) */
+.ac-verrou { margin: 0 0 20px; padding: 12px 14px; border: 1px solid #c9d6ee; border-radius: 10px; background: #eef3fb; }
+.ac-verrou.ac-verrou-bloque { border-color: #f3c98b; background: #fff4e5; }
+.ac-verrou p { margin: 0 0 4px; font-size: 0.84rem; line-height: 1.45; }
+.ac-verrou p:last-child { margin-bottom: 0; }
+.ac-verrou .ac-verrou-t { font-size: 0.92rem; font-weight: 600; }
+.ac-verrou .ac-verrou-s { color: var(--muted); font-size: 0.78rem; }
+.ac-carte.ac-bloque .ac-champ, .ac-carte.ac-bloque .ac-aide, .ac-carte.ac-verrouille .ac-champ-sel, .ac-carte.ac-verrouille .ac-aide { display: none; }
+.ac-champ[hidden] { display: none; }
+
+/* Carte et panneau « Application mobile » de même hauteur : haut et bas alignés, et jonction continue (pas d'encoche aux coins de la carte).
+   Le panneau est calé sur la zone (haut de la carte, marges de la fenêtre de rognage 24 px en haut et 48 px en bas) et prend la hauteur de la carte,
+   même quand elle grandit (liste des MSP). Seulement quand le panneau est affiché (écran de 1520 px et plus). */
+@media (min-width: 1520px) {
+  .ac-tiroir { top: -24px; bottom: -48px; }
+  .ac-tiroir-rail { height: 100%; align-items: stretch; }
+  .ac-tiroir-poignee { align-self: flex-start; }
+  .ac-carte.ac-verrouille, .ac-carte.ac-bloque { min-height: 333px; justify-content: space-between; }
+  .ac-carte.ac-verrouille .ac-champ, .ac-carte.ac-bloque .ac-verrou { margin-bottom: 0; } .ac-carte.ac-verrouille, .ac-carte.ac-bloque { gap: 12px; }
+  .ac-zone:has(.ac-tiroir[data-ouvert="true"]) > .ac-carte { border-top-right-radius: 0; border-bottom-right-radius: 0; }
+}

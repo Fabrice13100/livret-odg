@@ -1,0 +1,89 @@
+{
+  "address": "1070 Rue du Lieutenant Parayre, 13290 Aix-en-Provence",
+  "pages": [
+    {
+      "file": "00-couverture.html"
+    },
+    {
+      "file": "00b-couverture-2.html",
+      "item": "identite"
+    },
+    {
+      "file": "01-sommaire.html"
+    },
+    {
+      "file": "10-autodiagnostique-a.html",
+      "item": "autodiag"
+    },
+    {
+      "file": "15-foad-discrimination.html",
+      "item": "foad-discrimination"
+    },
+    {
+      "file": "16-foad-odg.html",
+      "item": "foad-odg"
+    },
+    {
+      "file": "30-msp.html",
+      "item": "msp"
+    },
+    {
+      "file": "40-entretien-manageriel.html",
+      "item": "entretien"
+    },
+    {
+      "file": "50-paa-page07.html",
+      "item": "paa"
+    },
+    {
+      "file": "50-paa-page08.html",
+      "item": "paa"
+    },
+    {
+      "file": "50-paa-page09.html",
+      "item": "paa"
+    },
+    {
+      "file": "50-paa-page10.html",
+      "item": "paa"
+    },
+    {
+      "file": "50-paa-page12.html",
+      "item": "paa"
+    },
+    {
+      "file": "50-paa-page14.html",
+      "item": "paa"
+    },
+    {
+      "file": "20-contrat-pedagogique.html",
+      "item": "contrat"
+    },
+    {
+      "file": "21-contrat-pedagogique-2.html",
+      "item": "contrat"
+    },
+    {
+      "file": "60-maniere-de-servir.html",
+      "item": "mds"
+    },
+    {
+      "file": "70-bilan-a.html",
+      "item": "bilan"
+    },
+    {
+      "file": "79-synthese-bilan.html",
+      "item": "synthese"
+    },
+    {
+      "file": "80-synthese.html",
+      "item": "synthese"
+    },
+    {
+      "file": "98-couverture-3.html"
+    },
+    {
+      "file": "99-couverture-4.html"
+    }
+  ]
+}

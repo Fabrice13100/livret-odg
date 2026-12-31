@@ -1,0 +1,17 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<svg id="Calque_1" xmlns="http://www.w3.org/2000/svg" version="1.1" xmlns:sketch="http://www.bohemiancoding.com/sketch/ns" viewBox="0 0 800 600">
+  <!-- Generator: Adobe Illustrator 31.0.1, SVG Export Plug-In . SVG Version: 2.1.5 Build 8)  -->
+  <defs>
+    <style>
+      .st0 {
+        fill: #fff;
+        fill-rule: evenodd;
+      }
+    </style>
+  </defs>
+  <g id="Page-1" sketch:type="MSPage">
+    <g id="Icon-Set" sketch:type="MSLayerGroup">
+      <path id="mail" class="st0" d="M750,500c0,5.1-1,9.9-2.4,14.5l-222.6-239.5,225-175V500H750ZM88.9,548.7l225.6-240.5,85.5,64.7,81.8-65.1,229.3,240.9C707.5,549.5,92.5,549.5,88.9,548.7H88.9ZM50,500V100l225,175-222.6,239.5C51,509.9,50,505.1,50,500H50ZM725,50l-325,250L75,50H725ZM700,0H100C44.8,0,0,44.8,0,100v400c0,55.2,44.8,100,100,100h600c55.2,0,100-44.8,100-100V100C800,44.8,755.2,0,700,0H700Z" sketch:type="MSShapeGroup"/>
+    </g>
+  </g>
+</svg>

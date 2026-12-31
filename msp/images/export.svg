@@ -1,0 +1,13 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<svg id="Calque_1" xmlns="http://www.w3.org/2000/svg" version="1.1" viewBox="0 0 800 800"><!-- Derive de import.svg : meme bac, fleche retournee verticalement (sortie du bac) -->
+  <defs>
+    <style>
+      .st0 {
+        fill: #006;
+        fill-rule: evenodd;
+      }
+    </style>
+  </defs>
+  <path class="st0" d="M700,450c27.6,0,50,22.4,50,50v150c0,55.2-44.8,100-100,100H150c-55.2,0-100-44.8-100-100v-150c0-27.6,22.4-50,50-50s50,22.4,50,50v150h500v-150c0-27.6,22.4-50,50-50Z"/>
+  <path class="st0" transform="translate(0 570.8) scale(1 -1)" d="M400,50c27.6,0,50,22.4,50,50v229.3l64.6-64.6c19.5-19.5,51.2-19.5,70.7,0,19.5,19.5,19.5,51.2,0,70.7l-185.4,185.4-185.4-185.4c-19.5-19.5-19.5-51.2,0-70.7,19.5-19.5,51.2-19.5,70.7,0l64.6,64.6V100c0-27.6,22.4-50,50-50Z"/>
+</svg>

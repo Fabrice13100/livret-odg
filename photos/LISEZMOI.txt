@@ -1,0 +1,17 @@
+Photos du livret v2
+===================
+
+Photo du Responsable Pédagogique (cercle du bloc « Votre Responsable Pédagogique », menu de gauche) :
+provisoirement l'image générique images/identite.jpg. Pour une vraie photo : déposer par exemple photos/rp.jpg (JPG, de préférence
+carré ou portrait, le cadrage est centré et rogné en cercle) et changer RP.photo dans js/config.js ("photos/rp.jpg").
+Sans fichier trouvé, le cercle affiche les initiales du nom du RP.
+
+Photo d'un stagiaire (fiche de la page 3 et menu de gauche) : photos/<id du stagiaire>.jpg, par exemple mas-erick.jpg
+(identifiants dans js/config.js : bagou-bruno, mas-erick, chauveau-walter, bouvie-cedric, germano-carreira-acacio).
+Sans fichier, l'image générique images/identite.jpg est affichée.
+
+28/12/2026 : photos fictives des 12 officiers-élèves
+Les 12 photos du dossier photos_identites (cne_/ltn_ + prénom + nom) sont copiées sous photos/<id>.jpg
+(aubert-sophie, brunet-antoine, caron-olivier, delmas-thomas, fabre-romain, ferrand-nicolas, giraud-laurent,
+lacombe-maxime, marchand-etienne, perrin-mathieu, roche-julien, vasseur-camille). Le dossier photos_identites reste intact.
+Les photos sont paysage (environ 371 x 293 px, 34 Ko) : le livret les recadre au format portrait de la fiche.

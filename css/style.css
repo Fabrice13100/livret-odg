@@ -1,0 +1,1872 @@
+/* ==========================================================================
+   Livret de l'officier en formation : feuille de style
+   Dépend de fonts.css (Poppins local) et tokens.css (variables), à charger avant.
+   Sommaire : 1 base | 2 coque UI (sidebar, topbar) | 3 pages A4 | 4 composants
+              5 couvertures et sommaire | 6 impression
+   Carrousel de lecture : section 3b (js/carousel.js) ; neutralisé à l'impression en section 6.
+   ========================================================================== */
+
+/* ---------- 1. Base ---------- */
+*, *::before, *::after { box-sizing: border-box; }
+html, body {
+  margin: 0;
+  background: var(--c-bg-app);
+  color: var(--c-text);
+  font-family: var(--font-main);
+  font-size: 16px;
+  line-height: 1.5;
+}
+[hidden] { display: none !important; }
+button { font: inherit; color: inherit; cursor: pointer; border: 0; background: none; padding: 0; }
+::selection { background: rgba(251, 214, 0, 0.45); }
+
+.btn {
+  font: inherit;
+  font-weight: 600;
+  font-size: 0.85rem;
+  padding: 6px 14px;
+  border: 1px solid var(--color-border);
+  border-radius: var(--radius-btn);
+  background: var(--color-btn-bg);
+  color: var(--c-primary);
+  cursor: pointer;
+  transition: background-color 0.15s ease, color 0.15s ease, border-color 0.15s ease;
+}
+.btn:hover { border-color: var(--c-primary); }
+.btn-plein { background: var(--c-primary); color: #fff; border-color: var(--c-primary); }
+.btn-plein:hover { background: var(--c-yellow); color: var(--c-primary); border-color: var(--c-yellow); }
+.btn-icone { display: inline-flex; align-items: center; justify-content: center; gap: 6px; }
+.web-pos { display: none; } /* position entre les flèches : mode Web seulement (css/web.css) */
+#btnPrev, #btnNext { box-sizing: border-box; width: 34px; height: 34px; padding: 0 0 3px; font-size: 1.5rem; line-height: 1; } /* symbole des flèches du header à 24 px (choix B, 31/12/2026 ; origine 13,6 px) ; bouton carré de 34 x 34 px, taille d'origine inchangée ; 3 px de marge basse : recentre l'encre du symbole (la police le place 1,5 px trop bas) */
+.btn[disabled] { opacity: 0.4; cursor: default; }
+
+.btn:focus-visible, .menu-toggle:focus-visible, .mi:focus-visible, .ms:focus-visible, .xd-x:focus-visible, .xd-go:focus-visible, .lv:focus-visible, .v:focus-visible, .t td:focus-visible, .t th:focus-visible {
+  outline: 3px solid var(--c-yellow);
+  outline-offset: 2px;
+  box-shadow: 0 0 0 5px var(--c-primary);
+}
+
+/* ---------- 2. Coque UI ---------- */
+.app { margin-left: var(--sidebar-w); min-height: 100vh; }
+
+/* Sidebar : fixe sur desktop, tiroir coulissant sous 768 px */
+.sidebar {
+  position: fixed;
+  inset: 0 auto 0 0;
+  width: var(--sidebar-w);
+  z-index: 40;
+  display: flex;
+  flex-direction: column;
+  overflow-y: auto;
+  scroll-padding-bottom: 104px; /* hauteur du pied fixe .sb-foot : un élément focalisé ou amené à l'écran ne passe pas dessous */
+  background: var(--c-primary);
+  color: #fff;
+  transition: transform 0.3s ease;
+}
+.sb-brand { display: flex; align-items: center; gap: 12px; padding: 20px 20px 18px; }
+.sb-brand small {
+  display: block;
+  font-size: 0.68rem;
+  font-weight: 600;
+  letter-spacing: 0.22em;
+  text-transform: uppercase;
+  color: var(--c-yellow);
+}
+.sb-brand strong { display: block; font-size: 0.9rem; font-weight: 600; line-height: 1.25; }
+.logo-fb { display: none; font-weight: 700; font-size: 0.78rem; letter-spacing: 0.1em; color: var(--c-primary); }
+img.missing { display: none; }
+img.missing + .logo-fb { display: block; }
+
+/* Logo sidebar : visuel blanc posé directement sur le fond bleu (sans boîte blanche) */
+.sb-logo { flex: none; display: block; }
+.sb-logo img { display: block; height: 40px; width: auto; }
+.sb-logo .logo-fb { color: #fff; }
+
+.sb-nav { flex: 1; padding: 6px 12px 12px; }
+.mg { margin-bottom: 4px; }
+.mi, .ms {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  width: 100%;
+  text-align: left;
+  border-radius: 3px;
+  color: rgba(255, 255, 255, 0.86);
+  transition: background-color 0.15s ease, color 0.15s ease;
+}
+.mi { padding: 9px 10px; font-size: 0.88rem; font-weight: 500; }
+.mi > span, .ms > span { flex: 1; min-width: 0; }
+.mp { display: block; margin-top: 1px; font-size: 0.72rem; font-weight: 400; opacity: 0.7; }
+.mi:hover, .ms:hover { background: rgba(255, 255, 255, 0.09); color: #fff; }
+.mg.act > .mi { color: #fff; font-weight: 600; }
+.mk {
+  flex: none;
+  display: grid;
+  place-items: center;
+  width: 28px;
+  height: 28px;
+  border-radius: 3px;
+  background: rgba(255, 255, 255, 0.14);
+  font-size: 0.8rem;
+  font-weight: 700;
+  transition: background-color 0.25s ease, color 0.25s ease;
+}
+.mk em { font-style: normal; }
+.mk svg { display: none; width: 15px; height: 15px; }
+.mk em svg { display: block; } /* pictogramme des entrées hors rubriques (couvertures, notes) */
+.mg.act.done .mk em svg { display: block; }
+.mg.act .mk { background: var(--c-yellow); color: var(--c-primary); }
+.mg.done .mk { background: #1e9e6a; color: #fff; }
+.mg.done .mk em { display: none; }
+.mg.done .mk svg { display: block; }
+.mg.act.done .mk { background: var(--c-yellow); color: var(--c-primary); }
+.mg.act.done .mk em { display: block; }
+.mg.act.done .mk svg { display: none; }
+.ms { padding: 7px 10px; font-size: 0.82rem; font-weight: 500; }
+.ms i { font-style: normal; font-weight: 700; min-width: 24px; color: var(--c-yellow); }
+.ms.act { background: rgba(251, 214, 0, 0.16); color: #fff; font-weight: 600; }
+.mi.warn::after, .ms.warn::after {
+  content: "!";
+  margin-left: auto;
+  display: grid;
+  place-items: center;
+  width: 18px;
+  height: 18px;
+  border-radius: 50%;
+  background: var(--c-red);
+  color: #fff;
+  font-size: 0.7rem;
+  font-weight: 700;
+}
+
+/* Bloc identité de l'officier (entre les rubriques 1 et 2) : photo, grade, nom, prénom */
+.sb-id {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 10px;
+  width: 100%;
+  margin: 2px 0 8px;
+  padding: 14px 10px 12px;
+  border-radius: 3px;
+  background: none;
+  color: #fff;
+  text-align: center;
+}
+.sb-id:focus-visible { outline: 3px solid var(--c-yellow); outline-offset: 2px; box-shadow: 0 0 0 5px var(--c-primary); }
+.sb-photo {
+  position: relative;
+  flex: none;
+  display: grid;
+  place-items: center;
+  width: 84px;
+  height: 108px; /* ratio 35 x 45 mm */
+  overflow: hidden;
+  border-radius: 3px;
+  color: rgba(255, 255, 255, 0.45);
+}
+.sb-photo svg { width: 44px; height: 44px; }
+.sb-photo img { position: absolute; inset: 0; display: none; width: 100%; height: 100%; object-fit: cover; }
+.sb-photo.has img { display: block; }
+.sb-photo.has svg { display: none; }
+.sb-id-name { display: block; max-width: 100%; font-size: 0.82rem; font-weight: 600; line-height: 1.3; overflow-wrap: anywhere; }
+.sb-id-name small { display: block; margin-bottom: 2px; font-size: 0.72rem; font-weight: 600; letter-spacing: 0.04em; color: #fff; }
+.sb-id-name small:empty { display: none; }
+.sb-id-name b { font-weight: 700; text-transform: uppercase; }
+[data-sync] sup { font-size: 0.65em; line-height: 0; vertical-align: super; }
+
+.sb-data { padding: 10px 16px; background: rgba(0, 0, 0, 0.18); }
+.sb-data:has(.sb-state:empty) { display: none; }
+.sb-state { font-size: 0.72rem; color: rgba(255, 255, 255, 0.65); }
+.sb-state.err { color: #ffb3bb; }
+
+.sidebar-overlay {
+  display: none;
+  position: fixed;
+  inset: 0;
+  z-index: 35;
+  background: rgba(20, 20, 96, 0.5);
+  opacity: 0;
+  visibility: hidden;
+  transition: opacity 0.3s ease, visibility 0.3s ease;
+}
+
+/* Topbar */
+.topbar {
+  position: sticky;
+  top: 0;
+  z-index: 20;
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  height: var(--topbar-h);
+  padding: 0 16px;
+  background: var(--color-toolbar-bg);
+  -webkit-backdrop-filter: blur(8px);
+  backdrop-filter: blur(8px);
+  box-shadow: 0 2px 14px rgba(20, 20, 96, 0.1);
+  color: var(--c-primary);
+}
+.menu-toggle {
+  display: none;
+  flex: none;
+  place-items: center;
+  width: 34px;
+  height: 34px;
+  border-radius: var(--radius-btn);
+  background: var(--c-primary);
+  color: #fff;
+}
+.menu-toggle svg { width: 20px; height: 20px; }
+.tb-title { display: flex; flex: 1 1 0; align-items: center; gap: 10px; min-width: 0; font-size: 0.95rem; font-weight: 700; line-height: 1.25; white-space: nowrap; } /* colonne gauche, de largeur égale à .dd, pour centrer .pager */
+.tb-title b { color: var(--c-orange); font-weight: 700; }
+.tb-name { flex: 0 1 auto; min-width: 0; overflow: hidden; text-overflow: ellipsis; }
+
+/* Bouton de rôle (à côté de « FORMATION ODG ») et sa liste des 3 rôles. Écran seulement : .topbar est masquée à l'impression. */
+.tb-role { position: relative; flex: none; }
+.tb-role-btn { display: inline-flex; align-items: center; gap: 6px; }
+.tb-role-btn svg { width: 12px; height: 12px; transition: transform 0.15s ease; }
+.tb-role.open .tb-role-btn { border-color: var(--c-primary); background: var(--c-tint); }
+.tb-role.open .tb-role-btn svg { transform: rotate(180deg); }
+.tb-role-pop { position: absolute; top: 100%; left: 0; z-index: 30; min-width: 220px; padding-top: 6px; } /* padding-top : pont sans vide entre le bouton et le panneau (le survol ne se perd pas) */
+.tb-role-card {
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+  padding: 4px;
+  border: 1px solid var(--color-border);
+  border-radius: var(--radius-card);
+  background: #fff;
+  box-shadow: var(--shadow-card);
+}
+.tb-role-item {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  width: 100%;
+  padding: 8px 10px;
+  border: 1px solid transparent;
+  border-radius: var(--radius-card);
+  background: transparent;
+  color: var(--c-primary);
+  font: inherit;
+  font-size: 0.85rem;
+  font-weight: 600;
+  line-height: 1.3;
+  text-align: left;
+  white-space: normal;
+  cursor: pointer;
+}
+.tb-role-nom { flex: 1 1 auto; min-width: 0; }
+.tb-role-item small { display: block; margin-top: 2px; color: var(--c-muted); font-size: 0.74rem; font-weight: 400; }
+.tb-role-ck { flex: none; width: 14px; height: 14px; visibility: hidden; }
+.tb-role-sep { height: 1px; margin: 3px 6px; background: var(--color-border); } /* sépare « Retour Accueil » des 3 rôles */
+.tb-role-home { color: var(--c-muted); font-weight: 500; }
+.tb-role-home svg { flex: none; width: 14px; height: 14px; }
+.tb-role-home:hover { color: var(--c-primary); }
+.tb-role-ck svg { display: block; width: 14px; height: 14px; }
+.tb-role-item[aria-current="true"] { background: var(--c-tint); border-color: var(--color-border); }
+.tb-role-item[aria-current="true"] .tb-role-ck { visibility: visible; }
+.tb-role-item:hover { background: var(--c-tint); border-color: var(--c-primary); }
+.tb-role-item:focus-visible { outline: 3px solid var(--c-yellow); outline-offset: 2px; box-shadow: 0 0 0 5px var(--c-primary); }
+/* Transition du changement de rôle (classe .anim-ok sur <html>, posée par js/app.js, majAnimUI : réglage système + interrupteur Animations) :
+   fondu du livret avant et après le rechargement (changerRole, fonduRoleEntree). Sobre, jamais imprimé.
+   Pas d'animation d'ouverture de la liste : testée (opacité, translation, clip), elle laissait la liste translucide ou absente
+   dans Chrome headless (liste placée dans l'en-tête collant) ; l'ouverture reste donc instantanée, avec la rotation du chevron. */
+@keyframes role-app-in { from { opacity: 0; } to { opacity: 1; } }
+.anim-ok.role-out .app { opacity: 0; transition: opacity 0.16s ease; }
+.anim-ok.role-in .app { animation: role-app-in 0.22s ease-out backwards; }
+@media print { .anim-ok.role-in .app, .anim-ok.role-out .app { animation: none; opacity: 1; transition: none; } }
+.tb-name sup { font-size: 0.65em; line-height: 0; }
+.pager { display: flex; flex: none; align-items: center; justify-content: center; gap: 8px; } /* centré au milieu de la topbar (colonnes latérales .tb-title et .dd de largeur égale) */
+.pager span { min-width: 78px; text-align: center; font-size: 0.82rem; font-weight: 600; }
+.topbar .btn { padding: 4px 12px; } /* header compact : boutons de 30 px de haut */
+/* Topbar en 3 colonnes : nom (gauche, flexible) | bloc central pages + séparateur + zoom | menu Exporter et bouton d'aide « ? » (droite, flexible).
+   Les colonnes latérales de largeur égale gardent le bloc central au milieu. */
+.tb-center { display: flex; flex: none; align-items: center; gap: 12px; }
+.tb-sep { flex: none; width: 1px; height: 20px; background: var(--color-border); }
+.tb-right { display: flex; flex: 1 1 0; min-width: 0; align-items: center; gap: 8px; }
+.zoom { display: flex; flex: none; align-items: center; gap: 4px; }
+.topbar .zoom .btn { width: 30px; height: 30px; padding: 0; }
+.zoom .btn svg { width: 14px; height: 14px; }
+.zoom-pct { min-width: 48px; text-align: center; font-size: 0.82rem; font-weight: 600; font-variant-numeric: tabular-nums; }
+.bar { position: absolute; left: 0; right: 0; bottom: 0; height: var(--progress-h); background: var(--c-progress-track); }
+.bar i { display: block; width: 0; height: 100%; border-radius: 0 var(--progress-h) var(--progress-h) 0; background: var(--c-progress); transition: width 0.45s cubic-bezier(0.4, 0, 0.2, 1); }
+
+/* Bouton Exporter (topbar, à droite) : ouvre la modale .xd (Imprimer / Exporter) */
+.dd { position: relative; display: flex; flex: none; margin-left: auto; justify-content: flex-end; pointer-events: none; } /* aligné à droite dans .tb-right ; zone vide non cliquable (ne recouvre pas les éléments voisins) */
+.dd-btn { display: inline-flex; align-items: center; gap: 8px; pointer-events: auto; }
+.dd-btn img { display: block; width: 16px; height: 16px; filter: brightness(0) invert(1); transition: filter 0.15s ease; }
+.dd-btn:hover img { filter: none; }
+/* Commutateur « Livret / Web » (avant Exporter) : interrupteur de la modale Exporter (.xd-opt + .xd-tg, mêmes couleurs et animation) ; l'état par défaut est Livret (interrupteur à gauche).
+   Les règles .xd-opt de la modale sont reprises ici pour le header (le contrôle natif, invisible, recouvre l'interrupteur). Libellés masqués quand la place manque, commutateur masqué sous 800 px. */
+.tb-mode { flex: none; display: flex; align-items: center; gap: 8px; margin-left: auto; margin-right: 4px; }
+.tb-mode + .dd { margin-left: 0; }
+.tb-mode .xd-opt { min-height: 0; gap: 0; }
+.tb-mode .xd-opt input[type="checkbox"] { position: absolute; inset: 0; width: 100%; height: 100%; margin: 0; border-radius: 0; background: none; box-shadow: none; outline: none; opacity: 0; cursor: pointer; }
+.tb-mode-t { font-size: 0.82rem; font-weight: 600; color: var(--c-muted); cursor: pointer; user-select: none; transition: color 0.15s ease; }
+.tb-mode[data-mode="livret"] .tb-mode-l, .tb-mode[data-mode="web"] .tb-mode-r { color: var(--c-primary); } /* mode actif en bleu */
+
+/* Bouton d'aide « ? » (après Exporter) : rond, c'est l'image images/question.svg elle-même (anneau bleu et point d'interrogation, couleurs d'origine, sans fond de bouton) ; au survol, disque jaune derrière l'image.
+   .dd pousse déjà Exporter à droite, ici pas de marge automatique (sinon l'espace libre serait partagé) */
+.tb-help { margin-left: 0; }
+.topbar .tb-help .tb-help-btn { display: grid; place-items: center; width: 30px; height: 30px; padding: 0; border: 0; border-radius: 50%; background: transparent; pointer-events: auto; }
+.topbar .tb-help .tb-help-btn:hover { background: var(--c-yellow); }
+.tb-help-btn img { display: block; width: 30px; height: 30px; }
+/* Bouton RGPD (après « ? ») : même gabarit que le « ? » (rond de 30 px, sans fond, disque jaune au survol), image images/rgpd.svg (bouclier), sans texte ; nom conservé par aria-label et title.
+   « Exporter » passe en icône de 880 à 959 px et la colonne de droite ne rétrécit plus sous son contenu à partir de 1100 px (le titre cède la place) : le bouton en plus ne fait pas déborder la topbar. */
+.tb-rgpd { margin-left: 0; }
+.topbar .tb-rgpd .tb-rgpd-btn { display: grid; place-items: center; width: 30px; height: 30px; padding: 0; border: 0; border-radius: 50%; background: transparent; pointer-events: auto; }
+/* Survol et focus clavier : pas de disque jaune ; liseré jaune autour du bouclier et cadenas jaune (le « ? » garde son disque jaune) */
+.tb-rgpd-btn .rgpd-ico { display: block; width: 22px; height: 26px; overflow: visible; }
+.rgpd-bouclier { fill: #006; stroke: transparent; stroke-width: 14; transition: stroke 0.15s ease; }
+.rgpd-cadenas { fill: #fff; transition: fill 0.15s ease; }
+.tb-rgpd-btn:hover .rgpd-bouclier, .tb-rgpd-btn:focus-visible .rgpd-bouclier { stroke: var(--c-yellow); }
+.tb-rgpd-btn:hover .rgpd-cadenas, .tb-rgpd-btn:focus-visible .rgpd-cadenas { fill: var(--c-yellow); }
+@media (min-width: 1100px) { .tb-right { min-width: max-content; } }
+@media (min-width: 880px) and (max-width: 959px) { .dd-label { display: none; } }
+
+/* Modale Imprimer/Exporter : <dialog> natif (showModal), verre givré clair.
+   Deux niveaux de flou réglables : --xd-blur-fond (page derrière, via ::backdrop) et --xd-blur-verre (verre de la modale).
+   Voile (::backdrop) quasi neutre : désaturé, légèrement éclairci, sans teinte bleue ajoutée.
+   Sous 980 px, la modale chevauche la sidebar bleue : le verre redevient presque opaque pour garder un texte lisible (>= 4,5:1).
+   Libellé « Tout effacer » en rouge foncé. Interrupteur actif : piste bleue + rond jaune (jaune sur blanc = 1,43:1, sous le seuil de 3:1). */
+.xd, .xd::backdrop { --xd-blur-fond: 4px; --xd-blur-verre: 10px; } /* ::backdrop est déclaré aussi : variables garanties quel que soit le navigateur */
+.xd {
+  --xd-red: #a80c26;
+  width: min(420px, calc(100vw - 32px));
+  max-height: calc(100vh - 32px);
+  max-height: calc(100dvh - 32px);
+  padding: 0;
+  border: 0;
+  border-radius: 6px;
+  overflow: auto;
+  background: linear-gradient(150deg, rgba(255, 255, 255, 0.8), rgba(255, 255, 255, 0.58));
+  color: var(--c-primary);
+  -webkit-backdrop-filter: blur(var(--xd-blur-verre)) saturate(1.05);
+  backdrop-filter: blur(var(--xd-blur-verre)) saturate(1.05);
+  box-shadow: 0 30px 80px rgba(20, 22, 40, 0.28);
+}
+@media (min-width: 768px) and (max-width: 979px) {
+  .xd { background: linear-gradient(180deg, rgba(255, 255, 255, 0.4), rgba(255, 255, 255, 0)), rgba(238, 240, 248, 0.9); }
+}
+.xd::backdrop {
+  background: rgba(255, 255, 255, 0.2);
+  -webkit-backdrop-filter: blur(var(--xd-blur-fond)) saturate(0.35) brightness(1.08);
+  backdrop-filter: blur(var(--xd-blur-fond)) saturate(0.35) brightness(1.08);
+}
+@supports not ((backdrop-filter: blur(1px)) or (-webkit-backdrop-filter: blur(1px))) {
+  .xd { background: #eef0f8; } /* repli : sans flou, fond opaque */
+}
+@media (prefers-reduced-transparency: reduce) {
+  .xd { background: #f4f5fa; -webkit-backdrop-filter: none; backdrop-filter: none; } /* réglage système « moins de transparence » */
+  .xd::backdrop { background: rgba(20, 22, 40, 0.5); -webkit-backdrop-filter: none; backdrop-filter: none; }
+}
+/* Ouverture douce (fondu + léger zoom) ; supprimée si le système réduit les animations */
+@keyframes xd-ouvre { from { opacity: 0; transform: translateY(8px) scale(0.98); } to { opacity: 1; transform: none; } }
+@keyframes xd-voile { from { opacity: 0; } to { opacity: 1; } }
+.xd[open] { animation: xd-ouvre 0.28s cubic-bezier(0.2, 0.8, 0.2, 1); }
+.xd[open]::backdrop { animation: xd-voile 0.28s ease; }
+@media (prefers-reduced-motion: reduce) { .xd[open], .xd[open]::backdrop { animation: none; } }
+.xd-in { position: relative; padding: 28px; }
+.xd-title { display: flex; align-items: center; justify-content: center; gap: 12px; margin: 0 0 26px; padding: 0 40px; font-size: 1.15rem; font-weight: 700; line-height: 1.25; color: var(--c-primary); }
+.xd-title svg, .xd-title img { flex: none; width: 22px; height: 22px; }
+/* Modale d'aide : plus large que la modale Exporter (titre long, notice en texte) ; responsive : largeur bornée par l'écran, défilement dans la modale (.xd : overflow auto, hauteur max de l'écran) */
+.xd.xd-aide { width: min(700px, calc(100vw - 32px)); }
+.xd-aide-corps { font-size: 0.92rem; line-height: 1.5; }
+.xd-aide-corps:empty { display: none; }
+.ai-commun { margin: 0; padding: 12px 16px; border-radius: 4px; background: rgba(20, 20, 96, 0.07); }
+.ai-commun h3 { margin: 0 0 6px; font-size: 0.95rem; font-weight: 700; }
+.ai-commun ul { margin: 0; padding-left: 18px; display: flex; flex-direction: column; gap: 5px; }
+.ai-tabs { display: flex; flex-wrap: wrap; gap: 4px; margin: 0 0 14px; padding: 4px; border-radius: 6px; background: rgba(20, 20, 96, 0.1); }
+.ai-tab { flex: 1 1 88px; min-height: 40px; padding: 8px 12px; border: 0; border-radius: 4px; background: transparent; color: var(--c-primary); font: inherit; font-weight: 600; line-height: 1.2; cursor: pointer; transition: background-color 0.2s, color 0.2s; }
+.ai-tab:hover { background: rgba(255, 255, 255, 0.6); }
+.ai-tab[aria-selected="true"] { background: var(--c-primary); color: #fff; }
+.ai-tab:focus-visible, .ai-pan:focus-visible { outline: 3px solid var(--c-yellow); outline-offset: 2px; box-shadow: 0 0 0 5px var(--c-primary); }
+.ai-pan[hidden] { display: none; }
+.ai-role { margin: 0 0 12px; font-weight: 600; }
+.ai-etapes { counter-reset: ai; list-style: none; margin: 0; padding: 0; display: flex; flex-direction: column; gap: 10px; }
+.ai-etapes li { position: relative; padding-left: 36px; counter-increment: ai; }
+.ai-etapes li::before { content: counter(ai); position: absolute; left: 0; top: 0; display: grid; place-items: center; width: 24px; height: 24px; border-radius: 1mm; background: var(--c-primary); color: var(--c-yellow); font-size: 0.8rem; font-weight: 700; }
+/* Rubrique Mise en situation professionnelle, profils FORACC et RP : même espace entre le bouton d'accès aux MSP et le tableau récapitulatif qu'en mode Web
+   (css/web.css : 18 mm sous le bouton et 6 mm au-dessus du tableau). Écran seulement : le bouton (.chrome) n'est pas imprimé, le PDF ne change pas. */
+@media screen {
+  #msp .ext-go { margin-bottom: 18mm; }
+  #msp .bm { margin-top: 8mm; } /* 6 mm en Web + l'écart naturel plus large du mode Web (mesuré : 117 px en Web contre 110 px ici avec 6 mm) : 8 mm donne le même espace visible */
+}
+
+/* ---------- Mode Web : sommaire flottant des rubriques à plusieurs parties (PAA, Synthèse et validation), maquette B choisie le 31/12/2026 ----------
+   Languette sur le bord droit de l'écran (« Rubrique · 1/6 ») ; un clic ouvre un panneau avec les parties, leur état et un saut direct. Affiché par js/app.js
+   seulement en mode Web et sur ces rubriques ; écran seulement et jamais imprimé (.chrome) : le PDF ne change pas. Préfixe sw- : aucun conflit. */
+@media screen {
+  .sw[hidden], .sw-panel[hidden] { display: none !important; }
+  .sw { position: fixed; right: 0; top: 50%; z-index: 30; transform: translateY(-50%); }
+  .sw-tab { display: flex; flex-direction: column; align-items: center; gap: 8px; width: 36px; padding: 12px 0; border: 0; border-radius: 10px 0 0 10px; background: var(--c-primary); color: #fff; font: inherit; cursor: pointer; box-shadow: -2px 2px 10px rgba(20, 20, 96, 0.25); }
+  .sw-tab:hover { background: #23237e; }
+  .sw-tab:focus-visible, .sw-it:focus-visible, .sw-x:focus-visible { outline: 3px solid var(--c-yellow); outline-offset: 2px; box-shadow: 0 0 0 5px var(--c-primary); }
+  .sw-chev { display: grid; place-items: center; width: 22px; height: 22px; border-radius: 50%; background: var(--c-yellow); color: var(--c-primary); font-style: normal; font-size: 14px; font-weight: 700; line-height: 1; transition: transform 0.15s ease; }
+  .sw-tab[aria-expanded="true"] .sw-chev { transform: rotate(180deg); }
+  .sw-lbl { writing-mode: vertical-rl; transform: rotate(180deg); font-size: 11.5px; font-weight: 600; letter-spacing: 0.04em; white-space: nowrap; }
+  .sw-panel { position: absolute; right: 44px; top: 50%; transform: translateY(-50%); width: min(300px, calc(100vw - 64px)); max-height: calc(100vh - 110px); overflow-y: auto; padding: 12px; border: 1px solid var(--color-border); border-radius: 12px; background: #fff; box-shadow: 0 8px 28px rgba(20, 20, 96, 0.28); }
+  .sw-t { margin: 0 34px 2px 0; font-size: 13px; font-weight: 700; color: var(--c-primary); }
+  .sw-s { margin: 0 0 8px; font-size: 11px; color: var(--c-muted); }
+  .sw-bar { height: 6px; margin: 0 0 10px; border-radius: 3px; background: #e6e8ee; overflow: hidden; }
+  .sw-bar i { display: block; height: 100%; width: 0; background: #1e9e6a; transition: width 0.2s ease; }
+  .sw-l { display: flex; flex-direction: column; gap: 4px; margin: 0; padding: 0; list-style: none; }
+  .sw-it { display: grid; grid-template-columns: 22px 1fr 16px; align-items: center; gap: 8px; width: 100%; padding: 6px 8px; border: 0; border-radius: 8px; background: transparent; color: var(--c-text); font: inherit; font-size: 12px; line-height: 1.25; text-align: left; cursor: pointer; }
+  .sw-it:hover { background: var(--c-primary-soft); }
+  .sw-it b { display: grid; place-items: center; width: 22px; height: 22px; border-radius: 5px; background: var(--c-primary); color: #fff; font-size: 11px; }
+  .sw-it[aria-current="location"] { background: #fff6c2; box-shadow: inset 3px 0 0 var(--c-yellow); font-weight: 600; }
+  .sw-it[aria-current="location"] b { background: var(--c-yellow); color: var(--c-primary); }
+  .sw-it em { display: grid; place-items: center; width: 16px; height: 16px; border-radius: 50%; border: 2px solid #b9bfd0; color: #fff; }
+  .sw-it em.ok { background: #1e9e6a; border-color: #1e9e6a; }
+  .sw-it em.part { border-color: #f29100; }
+  .sw-it em.lect { visibility: hidden; }
+  .sw-it em svg { width: 10px; height: 10px; }
+  .sw-x { position: absolute; right: 10px; top: 10px; display: grid; place-items: center; width: 24px; height: 24px; padding: 0; border: 0; border-radius: 50%; background: #e6e8ee; color: var(--c-primary); font: inherit; font-size: 15px; font-weight: 700; line-height: 1; cursor: pointer; }
+  .sw-x:hover { background: var(--c-yellow); }
+  /* Une partie atteinte par le sommaire s'arrête sous l'en-tête fixe */
+  html[data-mode="web"] .page.web-on { scroll-margin-top: 64px; }
+  html[data-mode="web"] .page.web-on:focus { outline: none; }
+}
+/* Tactile : cibles d'au moins 44 px */
+@media screen and (pointer: coarse) {
+  .sw-tab { width: 44px; }
+  .sw-it { min-height: 44px; }
+  .sw-x { width: 36px; height: 36px; }
+}
+@media screen and (prefers-reduced-motion: reduce) { .sw-chev, .sw-bar i { transition: none; } }
+@media print { .sw { display: none !important; } }
+
+/* Modale RGPD (réutilise le gabarit de l'aide : .xd-aide, .ai-note) */
+.xd-rgpd .xd-title img { width: 22px; height: 26px; }
+/* Logo Ensosp bleu #000066 (images/ensosp_bleu.svg, copie recolorée de ensosp_blanc.svg) à gauche du titre des modales Aide et RGPD */
+.xd .xd-title img.xd-logo { width: 60px; height: 30px; }
+.rg-corps { display: flex; flex-direction: column; gap: 14px; }
+.rg-corps:focus-visible { outline: 3px solid var(--c-yellow); outline-offset: 2px; box-shadow: 0 0 0 5px var(--c-primary); }
+.rg-corps h3 { margin: 0 0 6px; font-size: 0.95rem; font-weight: 700; color: var(--c-primary); }
+.rg-corps p { margin: 0; }
+.rg-corps a { color: var(--c-primary); font-weight: 600; text-decoration: underline; text-underline-offset: 2px; }
+.rg-corps a:hover { background: var(--c-yellow); }
+.rg-corps a:focus-visible { outline: 3px solid var(--c-yellow); outline-offset: 2px; box-shadow: 0 0 0 5px var(--c-primary); }
+.rg-corps ul { margin: 0; padding-left: 18px; display: flex; flex-direction: column; gap: 5px; }
+.rg-etat { padding: 10px 14px; border-radius: 4px; border-left: 4px solid var(--c-yellow); background: rgba(20, 20, 96, 0.07); }
+.rg-dpo { padding: 12px 16px; border-radius: 4px; background: var(--c-tint); }
+.ai-note { margin: 14px 0 0; padding: 10px 14px; border-radius: 4px; background: var(--c-tint); font-size: 0.86rem; color: var(--c-muted); }
+/* Pied de la modale Aide, commun aux quatre onglets : sans trait ni fond propre (on voit le fond translucide de la modale), aligné à droite.
+   Pour qu'il reste en bas sans que le texte passe dessous, c'est le contenu (.xd-aide-corps) qui défile, et non la modale entière. */
+.ai-pied { flex: none; margin: 12px 0 0; text-align: right; font-size: 8pt; font-style: italic; color: var(--c-muted); }
+@media screen {
+  #aideDialog[open] { display: flex; flex-direction: column; overflow: hidden; }
+  #aideDialog .xd-in { display: flex; flex-direction: column; min-height: 0; padding-bottom: 14px; }
+  #aideDialog .xd-title { flex: none; }
+  #aideDialog .xd-aide-corps { min-height: 0; overflow-y: auto; margin: -6px; padding: 6px; } /* 6 px : le contour de focus des onglets n'est pas rogné */
+}
+@media (max-width: 480px) { .xd-aide .xd-in { padding: 22px 16px; } .xd-aide .xd-title { padding: 0 32px; font-size: 1.05rem; } }
+.xd-x {
+  position: absolute;
+  top: 12px;
+  right: 12px;
+  display: grid;
+  place-items: center;
+  width: 34px;
+  height: 34px;
+  border-radius: var(--radius-btn);
+  background: var(--c-primary);
+  color: #fff;
+  transition: background-color 0.15s ease, color 0.15s ease;
+}
+.xd-x:hover { background: var(--c-yellow); color: var(--c-primary); }
+.xd-x svg { width: 16px; height: 16px; }
+.xd-group { display: flex; flex-direction: column; gap: 12px; min-width: 0; margin: 0; padding: 0; border: 0; }
+.xd-sr { position: absolute; width: 1px; height: 1px; margin: -1px; padding: 0; overflow: hidden; clip: rect(0 0 0 0); clip-path: inset(50%); white-space: nowrap; border: 0; }
+
+/* Choix : le contrôle natif (radio ou case), invisible, recouvre la ligne ; .xd-tg dessine l'interrupteur */
+.xd-opt { position: relative; display: flex; align-items: center; gap: 16px; min-height: 40px; font-size: 0.92rem; font-weight: 500; line-height: 1.25; color: var(--c-primary); cursor: pointer; }
+.xd .xd-opt input[type="radio"], .xd .xd-opt input[type="checkbox"] {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  margin: 0;
+  border-radius: 0;
+  background: none;
+  box-shadow: none;
+  outline: none;
+  opacity: 0;
+  cursor: pointer;
+}
+.xd-tg { position: relative; flex: none; width: 52px; height: 30px; border-radius: 15px; background: rgba(20, 20, 96, 0.14); transition: background-color 0.35s cubic-bezier(0.4, 0, 0.2, 1); }
+.xd-tg::after {
+  content: "";
+  position: absolute;
+  top: 3px;
+  left: 3px;
+  width: 24px;
+  height: 24px;
+  border-radius: 50%;
+  background: var(--c-primary);
+  box-shadow: 0 1px 3px rgba(20, 20, 96, 0.35);
+  transition: transform 0.4s cubic-bezier(0.34, 1.3, 0.64, 1), width 0.2s ease, background-color 0.3s ease;
+}
+.xd-opt input:checked + .xd-tg { background: var(--c-primary); }
+.xd-opt input:checked + .xd-tg::after { background: var(--c-yellow); transform: translateX(22px); }
+.xd-opt:active .xd-tg::after { width: 29px; }
+.xd-opt:active input:checked + .xd-tg::after { transform: translateX(17px); }
+.xd-opt input:focus-visible + .xd-tg { outline: 3px solid var(--c-yellow); outline-offset: 2px; box-shadow: 0 0 0 5px var(--c-primary); }
+.xd-opt[hidden] { display: none; } /* choix masqué selon le rôle (js/app.js, droitsExport) : display:flex de .xd-opt l'emporterait sur hidden */
+.xd-opt-danger { margin-top: 10px; color: var(--xd-red); }
+/* « Export API » (RP) : choix grisé, non cliquable, branché plus tard */
+.xd-opt-off { opacity: 0.5; cursor: not-allowed; }
+.xd-opt-off .xd-tg::after { background: #fff; }
+.xd-bientot { margin-left: 6px; padding: 1px 7px; border-radius: 999px; background: rgba(20, 20, 96, 0.12); font-size: 0.68rem; font-weight: 600; letter-spacing: 0.02em; white-space: nowrap; vertical-align: 1px; }
+/* Choix unique (stagiaire : Imprimer / PDF) : l'interrupteur n'a pas de sens, la ligne est un simple intitulé centré (js/app.js, droitsExport) */
+.xd-solo .xd-opt { justify-content: center; min-height: 0; cursor: default; }
+.xd-solo .xd-tg { display: none; }
+.xd .xd-solo .xd-opt input[type="radio"] { pointer-events: none; }
+.xd-ic { display: inline-block; width: 18px; height: 18px; margin-right: 8px; vertical-align: -3px; }
+
+.xd-go {
+  display: block;
+  width: 100%;
+  margin-top: 26px;
+  padding: 14px 16px;
+  border-radius: var(--radius-btn);
+  background: var(--c-primary);
+  color: #fff;
+  font-size: 1rem;
+  font-weight: 700;
+  text-align: center;
+  transition: background-color 0.15s ease, color 0.15s ease;
+}
+.xd-go:hover:not(:disabled) { background: var(--c-yellow); color: var(--c-primary); }
+.xd-go:disabled { opacity: 0.4; cursor: default; }
+.xd-go.xd-danger { background: var(--xd-red); color: #fff; }
+.xd-go.xd-danger:hover:not(:disabled) { background: #8c0a20; color: #fff; }
+
+.xd-prefs { margin-top: 24px; padding: 10px 14px 6px; border-radius: var(--radius-card); background: var(--c-primary-soft); }
+.xd-cap { margin: 0 0 4px; font-size: 0.68rem; font-weight: 600; letter-spacing: 0.12em; text-transform: uppercase; color: var(--c-primary); }
+
+
+/* Information « animations désactivées par le système » : non bloquante, affichée une seule fois (js/app.js : infoAnim) */
+.anim-note {
+  position: fixed;
+  z-index: 25;
+  left: calc(var(--sidebar-w) + 16px);
+  bottom: calc(var(--footbar-h) + 16px);
+  display: flex;
+  align-items: center;
+  gap: 16px;
+  max-width: min(560px, calc(100vw - var(--sidebar-w) - 32px));
+  padding: 12px 14px 12px 16px;
+  border-radius: var(--radius-card);
+  background: var(--c-primary);
+  color: #fff;
+  box-shadow: var(--shadow-card);
+  font-size: 0.8rem;
+  line-height: 1.4;
+}
+.anim-note[hidden] { display: none; }
+.anim-note p { margin: 0; }
+.anim-note-actions { display: flex; flex: none; gap: 8px; }
+.anim-note button { padding: 7px 12px; border-radius: var(--radius-btn); font-size: 0.8rem; font-weight: 600; white-space: nowrap; transition: background-color 0.15s ease, color 0.15s ease; }
+.anim-note-on { background: var(--c-yellow); color: var(--c-primary); }
+.anim-note-on:hover { background: #fff; }
+.anim-note-close { background: transparent; color: #fff; }
+.anim-note-close:hover { background: rgba(255, 255, 255, 0.16); }
+.anim-note button:focus-visible { outline: 3px solid var(--c-yellow); outline-offset: 2px; }
+@media (max-width: 767px) {
+  .anim-note { left: 12px; right: 12px; max-width: none; flex-direction: column; align-items: stretch; }
+  .anim-note-actions { justify-content: flex-end; }
+}
+
+.stage { display: flex; flex-direction: column; align-items: center; gap: 24px; padding: 14px 12px 12px; } /* marges haute (28px → 14px) et basse (60px → 12px) réduites : le footer fixe est déjà déduit du zoom par fit() */
+.fatal { max-width: 560px; margin-top: 40px; padding: 20px 24px; background: #fff; border-radius: var(--radius-card); box-shadow: var(--shadow-card); }
+.fatal code { background: var(--c-tint); padding: 1px 6px; border-radius: 4px; }
+
+/* Footer de pagination : un carré par page du PDF (lue = bleu, courante = jaune, à venir = gris bleuté).
+   Les pages repères (première page de chaque rubrique) sont plus grandes, cerclées de jaune et numérotées. */
+:root { --footbar-h: 32px; } /* hauteur du footer de pagination (utilisée aussi par .car-nav) */
+.footbar {
+  position: fixed;
+  left: var(--sidebar-w);
+  right: 0;
+  bottom: 0;
+  z-index: 20;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  height: var(--footbar-h);
+  padding: 0 16px;
+  background: var(--color-toolbar-bg);
+  -webkit-backdrop-filter: blur(8px);
+  backdrop-filter: blur(8px);
+  box-shadow: 0 -2px 14px rgba(20, 20, 96, 0.1);
+}
+.pgsq-nav { display: flex; align-items: center; justify-content: center; gap: 4px; width: 100%; max-width: 640px; }
+.pgsq { position: relative; flex: 1 1 0; min-width: 0; max-width: 14px; aspect-ratio: 1; border-radius: 2px; background: var(--c-tint-2); transition: background-color 0.2s ease; }
+.pgsq::after { content: ""; position: absolute; inset: -8px -2px; } /* zone de clic élargie */
+.pgsq:hover { background: rgba(20, 20, 96, 0.35); }
+.pgsq.seen { background: var(--c-primary); }
+.pgsq.mark { flex-grow: 1.5; max-width: 20px; background: #fff3a8; box-shadow: 0 0 0 2px var(--c-yellow); }
+.pgsq.mark::before {
+  content: attr(data-n);
+  position: absolute;
+  inset: 0;
+  display: grid;
+  place-items: center; /* numéro centré dans le carré */
+  font-size: 0.62rem;
+  font-weight: 700;
+  line-height: 1;
+  color: var(--c-primary);
+  pointer-events: none;
+}
+.pgsq.mark.seen { background: var(--c-primary); }
+.pgsq.mark.seen::before { color: #fff; } /* contraste sur fond bleu */
+.pgsq.now { background: var(--c-yellow); box-shadow: 0 0 0 2px var(--c-primary); z-index: 1; }
+.pgsq:focus-visible { outline: 3px solid var(--c-yellow); outline-offset: 2px; box-shadow: 0 0 0 5px var(--c-primary); }
+
+@media (max-width: 767px) {
+  .app { margin-left: 0; }
+  .footbar { left: 0; }
+  .sidebar { transform: translateX(-100%); }
+  .sidebar.open { transform: translateX(0); }
+  .sidebar-overlay { display: block; }
+  .sidebar-overlay.open { opacity: 1; visibility: visible; }
+  .menu-toggle { display: inline-grid; position: absolute; left: 10px; top: 50%; transform: translateY(-50%); } /* hors flux : ne décale plus .pager */
+  .tb-title { display: block; } /* conservé comme espaceur flexible pour garder .pager centré */
+  .tb-name { display: none; }
+  .tb-role { display: none; } /* mobile : bouton de rôle masqué (le bouton « Changer de rôle ou de stagiaire » de la barre latérale a été retiré) */
+  .topbar { padding: 0 10px; }
+}
+@media (min-width: 768px) and (max-width: 1099px) {
+  .tb-title { display: none; } /* place libérée : le bloc central se centre entre le bord gauche et le bouton Exporter */
+  .tb-center { flex: 1 1 auto; justify-content: center; }
+  .tb-right { flex: none; }
+}
+/* Place dans le header (mesures avec le commutateur Livret / Web, de 800 à 1400 px) :
+   libellés « Livret » et « Web » seulement à 1250 px et plus, et de 980 à 1099 px (de 1100 à 1249 px le titre « FORMATION ODG » occupe la place) ;
+   texte « Exporter » seulement à 880 px et plus ; commutateur masqué sous 820 px (le « ? » et Exporter en icône tiennent seuls). */
+@media (max-width: 819px) { .tb-mode { display: none; } }
+@media (max-width: 979px), (min-width: 1100px) and (max-width: 1249px) { .tb-mode-t { display: none; } }
+@media (min-width: 768px) and (max-width: 879px) {
+  .dd-label { display: none; } /* bouton Exporter réduit à son icône (nom conservé par aria-label et title) : le bloc central pages + zoom a besoin de la place */
+}
+@media (max-width: 767px) {
+  .zoom, .tb-sep { display: none; } /* mobile : la page reste ajustée à l'écran (pincement natif du navigateur) */
+}
+@media (max-width: 479px) {
+  .dd-label { display: none; } /* idem : icône seule sur petit écran (en dessous de 480 px, texte + « ? » débordent) */
+}
+@media (max-width: 359px) {
+  .tb-right { flex: none; } /* très petit écran : la colonne de droite (Exporter en icône + « ? ») garde sa largeur au lieu de partager l'espace à égalité avec .tb-title, sinon elle déborde de la topbar */
+}
+/* Bouton RGPD en plus dans la colonne de droite : sous 480 px l'espaceur du titre et les écarts se resserrent pour que la topbar ne déborde pas */
+@media (max-width: 479px) {
+  .topbar { gap: 6px; }
+  .tb-title { flex: 0 0 40px; min-width: 40px; }
+  .tb-right { flex: none; gap: 2px; }
+  .pager { gap: 4px; }
+}
+@media (max-width: 379px) { .pager span { min-width: 62px; } }
+@media (max-width: 599px) {
+  .footbar { padding: 0 10px; }
+  .pgsq-nav { gap: 2px; }
+  .pgsq.mark::before { display: none; } /* numéros masqués : carrés trop serrés */
+}
+
+/* ---------- 3. Pages A4 ---------- */
+.page {
+  position: relative;
+  flex: none;
+  scroll-margin-top: calc(var(--topbar-h) + 28px); /* évite que la topbar sticky masque le haut de la page (ancre #id) */
+  width: 210mm;
+  height: 297mm;
+  display: none;
+  flex-direction: column;
+  overflow: hidden;
+  background: #fff;
+  border-radius: 2px;
+  box-shadow: var(--shadow-card);
+}
+.page.on { display: flex; }
+.page.print-only { display: none !important; }
+.page.print-only.on { display: flex !important; } /* couvertures, sommaire, pages libres : consultables à l'écran */
+body.measuring .page[data-kind="page"] { display: flex !important; }
+
+.page-warn {
+  display: none;
+  position: absolute;
+  top: 3mm;
+  left: 50%;
+  transform: translateX(-50%);
+  z-index: 5;
+  padding: 1mm 4mm;
+  border-radius: 10mm;
+  background: var(--c-red);
+  color: #fff;
+  font-size: 8pt;
+  font-weight: 600;
+}
+.page.overflow .page-warn { display: block; }
+
+/* ---------- 3b. Carrousel de lecture (écran) : page courante au centre, voisines floutées et ombrées ----------
+   Classe .carousel posée sur .stage par js/carousel.js ; data-car = écart avec la page courante (-2 à +2).
+   Les pages ±1 sont visibles (floues), les pages ±2 attendent hors champ (invisibles) pour fluidifier la transition. */
+.stage.carousel {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  justify-items: center;
+  align-items: start;
+  overflow-x: hidden;
+  overflow-x: clip; /* écrête les pages voisines hors zone sans créer de défilement */
+}
+.stage.carousel .page[data-car] { display: flex !important; grid-area: 1 / 1; }
+.stage.carousel .page[data-car="0"] { z-index: 3; }
+.stage.carousel .page[data-car="-1"],
+.stage.carousel .page[data-car="1"] {
+  z-index: 2;
+  opacity: 0.85;
+  filter: blur(3px);
+  pointer-events: none;
+  user-select: none;
+}
+.stage.carousel .page[data-car="-1"] { transform: translateX(-34%) scale(0.92); }
+.stage.carousel .page[data-car="1"] { transform: translateX(34%) scale(0.92); }
+.stage.carousel .page[data-car="-2"],
+.stage.carousel .page[data-car="2"] {
+  z-index: 1;
+  opacity: 0;
+  visibility: hidden;
+  filter: blur(4px);
+  pointer-events: none;
+}
+.stage.carousel .page[data-car="-2"] { transform: translateX(-58%) scale(0.84); }
+.stage.carousel .page[data-car="2"] { transform: translateX(58%) scale(0.84); }
+/* Ombrage des pages voisines : voile bleu nuit, plus dense vers le centre */
+.stage.carousel .page[data-car]:not([data-car="0"])::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  z-index: 6;
+  background: rgba(20, 20, 96, 0.14);
+}
+.stage.carousel .page[data-car="-1"]::after { background: linear-gradient(to right, rgba(20, 20, 96, 0.1), rgba(20, 20, 96, 0.26)); }
+.stage.carousel .page[data-car="1"]::after { background: linear-gradient(to left, rgba(20, 20, 96, 0.1), rgba(20, 20, 96, 0.26)); }
+/* Transitions activées après l'affichage initial (classe .car-ready posée par carousel.js) */
+.stage.carousel.car-ready .page[data-car] {
+  transition: transform 0.45s cubic-bezier(0.4, 0, 0.2, 1), opacity 0.45s ease, filter 0.45s ease, visibility 0.45s;
+}
+/* Défilement animé vers une page éloignée (classe .car-run posée par allerA() dans app.js) :
+   transitions coupées, la disposition est calculée à chaque image (styles en ligne) ; voile des voisines
+   proportionnel à l'écart (--shade). Sans effet à l'impression (règles !important de la section 6). */
+.stage.carousel.car-run .page[data-car] { transition: none !important; }
+.stage.carousel.car-run .page[data-car]::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  z-index: 6;
+  background: rgba(20, 20, 96, 0.18);
+  opacity: var(--shade, 1);
+}
+
+/* Boutons gauche/droite : fixes, centrés verticalement entre topbar et footer de pagination.
+   Position horizontale (left) calculée par carousel.js d'après la largeur de page affichée. */
+.car-nav {
+  position: fixed;
+  z-index: 15;
+  top: calc(var(--topbar-h) + (100vh - var(--topbar-h) - var(--footbar-h)) / 2); /* --footbar-h = hauteur de .footbar */
+  display: grid;
+  place-items: center;
+  width: 40px;
+  height: 40px;
+  margin-top: -20px;
+  border-radius: var(--radius-btn);
+  background: #fff;
+  color: var(--c-primary);
+  box-shadow: 0 4px 14px rgba(20, 20, 96, 0.28);
+  transition: background-color 0.15s ease, opacity 0.15s ease, box-shadow 0.15s ease;
+}
+.car-nav svg { width: 22px; height: 22px; }
+.car-nav:hover:not(:disabled) { background: var(--c-yellow); }
+.car-nav:disabled { opacity: 0.35; box-shadow: none; cursor: default; }
+.car-nav:focus-visible { outline: 3px solid var(--c-yellow); outline-offset: 2px; box-shadow: 0 0 0 5px var(--c-primary); }
+/* Zoom manuel plus large que la zone de lecture (classe .zoom-scroll posée par fit() dans app.js) :
+   défilement horizontal, pages voisines masquées (elles élargiraient la zone), marge basse sous le footer fixe.
+   Écran uniquement : sans effet à l'impression. */
+@media screen {
+  .stage.carousel.zoom-scroll { overflow-x: auto; overflow-y: hidden; justify-items: safe center; padding-bottom: calc(var(--footbar-h) + 40px); }
+  .stage.carousel.zoom-scroll .page[data-car]:not([data-car="0"]) { display: none !important; }
+}
+@media (max-width: 767px) {
+  .car-nav { display: none; } /* mobile : navigation par les boutons de la topbar, le footer et les flèches du clavier */
+}
+
+/* Header commun : logo + identité (synchronisée avec la rubrique 1) */
+.hd { display: flex; align-items: center; justify-content: space-between; gap: 8mm; min-height: 22mm; padding: 9mm 14mm 0; }
+.hd-logo img { display: block; height: 12mm; width: auto; }
+.hd-logo .logo-fb { color: var(--c-primary); font-size: 12pt; }
+.hd-id { text-align: right; line-height: 1.25; }
+.hd-id small { display: block; font-size: 6.5pt; font-weight: 600; letter-spacing: 0.16em; text-transform: uppercase; color: var(--c-muted); }
+.hd-name { font-size: 10.5pt; font-weight: 600; color: var(--c-primary); }
+.hd-name b { text-transform: uppercase; font-weight: 700; }
+
+.ph { display: flex; align-items: center; gap: 5mm; padding: 6mm 14mm 0; }
+.ph .num {
+  display: grid;
+  place-items: center;
+  min-width: 12mm;
+  height: 12mm;
+  padding: 0 2mm;
+  border-radius: 1mm;
+  background: var(--c-primary);
+  color: var(--c-yellow);
+  font-size: 13pt;
+  font-weight: 700;
+}
+.ph .num:empty { display: none; }
+.ph small { display: block; font-size: 7pt; font-weight: 600; letter-spacing: 0.16em; text-transform: uppercase; color: var(--c-muted); }
+.ph h2 { margin: 0; font-size: 17pt; font-weight: 700; line-height: 1.15; color: var(--c-primary); }
+/* Repère de partie (pages 10 à 15, phase d'analyse de l'activité : « 1/6 » à « 6/6 ») : pastille jaune à droite du titre, comme « 1er / 2e entretien » */
+.ph h2 .ph-part { display: inline-block; margin-left: 4mm; padding: 0.9mm 3mm; border-radius: 1mm; background: var(--c-yellow); color: var(--c-primary); font-size: 9pt; font-weight: 700; letter-spacing: 0.04em; line-height: 1.3; vertical-align: 0.5mm; white-space: nowrap; }
+.ph .tt-doc { display: flex; flex-direction: column; gap: 1mm; margin: 0 0 4mm; line-height: 1.15; }
+.ph .tt-doc b { font-size: 17pt; font-weight: 700; color: var(--c-primary); }
+.ph .tt-doc span { font-size: 13pt; font-weight: 600; color: var(--c-muted); }
+.ph .tt-doc sup { font-size: 0.65em; line-height: 0; vertical-align: super; }
+/* Page 3 (sommaire), écran et PDF : 3 lignes avant le titre du livret (54 pt), 5 lignes après (90 pt) ; 1 ligne = 12 pt x 1,5 = 18 pt */
+#toc .ph .tt-doc { margin-top: 54pt; margin-bottom: 90pt; }
+/* Page 3 : titre centré ; « OFFICIER DE GARDE » en majuscules, plus gros, après un saut de ligne (18 pt = 1 ligne) */
+#toc .ph .tt { flex: 1; }
+#toc .ph .tt-doc { align-items: center; text-align: center; gap: 18pt; }
+#toc .ph .tt-doc span { font-size: 28pt; font-weight: 700; line-height: 1.1; letter-spacing: 0.04em; text-transform: uppercase; color: var(--c-primary); }
+
+.pbody { flex: 1; min-height: 0; overflow: hidden; display: flex; flex-direction: column; gap: 5mm; padding: 6mm 14mm 4mm; }
+.pbody > * { flex-shrink: 0; }
+.pbody > .grow { flex: 1 0 auto; }
+
+.pf { display: flex; align-items: center; justify-content: space-between; gap: 6mm; padding: 0 14mm 8mm; font-size: 7pt; letter-spacing: 0.03em; color: var(--c-muted); }
+.pn { min-width: 7mm; padding: 0.6mm 2mm; border-radius: 2.5mm; background: var(--c-primary); color: #fff; font-weight: 600; text-align: center; }
+.pn:empty { display: none; }
+/* Pagination de livre : pages de gauche (rang pair) = numéro à gauche, adresse à droite ; pages de droite (rang impair) = numéro à droite (data-cote posé par numberPages dans js/app.js) */
+.page[data-cote="gauche"] > .pf { flex-direction: row-reverse; }
+
+/* ---------- 4. Composants de formulaire ---------- */
+h3 { margin: 0 0 2mm; font-size: 8pt; font-weight: 700; letter-spacing: 0.12em; text-transform: uppercase; color: var(--c-primary); }
+.grid { display: grid; gap: 4mm 6mm; }
+.g3 { grid-template-columns: 1fr 1fr 1fr; }
+
+.f > span { display: block; margin-bottom: 1mm; font-size: 6.5pt; font-weight: 600; letter-spacing: 0.1em; text-transform: uppercase; color: var(--c-muted); }
+.f.grow { display: flex; flex-direction: column; }
+.f.grow > .v { flex: 1; }
+.v {
+  min-height: 8mm;
+  padding: 1.6mm 2.4mm;
+  border-radius: 1.5mm;
+  background: var(--c-tint);
+  font-size: 10pt;
+  line-height: 1.35;
+  white-space: pre-wrap;
+  overflow-wrap: anywhere;
+  outline: none;
+}
+.v.area { min-height: var(--h, 24mm); }
+.v:focus, .t td:focus, .t th[contenteditable]:focus { background: var(--c-tint-2); }
+.card .v { background: #fff; }
+.card .v:focus { background: var(--c-tint-2); }
+
+/* Tableaux : aucun liseret, cellules teintées séparées par un espace blanc */
+table.t { border-collapse: separate; border-spacing: 0.8mm; table-layout: fixed; margin: -0.8mm; width: calc(100% + 1.6mm); }
+.t th {
+  padding: 2mm;
+  border-radius: 1mm;
+  background: var(--c-primary);
+  color: #fff;
+  font-size: 7pt;
+  font-weight: 600;
+  letter-spacing: 0.07em;
+  text-align: left;
+  text-transform: uppercase;
+}
+.t th.rd { text-align: center; padding: 2mm 1mm; }
+.t th sup { font-size: 0.65em; line-height: 0; vertical-align: super; text-transform: none; } /* « 1er jour » : exposant en minuscules malgré les capitales de l'en-tête */
+.t th.rl { background: var(--c-primary-soft); color: var(--c-primary); vertical-align: middle; }
+.t th[contenteditable] { outline: none; min-height: 8mm; }
+.t td {
+  height: 9mm;
+  padding: 1.4mm 2mm;
+  border-radius: 1.5mm;
+  background: var(--c-tint);
+  font-size: 9pt;
+  line-height: 1.3;
+  vertical-align: top;
+  white-space: pre-wrap;
+  overflow-wrap: anywhere;
+  outline: none;
+}
+.t td.rd { padding: 0; vertical-align: middle; }
+.t tr.g td:first-child { background: var(--c-tint-2); font-weight: 600; }
+.t.s td { height: 8mm; }
+
+/* Radios et cases : choix unique, ré-cliquer décoche */
+input[type="radio"], input[type="checkbox"] {
+  appearance: none;
+  -webkit-appearance: none;
+  display: block;
+  width: 4.4mm;
+  height: 4.4mm;
+  margin: auto;
+  border-radius: 1.2mm;
+  background: #fff;
+  box-shadow: inset 0 0 0 0.35mm var(--c-primary);
+  cursor: pointer;
+}
+input[type="radio"]:checked, input[type="checkbox"]:checked {
+  background: linear-gradient(var(--c-primary), var(--c-primary)) center / 56% 56% no-repeat #fff;
+}
+input[type="radio"]:focus-visible, input[type="checkbox"]:focus-visible { outline: 3px solid var(--c-yellow); outline-offset: 2px; }
+.ck { display: flex; align-items: center; gap: 2.5mm; font-size: 9.5pt; cursor: pointer; }
+.ck input { margin: 0; flex: none; }
+
+/* Niveau cyclique (clic : A, ECA, NA, NE, vide) */
+.lv {
+  display: block;
+  width: 100%;
+  height: 100%;
+  min-height: 8.6mm;
+  padding: 0;
+  border-radius: 1.5mm;
+  background: var(--c-tint);
+  color: var(--c-primary);
+  font-size: 8.5pt;
+  font-weight: 600;
+}
+.lv:hover { background: var(--c-tint-2); }
+.lv[data-v="A"] { background: #cfeedd; color: #14633f; }
+.lv[data-v="ECA"], .lv[data-v="EC"] { background: #ffe7bf; color: #8a4b00; }
+.lv[data-v="NA"] { background: #f7cfd3; color: #8e1020; }
+.lv[data-v="NE"] { background: #d7dbe8; color: #3c4060; }
+
+.cols { display: grid; grid-template-columns: 1fr 1fr; gap: 6mm; }
+.card { display: flex; flex-direction: column; gap: 3mm; padding: 4mm; border-radius: 2mm; background: var(--c-tint); }
+.card > .f.grow { flex: 1; }
+.avis { display: flex; flex-wrap: wrap; align-items: center; gap: 2mm 7mm; }
+.avis .lbl { font-size: 6.5pt; font-weight: 600; letter-spacing: 0.1em; text-transform: uppercase; color: var(--c-muted); }
+
+/* Photo d'identité */
+.photo { position: relative; display: block; width: 35mm; height: 45mm; overflow: hidden; border-radius: 2mm; background: var(--c-tint); cursor: pointer; }
+.photo input[type="file"] { position: absolute; inset: 0; width: 100%; height: 100%; opacity: 0; cursor: pointer; }
+.photo img { position: absolute; inset: 0; display: none; width: 100%; height: 100%; object-fit: cover; }
+.photo.has img { display: block; }
+
+/* ---------- 5. Couvertures, sommaire, page libre ---------- */
+.cv { justify-content: space-between; padding: 20mm 18mm 16mm; background: var(--c-primary); color: #fff; border-radius: 0; }
+.cv .logo-fb { color: #fff; font-size: 14pt; }
+/* Couvertures 1 et 4 : visuels A4 fournis (images/), affichés à l'écran comme au PDF ; la page 2 porte la fiche du stagiaire (section 10) */
+#cv1, #cv2, #cv4 { padding: 0; background: #fff; }
+#cv1 .cv-img, #cv4 .cv-img { display: block; width: 210mm; height: 297mm; }
+#cv4 .pf { display: none; } /* l'adresse figure déjà dans le visuel de la 4e de couverture */
+.back3 { justify-content: flex-end; }
+
+.toc { display: flex; flex-direction: column; gap: 3.6mm; margin: 6mm 0 0; padding: 0; list-style: none; }
+.toc li { display: flex; align-items: baseline; font-size: 12pt; }
+.toc li.l1 { margin-top: 3mm; font-weight: 700; color: var(--c-primary); }
+.toc li b { width: 11mm; color: var(--c-orange); }
+.toc li i { flex: 1; margin: 0 2.5mm; border-bottom: 0.35mm dotted var(--c-muted); transform: translateY(-1mm); }
+.toc li em { font-style: normal; font-variant-numeric: tabular-nums; }
+/* Page 3 (sommaire) : référence réglementaire du livret, sous la table des matières */
+.blank { flex: 1; }
+/* Pages Notes (pages libres et 3e de couverture) : lignes gris clair pour écrire à la main, pas de 9 mm, à l'écran comme au PDF.
+   Lignes tracées en vectoriel (box-shadow sans flou) : épaisseur identique sur toutes les lignes. */
+.page[data-kind="filler"] .blank, .page[data-kind="back3"] .blank { --ln: #cfd3de; overflow: hidden; }
+.page[data-kind="filler"] .blank::before, .page[data-kind="back3"] .blank::before {
+  content: "";
+  display: block;
+  height: 0.3mm;
+  margin-top: 8.7mm;
+  background: var(--ln);
+  box-shadow: 0 9mm var(--ln), 0 18mm var(--ln), 0 27mm var(--ln), 0 36mm var(--ln), 0 45mm var(--ln), 0 54mm var(--ln), 0 63mm var(--ln), 0 72mm var(--ln), 0 81mm var(--ln), 0 90mm var(--ln), 0 99mm var(--ln), 0 108mm var(--ln), 0 117mm var(--ln), 0 126mm var(--ln), 0 135mm var(--ln), 0 144mm var(--ln), 0 153mm var(--ln), 0 162mm var(--ln), 0 171mm var(--ln), 0 180mm var(--ln), 0 189mm var(--ln), 0 198mm var(--ln), 0 207mm var(--ln), 0 216mm var(--ln), 0 225mm var(--ln), 0 234mm var(--ln), 0 243mm var(--ln), 0 252mm var(--ln), 0 261mm var(--ln);
+}
+
+/* ---------- 5b. Énoncés, aides à la saisie et rôles (analyse de l'activité) ---------- */
+.q { margin: 0 0 2mm; font-size: 9.5pt; line-height: 1.4; color: var(--c-text); }
+.aide { margin-top: 2mm; font-size: 8.5pt; line-height: 1.4; font-style: italic; color: var(--c-muted); }
+.aide p { margin: 0 0 1mm; }
+.aide ul { margin: 0 0 1.5mm; padding-left: 5mm; }
+.roles { display: grid; grid-template-columns: 1fr 1fr 1fr; gap: 3mm; }
+.role { padding: 3mm; border-radius: 2mm; background: var(--c-tint); font-size: 8pt; line-height: 1.35; color: var(--c-text); }
+.role h3 { margin-bottom: 1.5mm; }
+.role ul { margin: 0; padding-left: 4mm; }
+
+/* ---------- 5c. Pages issues des documents sources (identification, ODG, poste de commandement, bilans) ---------- */
+
+/* Titre de document : puce + intitulé */
+.dt { display: flex; align-items: center; gap: 4mm; }
+.dt .tag { flex: none; padding: 1mm 3mm; border-radius: 1mm; background: var(--c-yellow); color: var(--c-primary); font-size: 9pt; font-weight: 700; letter-spacing: 0.08em; }
+.dt p { margin: 0; font-size: 10.5pt; font-weight: 600; line-height: 1.3; color: var(--c-primary); }
+
+/* Bandeaux (activité, rubriques de saisie, blocs de compétences) */
+.bt { display: flex; align-items: center; gap: 3mm; padding: 1.8mm 3mm; border-radius: 1mm; background: var(--c-primary); color: #fff; font-size: 8.5pt; font-weight: 600; line-height: 1.3; }
+.bt b { flex: none; color: var(--c-yellow); }
+.bt em { margin-left: auto; flex: none; font-style: normal; font-size: 7pt; font-weight: 500; color: var(--c-yellow); }
+/* Pages 10 et 12 (entretiens) : mention « 1er / 2e entretien » en pastille jaune, comme les puces .dt .tag */
+.blk { display: flex; flex-direction: column; gap: 1.5mm; }
+.blk > .f.grow { flex: 1; }
+.blk > .card.grow { flex: 1; }
+.blk > h3 { margin: 0; }
+.note { margin: 0; font-size: 7.5pt; line-height: 1.35; color: var(--c-muted); }
+.stamp { margin: 0; font-size: 7.5pt; font-weight: 600; color: var(--c-red); }
+
+/* Valeur préremplie (data-def) et aide à la saisie (data-ph, jamais imprimée) */
+[data-ph]:empty::before { content: attr(data-ph); color: var(--c-muted); opacity: 0.75; }
+
+/* Tableaux : variantes denses et en-têtes colorés (niveaux) */
+.t th.long { text-transform: none; letter-spacing: 0; font-size: 7pt; line-height: 1.3; }
+.t th.rl.long { font-size: 8pt; font-weight: 500; color: var(--c-text); }
+.t th.cA { background: #1e9e6a; }
+.t th.cE { background: #f29100; }
+.t th.cN { background: var(--c-red); }
+.t.xs th { padding: 1.2mm 2mm; }
+.t.xs td { height: auto; min-height: 6mm; padding: 1mm 1.5mm; }
+.t.xs .lv { min-height: 6.4mm; }
+.t.xs td.rd input { width: 3.6mm; height: 3.6mm; border-radius: 1mm; }
+.t.xs th.rl.long { padding: 0.7mm 2mm; font-size: 8pt; line-height: 1.25; } /* même taille d'item que les autres tableaux (8pt) */
+/* Légende des niveaux (modèle « entrée en formation ») : pastilles rondes A / ECA / NA */
+.legend { display: flex; flex-wrap: wrap; align-items: center; gap: 1.5mm 6mm; font-size: 8.5pt; line-height: 1.2; color: var(--c-text); }
+.legend > b { font-weight: 600; }
+.lgl { display: flex; align-items: center; gap: 2mm; }
+.lgd { display: grid; place-items: center; flex: none; width: 5.8mm; height: 5.8mm; border-radius: 50%; color: #fff; font-size: 5.2pt; font-weight: 700; letter-spacing: 0; }
+.lgd:empty { width: 3mm; height: 3mm; }
+.lgd.cA { background: #1e9e6a; }
+.lgd.cE { background: #f29100; }
+.lgd.cN { background: var(--c-red); }
+
+/* Pastilles de choix de niveau (modèle) : le radio, invisible, recouvre la pastille ; la lettre est dans le rond,
+   qui se remplit de la couleur du niveau une fois coché (les clics, la sauvegarde et le décochage restent ceux du radio) */
+.ropt { position: relative; display: grid; place-items: center; width: 100%; height: 100%; cursor: pointer; }
+.ropt input[type="radio"], .t td.rd .ropt input[type="radio"] { position: absolute; inset: 0; width: 100%; height: 100%; margin: 0; border-radius: 50%; background: none; box-shadow: none; opacity: 0; cursor: pointer; }
+.ropt .rb { display: grid; place-items: center; width: var(--rb, 7mm); height: var(--rb, 7mm); border-radius: 50%; background: #fff; box-shadow: inset 0 0 0 0.35mm var(--color-border); color: var(--c-muted); font-size: var(--rbf, 6pt); font-weight: 700; line-height: 1; }
+.ropt input:checked + .rb { box-shadow: none; background: var(--c-primary); color: #fff; }
+.ropt input[aria-label="A"]:checked + .rb, .ropt input.o-a:checked + .rb { background: #1e9e6a; }
+.ropt input[aria-label="ECA"]:checked + .rb, .ropt input.o-d:checked + .rb { background: #f29100; }
+.ropt input[aria-label="NA"]:checked + .rb, .ropt input.o-n:checked + .rb { background: var(--c-red); }
+.ropt input[aria-label="NE"]:checked + .rb { background: var(--c-muted); }
+.ropt input:focus-visible + .rb { outline: 3px solid var(--c-yellow); outline-offset: 2px; }
+/* Cercles A / ECA / NA (autodiagnostique, PAA, manière de servir, bilan) : plus de liseré de couleur autour du cercle non coché (lettre et fond inchangés) */
+.ropt input.o-a + .rb, .ropt input.o-d + .rb, .ropt input.o-n + .rb { box-shadow: none; }
+.t.xs { --rb: 5.2mm; --rbf: 4.6pt; }
+.t.xs td.rd { padding: 0; }
+/* Quatre pastilles A / ECA / NA / NE dans une même case (fiche d'évaluation par MSP) */
+.rq { display: flex; align-items: center; justify-content: space-between; gap: 0.6mm; min-height: 6.4mm; padding: 0 0.8mm; }
+.rq .ropt { flex: 1 1 0; width: auto; height: auto; }
+/* Case Bilan : Validé oui / non (radios ronds, un second clic décoche) */
+
+.t td .e { display: block; min-height: 5mm; outline: none; }
+/* Priorité (fiche synthèse) : pastilles 1 / 2 / 3 alignées à gauche sous le libellé */
+.rq.rp { justify-content: flex-start; gap: 2.5mm; min-height: 6.4mm; padding: 0; }
+.rq.rp .ropt { flex: none; }
+
+/* Cartes MSP et APP (poste de commandement) */
+.msp { display: grid; grid-template-columns: 17mm 1fr; gap: 2mm; padding: 2mm; border-radius: 2mm; background: var(--c-tint); }
+.msp .f > span { margin-bottom: 0.4mm; }
+.msp .v { min-height: 6.4mm; padding: 1mm 2mm; background: #fff; font-size: 8.5pt; }
+.msp .v.area { min-height: var(--h, 12mm); }
+.msp .v:focus { background: var(--c-tint-2); }
+
+/* Synthèse du bilan de formation */
+.sy { display: flex; flex-direction: column; gap: 1.5mm; }
+/* « Bilan des savoirs » : pleine largeur */
+.sy table.t { margin: 0; width: 100%; border-spacing: 0.6mm; }
+
+/* Identification et rapport d'analyse */
+.rp { flex-direction: row; align-items: center; gap: 5mm; }
+.txt { font-size: 9.5pt; line-height: 1.5; }
+.txt p { margin: 0 0 2mm; }
+.txt ul { margin: 0 0 3mm; padding-left: 5mm; }
+.txt h3 { margin-bottom: 3mm; }
+.qrow { display: flex; align-items: flex-start; gap: 4mm; }
+.qn { flex: none; display: grid; place-items: center; width: 10mm; height: 10mm; border-radius: 1mm; background: var(--c-primary); color: #fff; font-size: 14pt; font-weight: 700; }
+.qrow .q { margin: 0; align-self: center; }
+.phase { display: grid; grid-template-columns: 11mm 1fr; gap: 4mm; align-items: start; padding: 3.5mm 4mm; border-radius: 2mm; background: var(--c-tint); }
+.phase h3 { margin: 0 0 1mm; font-size: 8.5pt; }
+.phase p, .phase li { margin: 0 0 1mm; font-size: 8.5pt; line-height: 1.4; }
+.phase ul { margin: 0; padding-left: 4.5mm; }
+
+/* Manière de servir : légende et choix colorés */
+
+/* ---------- 6. Impression : A4, une page par feuille ---------- */
+@page { size: A4; margin: 0; }
+@media print {
+  html, body { background: #fff; }
+  .sidebar, .sidebar-overlay, .topbar, .chrome, .page-warn { display: none !important; }
+  .app { margin: 0; }
+  .stage { display: block; gap: 0; padding: 0; zoom: 1 !important; }
+  /* Carrousel : aucun effet au PDF (pages à plat, nettes, une par feuille) */
+  .stage.carousel { display: block !important; overflow: visible !important; }
+  .stage.carousel .page[data-car] { transform: none !important; filter: none !important; opacity: 1 !important; visibility: visible !important; transition: none !important; }
+  .stage.carousel .page[data-car]::after { display: none !important; }
+  .page, .page.on, .page.print-only {
+    display: flex !important;
+    border-radius: 0;
+    box-shadow: none;
+    break-after: page;
+    page-break-after: always;
+  }
+  .page:last-child { break-after: auto; page-break-after: auto; }
+  /* 1re et 4e de couverture du PDF : visuels A4 fournis (images/), plein format, sans marge ; 2e : fiche du stagiaire */
+  #cv1, #cv2, #cv4 { padding: 0; background: #fff; }
+  #cv1 .cv-img, #cv4 .cv-img { display: block; width: 210mm; height: 297mm; }
+  #cv4 .pf { display: none !important; } /* l'adresse figure déjà dans le visuel de la 4e de couverture */
+  /* Pages Notes (29 à 31) : lignes gris clair définies en section 5 (identiques à l'écran et au PDF) */
+  /* Page 3 du PDF (sommaire) : titre du livret centré (marges définies hors @media print, communes à l'écran) */
+  #toc .ph .tt { flex: 1; }
+  #toc .ph .tt-doc { align-items: center; text-align: center; }
+  .v:focus, .t td:focus, .t th:focus { background: var(--c-tint); box-shadow: none; outline: none; }
+  [data-ph]:empty::before { content: none; }
+  * { -webkit-print-color-adjust: exact; print-color-adjust: exact; }
+}
+@media (prefers-reduced-motion: reduce) {
+  .sidebar, .sidebar-overlay, .bar i, .btn, .mk, .mi, .ms, .pgsq { transition: none; }
+}
+
+
+/* ---------- Ajustement flex des pages : le contenu occupe la hauteur utile (aucun espace blanc sans texte ni fond) ---------- */
+/* 1 Identité : les groupes de champs se partagent la hauteur, les champs s'étirent (plus de place à la saisie manuscrite) */
+#p1 .pbody > .grid { flex: 3 1 auto; grid-auto-rows: 1fr; }
+#p1 .pbody > div:not(.idtop) { flex: 1 1 auto; display: flex; flex-direction: column; }
+#p1 .pbody > div:not(.idtop) > .grid { flex: 1; grid-auto-rows: 1fr; }
+#p1 .pbody > .grid > .f, #p1 .pbody > div:not(.idtop) > .grid > .f { display: flex; flex-direction: column; }
+#p1 .pbody > .grid > .f > .v, #p1 .pbody > div:not(.idtop) > .grid > .f > .v { flex: 1; }
+
+/* ==========================================================================
+   8. Livret de formation ODG v2 : ajouts propres au livret ODG
+   (barre latérale : identité, parcours, menu des items, responsable pédagogique ; validations ; page MSP ; synthèse)
+   Placé après la section 6 (impression) : les règles @media print ci-dessous complètent celles de la section 6.
+   ========================================================================== */
+
+/* Barre latérale : identité du stagiaire (photo, grade, nom, e-mail) */
+.sb-id { cursor: default; }
+/* Logo, photo et nom verrouillés en haut du menu (.sb-fixe) : seuls le parcours (%) et les rubriques défilent dessous. Le fond plein masque ce qui passe dessous ; la marge basse devient un remplissage pour que le fond la couvre. */
+.sb-fixe { position: sticky; top: 0; z-index: 2; flex: none; background: var(--c-primary); box-shadow: 0 1px 0 rgba(255, 255, 255, 0.14); } /* logo + photo + nom : ensemble verrouillé en haut du menu */
+.sb-id { margin: 0; padding: 4px 10px 14px; }
+/* Écrans peu hauts : photo et nom réduits pour laisser de la place aux rubriques */
+@media screen and (max-height: 760px) {
+  .sb-brand { padding: 10px 20px 6px; }
+  .sb-logo img { height: 32px; }
+  .sb-id { gap: 6px; padding: 4px 10px 8px; }
+  .sb-photo { width: 58px; height: 75px; }
+  .sb-id-name { font-size: 0.76rem; line-height: 1.2; }
+  .sb-id-name small { margin-bottom: 0; }
+}
+@media screen and (max-height: 600px) {
+  .sb-brand { padding: 6px 20px 4px; }
+  .sb-logo img { height: 26px; }
+  .sb-brand strong { font-size: 0.78rem; }
+  .sb-id { flex-direction: row; justify-content: center; gap: 10px; padding: 2px 10px 6px; }
+  .sb-photo { width: 34px; height: 44px; }
+  .sb-id-name small { display: none; }
+}
+
+/* Parcours : pourcentage, barre et compteurs */
+.sb-prog { margin: 0 12px 6px; padding: 10px 12px; border-radius: 3px; background: rgba(255, 255, 255, 0.09); }
+.sb-prog-t { margin: 0 0 6px; font-size: 0.72rem; font-weight: 600; letter-spacing: 0.12em; text-transform: uppercase; color: var(--c-yellow); }
+.sb-prog-row { display: flex; align-items: center; gap: 10px; }
+.sb-prog-row b { flex: none; min-width: 42px; font-size: 1.05rem; font-weight: 700; }
+.sb-prog-bar { flex: 1; height: 7px; border-radius: 4px; background: rgba(255, 255, 255, 0.2); overflow: hidden; }
+.sb-prog-bar i { display: block; width: 0; height: 100%; border-radius: 4px; background: var(--c-yellow); transition: width 0.4s ease; }
+.sb-prog-c { display: flex; justify-content: space-between; margin: 6px 0 0; font-size: 0.72rem; color: rgba(255, 255, 255, 0.8); }
+.sb-prog-c b { font-weight: 700; color: #fff; }
+
+/* Menu : un groupe par item ; pastille cochable à la main, lien externe, item verrouillé */
+.mrow { position: relative; }
+a.mi { text-decoration: none; }
+.mg.locked .mi { opacity: 0.5; cursor: not-allowed; }
+.mg.locked .mi:hover { background: none; }
+.mg.locked .mk em svg, .mg:not(.locked) .mk em svg { width: 15px; height: 15px; }
+.mk .ic-lock { display: block; width: auto; height: 15px; filter: brightness(0) invert(1); opacity: 0.86; } /* images/lock.svg (fill #333 fixe) rendu blanc, comme le texte du menu (rgba(255,255,255,.86)) ; le fichier source n'est pas modifié */
+.mg .mp { font-size: 0.68rem; }
+
+/* Responsable pédagogique et changement de rôle */
+.sb-foot { position: sticky; bottom: 0; z-index: 2; padding-top: 6px; background: var(--c-primary); box-shadow: 0 -1px 0 rgba(255, 255, 255, 0.14); } /* toujours visible : la liste des rubriques défile au-dessus (la barre latérale est un conteneur flex en colonne, .sb-nav flex:1 pousse le pied en bas) */
+.sb-rp { position: relative; display: flex; align-items: center; gap: 10px; margin: 6px 12px 8px; padding: 10px 12px; border-radius: 3px; background: rgba(255, 255, 255, 0.09); font-size: 0.72rem; line-height: 1.45; color: rgba(255, 255, 255, 0.85); }
+.sb-rp-txt { flex: 1; min-width: 0; }
+.sb-rp-col { position: relative; flex: none; }
+/* Courriel du RP : icône enveloppe sous la photo, bulle au-dessus du bloc (adresse entière, sélectionnée d'un clic pour le copier) */
+.sb-rp-mail { position: absolute; right: -6px; bottom: -4px; display: grid; place-items: center; width: 26px; height: 22px; padding: 0; border: 2px solid var(--c-primary); border-radius: 11px; background: var(--c-yellow); cursor: pointer; } /* pastille sur le coin bas droit de la photo : pas de ligne en plus dans le bloc */
+.sb-rp-mail img { filter: invert(1) brightness(0.2); }
+.sb-rp-mail:hover, .sb-rp-mail[aria-expanded="true"] { background: #fff; }
+.sb-rp-mail:focus-visible { outline: 2px solid var(--c-yellow); outline-offset: 2px; }
+.sb-rp-mail[hidden] { display: none; }
+.sb-rp-mail img { display: block; width: 16px; height: 12px; }
+.sb-rp-tip { position: absolute; left: 0; right: 0; bottom: calc(100% + 4px); z-index: 5; padding: 8px 10px; border-radius: 4px; background: #fff; color: var(--c-primary); box-shadow: 0 4px 16px rgba(0, 0, 0, 0.35); font-size: 0.78rem; line-height: 1.4; }
+.sb-rp-tip[hidden] { display: none; }
+.sb-rp-tip-lbl { display: block; margin-bottom: 2px; font-size: 0.66rem; font-weight: 600; letter-spacing: 0.04em; text-transform: uppercase; opacity: 0.7; }
+.sb-rp-tip-val { display: block; overflow-wrap: anywhere; font-weight: 600; cursor: text; -webkit-user-select: all; user-select: all; }
+.sb-rp b { display: block; margin-bottom: 2px; font-weight: 600; color: var(--c-yellow); }
+.sb-rp-txt span { display: block; overflow-wrap: anywhere; }
+/* Cercle photo du RP : initiales par défaut, image par-dessus quand elle se charge (classe .has posée par js/app.js, initPhotoRp) */
+.sb-rp-photo { position: relative; flex: none; display: grid; place-items: center; width: 46px; height: 46px; overflow: hidden; border-radius: 50%; border: 2px solid var(--c-yellow); background: rgba(255, 255, 255, 0.16); color: #fff; font-size: 0.85rem; font-weight: 700; letter-spacing: 0.02em; }
+.sb-rp-photo img { position: absolute; inset: 0; display: none; width: 100%; height: 100%; object-fit: cover; }
+.sb-rp-photo.has img { display: block; }
+.sb-rp-photo.has #sbRpIni { display: none; }
+
+/* Pages : tableau de compétences, objectif, validations */
+.dt .tag { white-space: nowrap; }
+.dt p { font-size: 9pt; font-weight: 500; line-height: 1.4; }
+.t td.ex { padding: 1mm 1.6mm; font-size: 8.5pt; }
+.card h3 { margin: 0; }
+.card .ck { padding: 1mm 0; }
+.card input.v, input.v[type="date"] { display: block; width: 100%; border: 0; font: inherit; font-size: 10pt; color: inherit; }
+.is-locked { cursor: default; }
+.is-locked.v, .t td.is-locked { background: var(--c-tint-2); }
+input:disabled, .ropt input:disabled + .rb { cursor: default; }
+.screen-only { display: block; }
+#paa10 .bt em, #paa12 .bt em { padding: 0.9mm 3mm; border-radius: 1mm; background: var(--c-yellow); color: var(--c-primary); font-size: 9pt; font-weight: 700; letter-spacing: 0.04em; }
+
+/* Page MSP : zone de dépôt (écran) et pièce jointe */
+.msp-drop { display: flex; flex-direction: column; align-items: center; gap: 1.5mm; padding: 8mm 6mm; border: 0.5mm dashed var(--color-border); border-radius: 2mm; text-align: center; font-size: 9pt; color: var(--c-muted); cursor: pointer; }
+.msp-drop strong { font-size: 10pt; color: var(--c-primary); }
+.msp-drop.is-over, .msp-drop:hover { background: var(--c-tint); border-color: var(--c-primary); }
+.msp-drop input[type="file"] { position: absolute; width: 1px; height: 1px; opacity: 0; overflow: hidden; }
+.msp-drop:focus-within { outline: 3px solid var(--c-yellow); outline-offset: 2px; }
+.msp-btns { display: flex; gap: 2mm; }
+.msp-msg { margin: 0; min-height: 5mm; font-size: 8.5pt; color: var(--c-primary); }
+.msp-msg.is-error { color: var(--c-red); font-weight: 600; }
+
+/* Pages de lien externe (FOAD ENASIS) : bouton (écran seulement, classe .chrome) et capture d'écran */
+.ext-go { display: flex; flex-direction: column; align-items: flex-start; gap: 2mm; }
+/* pages 5 et 6 : bouton + mention « Formation consultée » centrés (vertical et horizontal) dans l'espace blanc entre le texte d'intro et la capture ; la capture est centrée dans la place restante (pseudo-élément de fin, même poids que la zone) */
+.ext-zone { flex: 1 1 0; min-height: 0; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 5mm; }
+.pbody:has(> .ext-zone)::after { content: ""; flex: 1 1 0; min-height: 0; }
+.pbody:has(> .ext-zone) > .foad-bas { flex: 0 0 auto; }
+a.ext-btn { display: inline-flex; align-items: center; gap: 2.5mm; padding: 3mm 6mm; font-size: 10.5pt; text-decoration: none; }
+.ext-btn svg { flex: none; }
+.ext-go.ext-center { align-items: center; text-align: center; } /* bouton centré sur la page (pages 5 et 6 : FOAD Discrimination et Officier de garde) */
+.pbody > .ext-shot { flex: 1 1 0; min-height: 0; margin: 0; display: flex; flex-direction: column; gap: 2mm; }
+.ext-img { flex: 1 1 0; min-height: 0; display: flex; justify-content: center; }
+.ext-img img { max-width: 100%; max-height: 100%; width: auto; height: auto; object-fit: contain; border: 0.3mm solid var(--color-border); border-radius: 1mm; }
+/* Capture dont le cadre doit épouser l'image (sinon l'image s'étire en hauteur et le cadre dépasse) */
+.ext-img.ext-img-fit { align-items: center; }
+.ext-shot figcaption { flex: none; text-align: center; font-size: 7.5pt; color: var(--c-muted); }
+
+/* Autodiagnostique et bilan de compétences (page A4 unique chacun, ex pages 4 et 5, ex pages 18 et 19) : la zone d'observations (.grow) absorbe la hauteur restante,
+   la barre de validation (sans cadre) reste compacte ; aucun vide en bas de page. */
+#ad1 .pbody, #bil1 .pbody, #mds .pbody { gap: 3.5mm; }
+#ad1 .cols, #bil1 .cols, #mds .cols { align-items: stretch; }
+#ad1 .card, #bil1 .card, #mds .card { gap: 2mm; padding: 3mm 4mm; }
+/* Barre de validation (bas de page, sans cadre) : [mention horodatée] [déverrouillage RP] [bouton « Valider mon évaluation »], alignés à droite.
+   La mention (.val-stamp) est à GAUCHE du bouton. Écran : elle n'apparaît qu'une fois la validation faite ; PDF : elle reste imprimée (le bouton, classe .chrome, non). */
+.val-bar { display: flex; flex-wrap: nowrap; align-items: center; justify-content: flex-end; gap: 1.5mm 4mm; margin: 0; padding: 0; background: none; position: relative; }
+.val-stamp { flex: 0 1 auto; min-width: 0; margin: 0; font-size: 9.5pt; font-weight: 600; line-height: 1.4; color: var(--c-muted); text-align: right; } /* la mention passe sur 2 lignes plutôt que sous le bouton */
+.val-bar .btn { flex: none; }
+.val-eval.is-validated .val-stamp { color: #14633f; }
+@media screen {
+  /* Non validée : mention masquée à l'écran mais lue par les lecteurs d'écran (zone role=status) */
+  .val-bar:not(.is-validated) .val-stamp { position: absolute; width: 1px; height: 1px; margin: -1px; overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap; }
+}
+.val-eval .btn { align-self: center; }
+.val-eval.is-validated .btn[disabled] { opacity: 1; background: #14633f; border-color: #14633f; color: #fff; }
+/* Validation à bascule (manière de servir) : le responsable pédagogique clique de nouveau sur le bouton pour dévalider ; bouton actif, vert tant que l'évaluation est validée */
+.val-eval.is-validated .btn[data-validate][aria-pressed="true"] { background: #14633f; border-color: #14633f; color: #fff; }
+.val-eval.is-validated .btn[data-validate][aria-pressed="true"]:hover { background: #0e4a2f; border-color: #0e4a2f; color: #fff; }
+
+/* Pages FOAD ENASIS (5 et 6) : capture à 87,5 % de la zone (largeur et hauteur max. ; 70 % avant, puis +25 % le 27/12/2026) ;
+   une fois le lien ouvert (.is-visited, posée par majLiensExternes) elle est grisée, et l'horodatage s'affiche sous le bouton
+   (la ligne est toujours réservée : la capture ne change pas de taille au clic). */
+.ext-stamp { margin: 0; min-height: 1.4em; text-align: center; font-size: 9.5pt; font-weight: 600; color: var(--c-primary); } /* « Formation consultée le ... » en bleu */
+.ext-fin { color: #14633f; min-height: 0; margin-top: -3mm; } /* PDF seulement : le bouton vert (.chrome) n'est pas imprimé, cette ligne reprend « Formation achevée le ... » */
+.ext-fin:empty { display: none; }
+@media screen { .ext-fin { display: none; } }
+.ext-shot-foad .ext-img { align-items: center; }
+.foad-bas .ext-shot-foad .ext-img { align-items: flex-end; } /* pages 5 et 6 : bas de la capture aligné sur le bas du cadre du badge (voir .foad-bas) */
+.ext-shot-foad .ext-img img { max-width: 87.5%; max-height: 87.5%; transition: filter .25s, opacity .25s; }
+.ext-shot-foad.is-visited .ext-img img { filter: grayscale(1); opacity: .55; }
+@media print { .ext-shot-foad.is-visited .ext-img img { filter: none; opacity: 1; } } /* PDF : capture en couleur, l'horodatage reste imprimé */
+
+/* Pages FOAD ENASIS (5 et 6) : bas de page en deux blocs, 2/3 pour le texte et 1/3 pour la dépose et l'affichage du badge (js/app.js, bindBadges et poserBadges).
+   Classes posées par poserBadges sur .badge-row : has-badge (un badge est déposé), can-edit (rôle stagiaire : dépose), can-unlock (rôle RP : déverrouillage). Écran : zone de dépose (.badge-drop) tant qu'aucun badge n'est déposé ;
+   une fois déposé, le badge est verrouillé : le stagiaire ne peut ni le remplacer ni le supprimer, seul le RP voit le bouton « Déverrouiller » (.badge-btns), qui supprime le badge pour permettre une nouvelle dépose. PDF : le badge s'imprime ; sans badge, le cadre indique « Aucun badge déposé. » (les éléments .chrome ne sont jamais imprimés). */
+.foad-bas { flex: 1 1 0; min-height: 0; display: grid; grid-template-columns: minmax(0, 90mm) minmax(0, 68mm); grid-template-rows: auto; justify-content: center; align-content: center; column-gap: 12mm; } /* bloc [capture du cours | texte + cadre du badge] centré horizontalement et verticalement dans l'espace sous le bouton ; la hauteur de la rangée est celle de la capture, le bas du cadre du badge reste donc aligné sur le bas de la capture */
+.foad-bas > .ext-shot { min-width: 0; min-height: 0; margin: 0; display: flex; flex-direction: column; gap: 2mm; }
+.foad-bas .ext-shot-foad .ext-img { flex: none; }
+.foad-bas .ext-shot-foad .ext-img img { width: 100%; max-width: 100%; max-height: none; } /* capture à 90 mm de large (hauteur proportionnelle, environ 87,5 % de l'ancienne colonne) */
+.badge-row { min-width: 0; min-height: 0; display: flex; flex-direction: column; justify-content: flex-end; gap: 3mm; }
+.badge-txt { flex: none; margin: 0; padding: 0; font-size: 10pt; font-weight: 500; line-height: 1.45; color: var(--c-primary); text-align: justify; hyphens: none; } /* sans fond, justifié sans césure, juste au-dessus du cadre du badge */
+.badge-box { flex: none; height: 46mm; min-width: 0; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 1.5mm; padding: 2mm; border: 0.3mm solid var(--color-border); border-radius: 2mm; }
+.badge-drop { flex: 1 1 0; align-self: stretch; display: none; flex-direction: column; align-items: center; justify-content: center; gap: 1.5mm; padding: 2mm; border: 0.5mm dashed var(--color-border); border-radius: 1.5mm; text-align: center; font-size: 8pt; line-height: 1.3; color: var(--c-muted); cursor: pointer; }
+.badge-drop strong { font-size: 9pt; color: var(--c-primary); }
+.badge-drop.is-over, .badge-drop:hover { background: var(--c-tint); border-color: var(--c-primary); }
+.badge-drop input[type="file"] { position: absolute; width: 1px; height: 1px; opacity: 0; overflow: hidden; }
+.badge-drop:focus-within { outline: 3px solid var(--c-yellow); outline-offset: 2px; }
+.badge-row.can-edit:not(.has-badge) .badge-drop { display: flex; }
+.badge-img { display: none; flex: 1 1 0; min-height: 0; max-width: 100%; width: auto; height: auto; object-fit: contain; }
+.badge-row.has-badge .badge-img { display: block; }
+.badge-none { display: none; margin: 0; font-size: 8.5pt; color: var(--c-muted); text-align: center; }
+.badge-row:not(.has-badge) .badge-none { display: block; }
+@media screen { .badge-row.can-edit .badge-none { display: none; } } /* écran : pour le stagiaire, la zone de dépose tient lieu de message */
+.badge-btns { display: none; flex: none; gap: 1.5mm; }
+.badge-row.can-unlock.has-badge .badge-btns { display: flex; }
+.badge-btns .btn { position: relative; padding: 1mm 3mm; font-size: 8pt; }
+
+/* Zones de dépôt de fichier uniformisées (badge des pages 5 et 6, compte rendu de la page MSP) : fond gris clair, icône images/import.svg, titre « Déposer le … », consigne,
+   et cercle de progression du chargement aux couleurs du livret (js/depot.js : la zone prend .is-loading, son contenu se masque, .depot-prog s'affiche). Zones .chrome : jamais imprimées. */
+.depot-zone { position: relative; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 1.5mm; padding: 3mm 4mm; background: #f1f2f4; border: 0.5mm dashed var(--color-border); border-radius: 2mm; text-align: center; font-size: 8.5pt; line-height: 1.3; color: var(--c-muted); cursor: pointer; }
+.depot-zone strong { font-size: 10pt; color: var(--c-primary); }
+.depot-zone.is-over, .depot-zone:hover { background: #e7e9ee; border-color: var(--c-primary); }
+.depot-ic { display: block; flex: none; width: 6.75mm; height: 6.75mm; margin-bottom: 0.5mm; } /* images/import.svg bleu marine de la charte (#006) ; 9 mm réduit de 25 % le 27/12/2026 */
+.badge-drop.depot-zone { flex: 1 1 0; align-self: stretch; display: none; } /* le badge n'est déposable que pour le stagiaire sans badge (règles .can-edit plus haut) */
+.badge-row.can-edit:not(.has-badge) .badge-drop.depot-zone { display: flex; }
+.depot-prog { display: none; position: relative; width: 18mm; height: 18mm; }
+.depot-prog svg { display: block; width: 100%; height: 100%; transform: rotate(-90deg); }
+.depot-prog circle { fill: none; stroke-width: 3.2; }
+.dp-pist { stroke: #dde0e8; }
+.dp-val { stroke: var(--c-primary); stroke-linecap: round; transition: stroke-dasharray 0.15s linear; }
+.dp-pct { position: absolute; inset: 0; display: grid; place-items: center; font-size: 10pt; font-weight: 700; color: var(--c-primary); }
+.depot-zone.is-loading { cursor: progress; pointer-events: none; }
+.depot-zone.is-loading > :not(.depot-prog) { display: none; }
+.depot-zone.is-loading > .depot-prog { display: block; }
+@media (prefers-reduced-motion: reduce) { .dp-val { transition: none; } }
+
+/* Bouton « Quitter le livret » déjà utilisé : passe au vert (état mémorisé dans le JSON du stagiaire, clé done) */
+a.ext-btn.is-visited { background: #1e9e6a; border-color: #1e9e6a; color: #fff; }
+a.ext-btn.is-visited:hover { background: #14633f; border-color: #14633f; color: #fff; }
+a.ext-btn.is-visited::after { content: "\2713"; margin-left: 1mm; font-weight: 700; }
+/* Pages FOAD avec badge : le bouton ne passe au vert qu'une fois le badge déposé, texte « Formation achevée le ... » (js/app.js, majLiensExternes) */
+a.ext-btn.is-finished { background: #1e9e6a; border-color: #1e9e6a; color: #fff; }
+a.ext-btn.is-finished:hover { background: #14633f; border-color: #14633f; color: #fff; }
+a.ext-btn.is-finished::after { content: "\2713"; margin-left: 1mm; font-weight: 700; }
+
+/* Synthèse : tableau de bord (bandeau de commande + blocs par rubrique avec cases à cocher), posé par renderSynthese (js/app.js). Maquette 1 validée le 27/12/2026. */
+.db { gap: 2.4mm; }
+.db-cmd { display: grid; flex: none; grid-template-columns: auto 1fr; gap: 5mm; align-items: center; padding: 3mm 5mm; border-radius: 2.6mm; background: linear-gradient(120deg, #141460, #23237e); color: #fff; }
+.db-ring { position: relative; width: 23mm; height: 23mm; }
+.db-ring svg { display: block; width: 100%; height: 100%; transform: rotate(-90deg); }
+.db-ring circle { fill: none; stroke-width: 10; }
+.db-cmd .db-track { stroke: rgba(255, 255, 255, 0.2); }
+.db-cmd .db-arc { stroke: var(--c-yellow); stroke-dasharray: 0 100; transition: stroke-dasharray 0.5s ease; }
+.db-pct { position: absolute; inset: 0; display: grid; place-items: center; font-size: 13.5pt; font-weight: 700; line-height: 1; color: #fff; }
+.db-tl { display: flex; flex-direction: column; gap: 2.4mm; min-width: 0; }
+.db-ttl { margin: 0; font-size: 10pt; letter-spacing: 0.04em; color: #fff; text-transform: none; }
+.db-ttl span::before { content: " : "; }
+.db-kpis { display: grid; grid-template-columns: repeat(var(--k, 4), 1fr); border-top: 0.3mm solid rgba(255, 255, 255, 0.22); padding-top: 2.4mm; }
+.db-kpis div { display: flex; flex-direction: column; gap: 0.6mm; padding: 0 3mm; border-left: 0.3mm solid rgba(255, 255, 255, 0.22); min-width: 0; }
+.db-kpis div:first-child { border-left: 0; padding-left: 0; }
+.db-kpis b { font-size: 12pt; line-height: 1.1; white-space: nowrap; }
+.db-kpis span { font-size: 6.4pt; letter-spacing: 0.08em; text-transform: uppercase; color: #c9cdf0; }
+.db-grid { display: grid; flex: none; grid-template-columns: 1fr 1fr; gap: 2.4mm; align-items: start; }
+.db-col { display: flex; flex-direction: column; gap: 2.4mm; min-width: 0; }
+.db-card { display: flex; flex-direction: column; gap: 1.8mm; padding: 2.4mm 3.2mm; border: 0.3mm solid var(--color-border); border-radius: 2.4mm; background: #fff; min-width: 0; }
+.db-card.is-done { border-color: #bfe3d2; background: linear-gradient(180deg, #f3fbf7, #fff); }
+.db-hd { display: flex; align-items: center; gap: 2.4mm; }
+.db-n { flex: none; display: grid; place-items: center; min-width: 6mm; height: 6mm; padding: 0 1mm; border-radius: 1mm; background: var(--c-primary); color: #fff; font-size: 8.5pt; font-weight: 700; line-height: 1; }
+.db-n-rp { font-size: 6.4pt; letter-spacing: 0.04em; background: var(--c-tint-2); color: var(--c-primary); }
+.db-hd .db-txt { flex: 1; min-width: 0; display: flex; flex-direction: column; }
+.db-txt small { font-size: 5.8pt; font-weight: 600; letter-spacing: 0.1em; text-transform: uppercase; color: var(--c-muted); }
+.db-txt b { font-size: 8.6pt; font-weight: 700; line-height: 1.12; color: var(--c-primary); }
+.db-pill { flex: none; font-size: 6.6pt; font-weight: 700; padding: 0.5mm 2.2mm; border-radius: 3mm; white-space: nowrap; }
+.db-pill.ok { background: #cfeedd; color: #14633f; }
+.db-pill.td { background: #ffe7bf; color: #8a4b00; }
+.db-mr { position: relative; flex: none; width: 12.5mm; height: 12.5mm; }
+.db-mr svg { display: block; width: 100%; height: 100%; transform: rotate(-90deg); }
+.db-mr circle { fill: none; stroke-width: 11; }
+.db-mr .db-track { stroke: #e6e8ee; }
+.db-mr .db-arc { stroke: var(--c-primary); stroke-dasharray: 0 100; }
+.db-card.is-done .db-mr .db-track { stroke: #cfe9dc; }
+.db-card.is-done .db-mr .db-arc { stroke: #1e9e6a; }
+.db-mp { position: absolute; inset: 0; display: grid; place-items: center; font-size: 6.8pt; font-weight: 700; line-height: 1; color: var(--c-primary); }
+.db-card.is-done .db-mp { color: #14633f; }
+.db-sl2 { list-style: none; margin: 0; padding: 0; display: flex; flex-direction: column; gap: 1mm; }
+.db-sr { display: flex; align-items: center; gap: 2mm; font-size: 7.6pt; line-height: 1.2; }
+.db-sl { flex: 1; min-width: 0; }
+.db-sd { font-size: 6.6pt; color: var(--c-muted); white-space: nowrap; }
+.db-sr.todo .db-sl { color: var(--c-muted); }
+.db-sr.part .db-sd { color: #8a4b00; font-weight: 600; }
+.db-ck { flex: none; display: inline-grid; place-items: center; width: 3.6mm; height: 3.6mm; border-radius: 0.9mm; border: 0.35mm solid #b9bfd0; background: #fff; color: #fff; }
+.db-ck svg { width: 2.6mm; height: 2.6mm; }
+.db-ck.ok { background: #1e9e6a; border-color: #1e9e6a; }
+.db-ck.part { border-color: #f29100; }
+.db-ck.part i { display: block; width: 1.7mm; height: 1.7mm; border-radius: 0.4mm; background: #f29100; }
+.db-bd { display: flex; align-items: center; gap: 3mm; }
+.db-bd .db-sl2 { flex: 1; min-width: 0; }
+.db-chart { flex: none; display: flex; align-items: flex-end; gap: 2.4mm; }
+.db-cc { display: flex; flex-direction: column; align-items: center; gap: 0.5mm; }
+.db-cc b { font-size: 8pt; font-weight: 700; line-height: 1; color: var(--c-text); }
+.db-cc em { font-style: normal; font-size: 6pt; font-weight: 600; line-height: 1; color: var(--c-muted); }
+.db-vb { display: flex; flex-direction: column; justify-content: flex-end; width: 4.6mm; height: 10mm; border-radius: 0.8mm; background: #e6e8ee; overflow: hidden; }
+.db-vb i { display: block; width: 100%; height: 0; }
+.db-cc.n-a .db-vb i { background: #1e9e6a; }
+.db-cc.n-eca .db-vb i { background: #f29100; }
+.db-cc.n-na .db-vb i { background: #c8102e; }
+.db-ct { display: flex; flex-direction: column; gap: 1.2mm; }
+.db-ng { display: flex; align-items: center; gap: 2mm; font-size: 7.4pt; color: var(--c-primary); font-weight: 600; padding: 0.6mm 0 1.2mm; border-bottom: 0.3mm solid #eceef4; }
+.db-ng b { padding: 0.7mm 2.2mm; border-radius: 1.4mm; font-size: 9.5pt; white-space: nowrap; background: #e6e8ee; color: var(--c-muted); }
+.db-ng em { font-style: normal; font-size: 6.6pt; color: var(--c-muted); font-weight: 500; margin-left: auto; }
+.db-cl { list-style: none; margin: 0; padding: 0; display: flex; flex-direction: column; gap: 1mm; }
+.db-cr { display: grid; grid-template-columns: 1fr 20mm 9.5mm; align-items: center; gap: 1.8mm; font-size: 7.2pt; }
+.db-gt { height: 2.6mm; border-radius: 1.3mm; background: #e6e8ee; overflow: hidden; }
+.db-gt i { display: block; height: 100%; width: 0; }
+.db-cr b { text-align: center; border-radius: 1.1mm; padding: 0.5mm 0; font-size: 7.2pt; background: #e6e8ee; color: var(--c-muted); }
+.db-rp { align-self: flex-start; font-size: 5.8pt; font-weight: 700; letter-spacing: 0.06em; text-transform: uppercase; padding: 0.3mm 1.4mm; border-radius: 1mm; background: #e9ecf2; color: var(--c-primary); }
+.db-leg { display: flex; gap: 4mm; align-items: center; font-size: 6.6pt; color: var(--c-muted); }
+.db-leg span { display: inline-flex; align-items: center; gap: 1.2mm; }
+.db-leg .db-ck { width: 3mm; height: 3mm; }
+.db-leg .db-ck.part i { width: 1.3mm; height: 1.3mm; }
+.db-leg em { font-style: normal; margin-left: 2mm; }
+.db-foot { display: flex; flex: none; justify-content: space-between; align-items: center; gap: 4mm; }
+.db-date { margin: 0; text-align: right; font-size: 8pt; color: var(--c-muted); }
+@media (prefers-reduced-motion: reduce) { .db-arc { transition: none; } }
+/* Synthèse de la formation (tableau de bord, page synthese-bilan) : les 10 rubriques sont empilées, une ligne pleine largeur par rubrique, validé le 31/12/2026 sur maquette.
+   Colonnes : n° | titre + statut | éléments à cocher sur 2 colonnes (+ cercles A/ECA/NA, bilan MSP, notes) | anneau d'avancement. Le balisage et le script (2 .db-col) sont inchangés : .db-col devient transparent (display: contents). */
+.db-grid { grid-template-columns: 1fr; gap: 1.4mm; }
+.db-col { display: contents; }
+.db-card { display: grid; grid-template-columns: 6mm 39mm minmax(0, 1fr) 11mm; grid-template-rows: auto auto; column-gap: 3.4mm; row-gap: 0.4mm; align-items: center; padding: 1.3mm 3.2mm; }
+.db-hd { display: contents; }
+.db-n { grid-column: 1; grid-row: 1 / span 2; }
+.db-hd .db-txt { grid-column: 2; grid-row: 1; align-self: end; }
+.db-pill { grid-column: 2; grid-row: 2; justify-self: start; align-self: start; }
+.db-mr { grid-column: 4; grid-row: 1 / span 2; width: 11mm; height: 11mm; }
+.db-card > .db-sl2, .db-card > .db-bd { grid-column: 3; grid-row: 1 / span 2; min-width: 0; }
+.db-card > .db-sl2 { display: grid; grid-template-columns: 1fr 1fr; gap: 1mm 6mm; }
+.db-bd { display: flex; align-items: center; gap: 6mm; }
+.db-bd .db-sl2 { flex: 1; display: grid; grid-template-columns: 1fr 1fr; gap: 1mm 6mm; }
+.db-bd .db-msp-g { flex: 1; }
+.db-card > .db-msp-act { grid-column: 3; grid-row: 3; margin-top: 0.6mm; }
+.db-ct { display: contents; }
+.db-ct .db-ng { grid-column: 3; grid-row: 1 / span 2; border-bottom: 0; padding: 0; }
+.db-ct .db-cl { grid-column: 2 / span 2; grid-row: 3; display: grid; grid-template-columns: 1fr 1fr; gap: 1mm 8mm; margin-top: 0.8mm; }
+.db-vb { height: 7mm; }
+.db-ct .db-cr { grid-template-columns: 1fr 11mm 8.5mm; }
+
+/* ---------- Synthèse de la formation : validation pour la commission (page « synthese », 28/12/2026 ; remplace le tableau de bord .db-*, conservé plus haut sans emploi) ----------
+   Une ligne par savoir-agir (cercles A / ECA / NA = radios comme l'autodiagnostique et le bilan, ré-cliquer décoche), proposition à la commission, avis du RP et validation horodatée.
+   Pas de cadre ni d'arrondi hors des deux blocs du bas (.syn-bx) ; titres blancs sur fond bleu. Préfixe syn- : aucun conflit avec les autres blocs. */
+.pbody.syn { gap: 1.8mm; }
+.syn-cmd { display: grid; grid-template-columns: auto 1fr auto; gap: 5mm; align-items: center; padding: 2.2mm 5mm; background: linear-gradient(120deg, #141460, #23237e); color: #fff; }
+.syn-ring { position: relative; width: 16mm; height: 16mm; }
+.syn-ring svg { display: block; width: 100%; height: 100%; transform: rotate(-90deg); }
+.syn-ring circle { fill: none; stroke-width: 10; }
+.syn-ring .syn-t { stroke: rgba(255, 255, 255, 0.2); }
+.syn-ring .syn-a { stroke: #ffd400; stroke-dasharray: 0 100; transition: stroke-dasharray 0.35s; }
+.syn-rv { position: absolute; inset: 0; display: grid; place-items: center; font-size: 9.5pt; font-weight: 700; }
+.syn-kp { display: grid; grid-template-columns: repeat(3, 1fr); }
+.syn-kp div { display: flex; flex-direction: column; gap: 0.5mm; padding: 0 3mm; border-left: 0.3mm solid rgba(255, 255, 255, 0.22); }
+.syn-kp div:first-child { border-left: 0; padding-left: 0; }
+.syn-kp b { font-size: 12pt; line-height: 1.1; white-space: nowrap; }
+.syn-kp span { font-size: 6.2pt; letter-spacing: 0.08em; text-transform: uppercase; color: #c9cdf0; }
+/* label « Proposition » + icône décalés de 30 px vers la gauche (15 + 15) ; icône de résultat de 25 px à son bord droit */
+.syn-vw { position: relative; margin-right: 30px; }
+.syn-vi { position: absolute; top: 50%; right: -10px; width: 25px; height: 25px; transform: translateY(-50%); }
+.syn-vi[hidden] { display: none; }
+.syn-vd { display: flex; flex-direction: column; min-width: 40mm; padding: 1.6mm 3mm; border-radius: 1.5mm; text-align: center; line-height: 1.25; background: #fff; color: var(--c-primary); }
+.syn-vd span { font-size: 6.8pt; font-weight: 500; }
+.syn-vd b { font-size: 9pt; font-weight: 700; }
+.syn-vd.ok { background: #cfeedd; color: #14633f; }
+.syn-vd.ko { background: #f7cfd3; color: #8e1020; }
+.syn-vd.wa { background: #fff1b0; color: #6b5600; }
+.syn-sec { margin: 0.6mm 0 0; font-size: 8.6pt; font-weight: 700; color: var(--c-primary); }
+.syn-ch { display: flex; align-items: center; gap: 2.4mm; padding: 1.3mm 3mm; border-radius: 1mm; background: var(--c-primary); color: #fff; }
+.syn-cid { flex: none; color: var(--c-yellow); font-size: 8.4pt; font-weight: 700; }
+.syn-ct { flex: 1; min-width: 0; font-size: 7.2pt; font-weight: 700; color: #fff; line-height: 1.15; }
+.syn-cc { display: flex; flex: var(--n, 1) 1 auto; flex-direction: column; } /* la place libre de la page se répartit entre les blocs, à proportion de leurs lignes (--n) */
+.syn-rows { display: flex; flex: 1; flex-direction: column; list-style: none; margin: 0; padding: 0; }
+.syn-rw { display: grid; grid-template-columns: 7mm 1fr 34mm 20mm; align-items: center; gap: 2mm; padding: 0.4mm 3mm; border-top: 0.25mm solid #eceef4; font-size: 7.2pt; line-height: 1.2; }
+.syn-rw { flex: 1 1 auto; }
+.syn-rw:first-child { border-top: 0; }
+.syn-rw.syn-ns { grid-template-columns: 7mm 1fr 20mm; }
+.syn-rw.syn-tv { grid-template-columns: 7mm 1fr auto 20mm; }
+.syn-cd { font-weight: 700; color: var(--c-muted); }
+.syn-rw.bad .syn-cd { color: #c8102e; }
+.syn-chips { display: flex; gap: 3mm; flex-wrap: nowrap; }
+.syn-src { display: inline-flex; align-items: baseline; gap: 0.8mm; justify-self: start; white-space: nowrap; color: var(--c-muted); font-size: 6.4pt; font-weight: 500; line-height: 1.15; }
+.syn-sg { display: flex; justify-content: flex-end; gap: 1.1mm; --rb: 5.4mm; --rbf: 5pt; }
+.syn-sg .ropt { flex: none; width: var(--rb); height: var(--rb); }
+.syn-sg .ropt .rb { background: var(--c-tint); }
+.syn-fin { display: grid; flex: none; height: 38mm; grid-template-columns: 1.35fr 1fr; gap: 3mm; } /* hauteur fixe (réduite d'un tiers le 28/12/2026) */
+.syn-bx { display: flex; flex-direction: column; gap: 1.2mm; border: 0.3mm solid var(--color-border); border-radius: 2.4mm; padding: 1.6mm 3mm; background: #fff; }
+.syn-bx h4 { margin: 0; font-size: 7.2pt; letter-spacing: 0.08em; text-transform: uppercase; color: var(--c-primary); }
+.syn-bx .v.area { flex: 1; font-size: 7.6pt; line-height: 1.3; min-height: var(--h, 15mm); }
+.syn-bx .val-bar { flex: 1; flex-direction: column; align-items: stretch; justify-content: center; gap: 1mm; } /* bouton centré dans l'espace libre du bloc, mention horodatée dessous */
+.syn-bx .val-stamp { order: 2; font-size: 6.8pt; text-align: center; }
+.syn-bx .val-bar .btn { width: 100%; font-size: 8pt; padding: 1.2mm 4mm; line-height: 1.3; }
+.syn-bx .val-bar .btn:disabled { opacity: 0.4; }
+.syn-bx .val-eval.is-validated .btn[disabled] { opacity: 1; }
+.syn-hint { margin: 0; font-size: 6.6pt; font-weight: 600; color: var(--c-primary); }
+.syn-hint:empty { display: none; }
+.syn-rule { display: flex; flex-direction: column; gap: 0.6mm; margin: 0; font-size: 6.1pt; color: var(--c-muted); } /* une ligne par critère */
+.syn-rule span { white-space: nowrap; }
+/* ronds des niveaux (barres de titre et critères) : vert = « Exigé » (tous A), orange = « ECA » (ECA suffit), couleurs des cercles A et ECA */
+.syn-req { white-space: nowrap; font-weight: 400; }
+.syn-dot { display: inline-grid; place-items: center; width: 4.6mm; height: 4.6mm; margin: 0 1.2mm 0 1.6mm; border-radius: 50%; font-style: normal; font-size: 5pt; font-weight: 700; line-height: 1; color: #fff; vertical-align: middle; }
+.syn-dot-e { font-size: 4.2pt; }
+.syn-rule span { display: flex; align-items: center; }
+.syn-rule .syn-dot { width: 4.2mm; height: 4.2mm; margin: 0 1.6mm 0 0; }
+.syn-dot-a { background: #1e9e6a; }
+.syn-dot-e { background: #f29100; }
+@media print {
+  /* ligne évaluée : seul le niveau retenu est imprimé ; ligne non évaluée : les 3 cercles restent imprimés (à cocher au stylo) */
+  .syn-rw:has(input:checked) .ropt input:not(:checked) + .rb { visibility: hidden; }
+  .syn-bx .v.area { background: #fff; }
+}
+@media (prefers-reduced-motion: reduce) { .syn-ring .syn-a { transition: none; } }
+
+/* Synthèse : états (ancien tableau, plus utilisé par la page) */
+.t td.st { font-weight: 600; }
+
+/* Barre du haut : rôle */
+.tb-name b { color: var(--c-orange); }
+
+/* Couvertures 1 et 4 : images A4 fournies (images/), sans marge ; couvertures 2 et 3 : pages blanches avec adresse en pied.
+   Les règles .cv ci-dessous ne concernent plus que d'éventuelles couvertures construites en CSS. */
+#cv3 .pf { padding-bottom: 8mm; }
+
+/* Boîtes de message et de confirmation (.xd-alert) : gabarit réduit d'environ 30 % par rapport à la modale Imprimer/Exporter,
+   aligné sur l'échelle du header (titre 0,95 rem comme .tb-title, texte et boutons 0,85 rem comme .btn).
+   Avant : largeur 420 px, marge interne 28 px, titre 1,15 rem, texte 0,92 rem, boutons 1 rem de 56 px de haut.
+   Hauteur des boutons 36 px (cible de clic supérieure aux 24 px minimum de WCAG 2.5.8). La modale Imprimer/Exporter (.xd seule) est inchangée. */
+.xd-alert { width: min(320px, calc(100vw - 32px)); }
+.xd-alert .xd-in { padding: 20px; }
+.xd-manques { width: min(440px, calc(100vw - 32px)); }
+.xd-manques .xd-title { margin-bottom: 12px; padding: 0; font-size: 1rem; }
+.xd-liste { margin: 0 0 12px; padding-left: 18px; max-height: 38vh; overflow: auto; font-size: 0.85rem; line-height: 1.4; color: var(--c-text); }
+.xd-liste li + li { margin-top: 3px; }
+@media screen { .champ-manquant { outline: 2px solid #c0392b; outline-offset: 1px; } }
+.xd-alert .xd-msg { margin: 0 0 12px; font-size: 0.85rem; line-height: 1.45; color: var(--c-text); }
+.xd-alert .xd-go { margin-top: 0; min-height: 36px; padding: 7px 14px; font-size: 0.85rem; }
+
+/* Confirmation modale (validation de l'évaluation) : titre, message, deux boutons côte à côte */
+.xd-confirm .xd-title { justify-content: flex-start; margin: 0 0 8px; padding: 0; font-size: 0.95rem; text-align: left; }
+.xd-confirm .xd-actions { display: flex; gap: 8px; margin-top: 16px; }
+.xd-confirm .xd-msg { margin-bottom: 0; }
+.xd-confirm .xd-go, .xd-confirm .xd-cancel { flex: 1 1 0; width: auto; }
+.xd-cancel {
+  border: 1px solid var(--c-primary);
+  border-radius: var(--radius-btn);
+  background: transparent;
+  color: var(--c-primary);
+  min-height: 36px;
+  padding: 7px 14px;
+  font-size: 0.85rem;
+  font-weight: 700;
+  text-align: center;
+  cursor: pointer;
+  transition: background-color 0.15s ease, color 0.15s ease;
+}
+.xd-cancel:hover { background: var(--c-yellow); border-color: var(--c-yellow); }
+.xd-cancel:focus-visible { outline: 3px solid var(--c-yellow); outline-offset: 2px; box-shadow: 0 0 0 5px var(--c-primary); }
+
+@media print {
+  .screen-only, .msp-drop, .msp-btns, .msp-msg { display: none !important; }
+  .t td.is-locked, .is-locked.v { background: var(--c-tint); }
+  .card input.v, input.v[type="date"] { -webkit-appearance: none; appearance: none; }
+  input[type="date"]::-webkit-calendar-picker-indicator { display: none; }
+  .cv { background: var(--c-primary) !important; }
+}
+
+/* ---------- 9. Ascenseur personnalisé du menu de gauche (écran seulement) ----------
+   La barre de défilement native de la barre latérale (.sidebar : identité, parcours, rubriques) est masquée ; une piste fine arrondie,
+   collée au bord droit du menu, la remplace (#sbAscTrack, jauge #sbAscFill). Elle n'apparaît que si le menu défile, s'arrête au-dessus du pied
+   fixe (.sb-foot) et se pilote à la souris ou au doigt (clic sur la piste, glisser de la jauge) ; molette et clavier restent ceux du navigateur.
+   La barre native n'est masquée qu'une fois l'ascenseur initialisé (classe .asc-on posée par js/app.js) : sans JS, elle reste visible.
+   Le défilement du document (pages A4) garde la barre native du navigateur. Jamais imprimé : classe .chrome. */
+.sidebar.asc-on { scrollbar-width: none; } /* Firefox, Chrome récents */
+.sidebar.asc-on::-webkit-scrollbar { display: none; width: 0; } /* Safari, Chrome anciens */
+/* Ancre collante de hauteur nulle : reste en haut de la zone visible du menu pendant son défilement (fonctionne aussi dans le tiroir mobile) */
+.sb-asc { position: sticky; top: 0; z-index: 3; flex: none; height: 0; }
+.sb-asc-track {
+  position: absolute;
+  top: 0;
+  right: 0;
+  width: 12px; /* zone de prise ; la gouttière libre à droite des rubriques est de 12 px */
+  height: var(--asc-h, 0px);
+  /* Apparition / disparition progressive (fondu) ; la hauteur de la piste suit aussi la fenêtre en douceur */
+  opacity: 0;
+  visibility: hidden;
+  pointer-events: none;
+  transition: opacity 0.55s cubic-bezier(0.22, 0.61, 0.36, 1), visibility 0s linear 0.55s, height 0.45s cubic-bezier(0.22, 0.61, 0.36, 1);
+  cursor: pointer;
+  touch-action: none; /* le glisser au doigt pilote l'ascenseur, pas le défilement de la page */
+  user-select: none;
+}
+.sb-asc.is-on .sb-asc-track { opacity: 1; visibility: visible; pointer-events: auto; transition: opacity 0.55s cubic-bezier(0.22, 0.61, 0.36, 1), visibility 0s, height 0.45s cubic-bezier(0.22, 0.61, 0.36, 1); }
+.sb-asc-track::before { content: ""; position: absolute; top: 4px; bottom: 4px; left: 3px; width: 6px; border-radius: 99px; background: rgba(255, 255, 255, 0.22); transition: background-color 0.35s ease; } /* piste */
+.sb-asc-fill { position: absolute; top: 4px; left: 3px; width: 6px; height: 6px; border-radius: 99px; background: var(--c-yellow); box-shadow: 0 0 0 1px var(--c-primary); } /* jauge (bleu de la charte autour pour détacher le bout) */
+.sb-asc-track:hover::before, .sb-asc.is-drag .sb-asc-track::before { background: rgba(255, 255, 255, 0.34); }
+.sb-asc.is-drag .sb-asc-track { cursor: grabbing; }
+/* Mouvement réduit : mêmes effets, plus courts (le visuel n'est pas supprimé ; la jauge passe à un ressort raide sans dépassement dans js/app.js) */
+@media (prefers-reduced-motion: reduce) {
+  .sb-asc-track, .sb-asc.is-on .sb-asc-track { transition-duration: 0.15s, 0s, 0.15s; }
+  .sb-asc-track { transition-delay: 0s, 0.15s, 0s; }
+  .sb-asc-track::before { transition-duration: 0.12s; }
+}
+@media print { .sb-asc { display: none !important; } }
+
+/* ---------- 10. Page 2 : fiche de l'officier (bloc identité) ----------
+   Page 2 (#cv2) : identité (portail en lecture seule + saisies), photo à gauche (bouton Importer dessous), rubriques Identité / Situation / Contact / Formation, validation horodatée de la fiche (data-val="n0-app").
+   Les blocs Ensosp, Sdis et Partie apprenant ainsi que la page de programmation et de commission sont archivés (archives_livret_CDG/).
+   Même rendu écran et PDF. La page 2 reçoit header (logo seul), pied et pagination dans js/app.js (IDS_*). */
+.fp { flex: 1; min-height: 0; display: flex; flex-direction: column; gap: 2.4mm; padding: 3mm 14mm 3mm; }
+.fp { padding-top: 1.5mm; }
+.fp .card { gap: 2.2mm; padding: 2.6mm 0; background: transparent; } /* plus de fond bleu clair : les champs sont blancs sur la page blanche */
+.fp .v { min-height: 8mm; padding: 1.4mm 2.4mm; font-size: 9.5pt; line-height: 1.3; background: #fff; box-shadow: inset 0 0 0 0.3mm var(--color-border); } /* champ blanc, liseré fin pour le délimiter (fond de page blanc) */
+.fp .v:focus, .fp .card .v:focus { background: #fff; } /* le focus reste signalé par le contour jaune (.v:focus-visible) */
+.fp input.v { height: auto; min-height: 8mm; font-size: 9.5pt; }
+.fp .f { min-width: 0; }
+.fp .f > span { font-size: 6.6pt; letter-spacing: 0.08em; line-height: 1.25; }
+.fp .fv-ro { cursor: default; }
+.fp input.v:disabled, .fp .v.is-locked { background: #fff; } /* champ verrouillé : reste blanc (état signalé par le curseur et la mention de validation) */
+.fp .fv-ro b { text-transform: uppercase; }
+.dtw .dt-print { display: none; }
+.card .dtw input.v { min-height: 8mm; padding: 1.4mm 2.4mm; } /* calendriers des pages PAA : même gabarit que les champs texte voisins */
+@media print { .dtw input { display: none !important; } .dtw .dt-print { display: block; } }
+/* Page 2 : fiche d'identité. Photo à gauche (bouton Importer dessous), rubriques Identité / Situation / Contact / Formation à droite */
+.fp-top { display: grid; grid-template-columns: 44mm 1fr; gap: 9mm; align-items: start; }
+.fp .fp-fields { min-width: 0; gap: 5.5mm; padding: 0; } /* prime sur .fp .card (padding vertical) */
+.fp-sec { display: flex; flex-direction: column; gap: 2.4mm; }
+.fp-sec h3 { display: flex; align-items: center; gap: 3mm; margin: 0; font-size: 8pt; font-weight: 700; letter-spacing: 0.16em; text-transform: uppercase; color: var(--c-primary); }
+.fp-sec h3::after { content: ""; flex: 1; height: 0.25mm; background: var(--c-tint-2); }
+.fp-title { padding: 0 0 5mm; }
+.fp-title small { display: block; font-size: 7pt; font-weight: 600; letter-spacing: 0.16em; text-transform: uppercase; color: var(--c-muted); }
+.fp-title h2 { margin: 0; font-size: 17pt; font-weight: 700; line-height: 1.15; color: var(--c-primary); }
+.fp-id { display: grid; grid-template-columns: repeat(12, 1fr); gap: 2.6mm 3mm; }
+.fp-c3 { grid-column: span 3; } .fp-c4 { grid-column: span 4; } .fp-c6 { grid-column: span 6; } .fp-c8 { grid-column: span 8; }
+/* Rubriques Situation, Contact, Formation (.fp-bas) : pleine largeur utile sous la photo ; les champs de chaque ligne (.fp-flex) se partagent la largeur en flex.
+   .fp-x = 1/3 de la ligne (3 champs égaux ; téléphone), .fp-x2 = champ qui prend le reste (e-mail : 2/3, bord gauche aligné sur la 2e colonne des lignes à 3 champs). */
+.fp .fp-bas { margin-top: calc(30px - 2.4mm); gap: 30px; } /* 30 px entre le bouton Importer (bas du bloc photo) et Situation, puis entre Situation, Contact et Formation (2,4 mm = gap de .fp déjà présent) */
+.fp-flex { --fp-g: 3mm; display: flex; gap: 2.6mm var(--fp-g); }
+.fp-flex > .f { flex: 1 1 0; min-width: 0; }
+.fp-flex > .f.fp-x { flex: 0 0 calc((100% - 2 * var(--fp-g)) / 3); }
+.fp-flex > .f.fp-x2 { flex: 1 1 0; }
+.fp .f > span.nw { white-space: nowrap; overflow: visible; }
+.fp-n2 { padding-left: 0; padding-right: 0; text-align: center; letter-spacing: 0.06em; }
+.fp-ph { display: flex; flex-direction: column; gap: 3mm; }
+.fp-photo { position: relative; display: block; width: 100%; aspect-ratio: 300 / 367; overflow: hidden; border-radius: 2mm; background: var(--c-tint); box-shadow: 0 0 0 0.3mm var(--color-border); } /* même rapport que le recadrage de l'import (300 x 367 px, js/app.js) */
+.fp-photo img { position: absolute; inset: 0; display: block; width: 100%; height: 100%; object-fit: cover; }
+.fp-imp { position: relative; display: flex; width: 100%; padding: 1.6mm 3mm; font-size: 8.5pt; cursor: pointer; } /* sous la photo ; bouton .chrome non imprimé, la colonne de droite est plus haute : même mise en page écran et PDF */
+.fp-imp svg, .fp-imp img { flex: none; width: 3.8mm; height: 3.8mm; } /* icône images/import.svg (comme les zones de dépôt) */
+.fp-imp input[type="file"] { position: absolute; width: 1px; height: 1px; opacity: 0; overflow: hidden; }
+.fp-imp:hover { background: var(--c-tint); }
+.fp-imp:focus-within { outline: 3px solid var(--c-yellow); outline-offset: 2px; }
+.fp-imp.is-locked { opacity: 0.4; pointer-events: none; cursor: default; }
+.fiche-val { padding: 0; margin-top: auto; } /* bouton de validation en bas de page, comme avant */
+.fiche-val .val-stamp { font-size: 8.5pt; }
+@media print { .fp .v, .fp .v.is-locked, .fp .card input.v:disabled, .fp .card .dtw input:disabled + .dt-print { background: #fff; } } /* PDF : champs blancs, y compris verrouillés (prime sur .is-locked.v teinté de l'impression) */
+
+/* ---------- 11. Contrat pédagogique : grille d'évaluation du colloque, 2 pages (#contrat = 1/2, #contrat2 = 2/2 ; maquette 4) ----------
+   Grille d'évaluation du colloque : saisie par le stagiaire, validation (data-val="contrat-rp") par le responsable pédagogique, qui la consulte en lecture seule.
+   Blocs de domaine empilés en flex sur toute la page, une ligne par critère (libellé, commentaire, note « -/20 »), puis moyenne et appréciation synthétique.
+   Tous les sélecteurs sont préfixés ct- ou portent #contrat / #contrat2 : aucun effet sur les autres pages. Moyennes et note globale sont calculées
+   par js/app.js (majContrat) ; l'attribut data-p porte le palier de l'échelle (nc, aa, sa, ts, ex). */
+#contrat .pbody, #contrat2 .pbody { gap: 2.4mm; padding-top: 4mm; padding-bottom: 3mm; }
+#contrat .ph .tt, #contrat2 .ph .tt { min-width: 0; }
+.ct-sub { margin: 0.6mm 0 0; font-size: 7.6pt; line-height: 1.3; color: var(--c-muted); }
+.ct-l { display: block; font-size: 6.3pt; font-weight: 600; letter-spacing: 0.08em; text-transform: uppercase; color: var(--c-muted); line-height: 1.2; }
+.ct-blk { flex: 1 1 0; min-height: 0; display: flex; flex-direction: column; gap: 1.4mm; }
+/* Titre de domaine : bandeau plein bleu marine, texte blanc (même police et même bandeau que les titres de bloc .bt), même rayon (1 mm) que le carré de numéro de rubrique .ph .num */
+.ct-bh { flex: none; display: flex; align-items: baseline; gap: 2.4mm; padding: 1.6mm 3mm; border-radius: 1mm; background: var(--c-primary); color: #fff; line-height: 1.3; }
+.ct-bh b { font-size: 8.5pt; font-weight: 600; letter-spacing: 0.08em; color: #fff; }
+.ct-bh small { font-size: 7pt; font-weight: 500; color: #fff; opacity: 0.85; }
+.ct-ln { flex: 1 1 0; min-height: 0; display: grid; grid-template-columns: 34mm minmax(0, 1fr) 17mm; gap: 2.4mm; align-items: stretch; }
+.ct-ln .ct-lab { align-self: center; font-size: 6.6pt; }
+#contrat .v, #contrat2 .v { box-shadow: inset 0 0 0 0.3mm var(--color-border); background: #fff; }
+#contrat .v:focus, #contrat2 .v:focus { background: #fff; box-shadow: inset 0 0 0 0.3mm var(--c-primary); }
+.ct-ln .ct-cm { min-height: 0; padding: 1mm 1.8mm; font-size: 7.8pt; line-height: 1.25; overflow: hidden; }
+.ct-ln input.ct-nt { align-self: center; width: 17mm; height: auto; min-height: 6mm; padding: 0.8mm 1mm; border: 0; font: inherit; font-size: 9.5pt; font-weight: 700; text-align: center; color: var(--c-primary); }
+.ct-ln input.ct-nt:focus { outline: none; }
+.ct-ln input.ct-nt::placeholder { color: var(--c-muted); font-weight: 400; opacity: 0.7; }
+input.ct-nt:disabled { opacity: 1; -webkit-text-fill-color: currentColor; }
+input.ct-nt:disabled::placeholder { color: transparent; }
+/* Exemples de remplissage (data-ph, repris du fichier Excel) : grisés, jamais imprimés */
+.ct-cm:empty::before { content: attr(data-ph); color: var(--c-muted); opacity: 0.65; font-style: italic; }
+.ct-cm.is-locked:empty::before { content: none; } /* champ verrouillé (grille validée, page verrouillée, lecture seule du RP) : plus d'exemple grisé ; visibles seulement pour le stagiaire qui saisit */
+/* Champs calculés (moyennes, note globale) : gris très clair, jamais saisis ni enregistrés */
+/* Moyennes et note globale : cercle (même principe que le cercle de progression du Bilan de formation : anneau SVG + valeur au centre), calculé par js/app.js (majContrat),
+   jamais saisi ni enregistré. Anneau et fond colorés selon le palier de l'échelle (data-p) ; gris neutre tant qu'aucune note n'est saisie. */
+.ct-ring { position: relative; flex: none; display: block; width: 12mm; height: 12mm; margin: 0 auto; --rc: #c5cad3; --rf: #f4f5f7; --rt: var(--c-muted); }
+.ct-ring svg { display: block; width: 100%; height: 100%; transform: rotate(-90deg); }
+.ct-ring circle { fill: none; stroke-width: 4.2; }
+.ct-ring .ct-rf { fill: var(--rf); stroke: none; }
+.ct-ring .ct-rt { stroke: #dfe3ea; }
+.ct-ring .ct-ra { stroke: var(--rc); stroke-dasharray: 0 100; stroke-linecap: butt; }
+.ct-rv { position: absolute; inset: 0; display: flex; flex-direction: column; align-items: center; justify-content: center; font-size: 8pt; font-weight: 700; line-height: 1.05; color: var(--rt); }
+.ct-ring:not([data-p]) .ct-rv::before { content: "-"; font-weight: 400; opacity: 0.7; }
+.ct-ring[data-p] .ct-rv::after { content: "/20"; font-size: 5pt; font-weight: 400; }
+.ct-ring.ct-big { width: 19mm; height: 19mm; }
+.ct-ring.ct-big .ct-rv { font-size: 13pt; }
+.ct-ring.ct-big[data-p] .ct-rv::after { font-size: 7pt; }
+.ct-ring[data-p="nc"] { --rc: #d9334a; --rf: #f7cfd3; --rt: #8e1020; }
+.ct-ring[data-p="aa"] { --rc: #f0932b; --rf: #ffe7bf; --rt: #8a4b00; }
+.ct-ring[data-p="sa"] { --rc: #e3b800; --rf: #fff1b0; --rt: #6b5600; }
+.ct-ring[data-p="ts"] { --rc: #3fae78; --rf: #cfeedd; --rt: #14633f; }
+.ct-ring[data-p="ex"] { --rc: #0f6b46; --rf: #1e9e6a; --rt: #fff; }
+/* Pied de domaine : même grille que les lignes (libellé, appréciation en liste déroulante, moyenne en cercle sous la colonne des notes) */
+.ct-ft { flex: none; display: grid; grid-template-columns: 34mm minmax(0, 1fr) auto 17mm; gap: 2.4mm; align-items: center; padding-top: 0.6mm; }
+.ct-ft .ct-lm { text-align: right; }
+.ct-ft .ct-l { font-size: 6.6pt; }
+/* Appréciation synthétique : liste déroulante (Choisir…, Excellent, Très satisfaisant, Satisfaisant, À améliorer, Insatisfaisant) ; chevron et « Choisir… » non imprimés */
+.ct-sel { display: block; width: 100%; min-height: 6.4mm; margin: 0; padding: 0 7mm 0 1.8mm; border: 0; font: inherit; font-size: 8pt; font-weight: 600; color: var(--c-primary); text-align: left;
+  background-color: #e9ecf2; background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 10 7'%3E%3Cpath d='M0 0h10L5 7z' fill='%23141460'/%3E%3C/svg%3E");
+  background-repeat: no-repeat; background-position: right 2.2mm center; background-size: 3mm 2.1mm; appearance: none; -webkit-appearance: none; cursor: pointer; }
+/* Liste déroulante bien reconnaissable : fond gris clair + triangle plein orienté vers le bas (ids : prime sur « #contrat .v » blanc) */
+#contrat .v.ct-sel, #contrat2 .v.ct-sel { background: #e9ecf2 url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 10 7'%3E%3Cpath d='M0 0h10L5 7z' fill='%23141460'/%3E%3C/svg%3E") no-repeat right 2.2mm center / 3mm 2.1mm; }
+#contrat .v.ct-sel:focus, #contrat2 .v.ct-sel:focus { background-color: #fff; }
+#contrat .v.ct-sel:disabled, #contrat2 .v.ct-sel:disabled { background-image: none; }
+#contrat .v.ct-sel:hover:not(:disabled):not(:focus), #contrat2 .v.ct-sel:hover:not(:disabled):not(:focus) { background-color: #dde1ea; }
+.ct-sel:invalid { color: var(--c-muted); font-weight: 400; font-style: italic; }
+.ct-sel option { color: var(--c-text); font-style: normal; font-weight: 400; }
+.ct-sel:disabled { opacity: 1; cursor: default; -webkit-text-fill-color: currentColor; background-image: none; }
+.ct-tot { flex: 0 0 auto; }
+.ct-rowsm { display: grid; grid-template-columns: repeat(4, 1fr); gap: 2.4mm; }
+.ct-rowm { display: flex; flex-direction: column; align-items: center; justify-content: space-between; gap: 1.2mm; text-align: center; }
+.ct-rowm .ct-l { min-height: 2.6em; display: flex; align-items: center; font-size: 6.6pt; }
+.ct-fg { padding-top: 1.4mm; }
+/* Barème de notation (page 2/2, en bas) */
+.ct-bar { flex: none; display: flex; align-items: center; gap: 3mm; }
+.ct-bar .ct-l { flex: none; width: 30mm; font-size: 6.6pt; }
+.ct-pals { flex: 1; display: grid; grid-template-columns: repeat(5, 1fr); gap: 1.6mm; }
+.ct-pal { display: flex; flex-direction: column; align-items: center; padding: 1mm; border-radius: 1.4mm; font-size: 7pt; line-height: 1.2; text-align: center; white-space: nowrap; }
+.ct-pal b { font-size: 8pt; font-weight: 700; }
+.ct-pal i { font-style: normal; font-weight: 600; }
+/* Validation (bas de page 2/2) */
+#contrat2 .val-bar { flex: none; margin-top: 0; }
+#contrat2 .val-bar .btn { padding: 1mm 3.5mm; font-size: 8pt; }
+#contrat2 .val-stamp { font-size: 8pt; }
+/* Paliers de l'échelle (couleurs des notes, moyennes et légende) */
+:is(.ct-nt, .ct-pal)[data-p="nc"] { background: #f7cfd3; color: #8e1020; }
+:is(.ct-nt, .ct-pal)[data-p="aa"] { background: #ffe7bf; color: #8a4b00; }
+:is(.ct-nt, .ct-pal)[data-p="sa"] { background: #fff1b0; color: #6b5600; }
+:is(.ct-nt, .ct-pal)[data-p="ts"] { background: #cfeedd; color: #14633f; }
+:is(.ct-nt, .ct-pal)[data-p="ex"] { background: #1e9e6a; color: #fff; }
+#contrat .ct-cm.is-locked, #contrat2 .ct-cm.is-locked, #contrat input.ct-nt:disabled:not([data-p]), #contrat2 input.ct-nt:disabled:not([data-p]), #contrat .ct-sel:disabled, #contrat2 .ct-sel:disabled { background-color: var(--c-tint-2); } /* grille verrouillée ou en lecture seule : teinte des champs verrouillés du livret */
+@media print {
+  .ct-cm:empty::before, .ct-nt::placeholder, .ct-ln input.ct-nt::placeholder { content: none; color: transparent; } /* exemples grisés non imprimés */
+  #contrat .v.ct-sel, #contrat2 .v.ct-sel, #contrat .v.ct-sel:disabled, #contrat2 .v.ct-sel:disabled { background: #fff; padding-right: 1.8mm; } /* PDF : sans triangle ni fond gris ; le choix s'imprime en texte */
+  #contrat .ct-sel:disabled, #contrat2 .ct-sel:disabled { background-color: #fff; } /* liste verrouillée : rendu aplati comme les autres champs */
+  .ct-sel:invalid, .ct-sel:has(option[value=""]:checked) { color: transparent; -webkit-text-fill-color: transparent; } /* « Choisir… » jamais imprimé (aussi quand la liste est verrouillée, donc hors :invalid) */ /* « Choisir… » non imprimé tant qu'aucune appréciation n'est choisie */
+  #contrat .ct-cm.is-locked, #contrat2 .ct-cm.is-locked, #contrat input.ct-nt:not([data-p]):disabled, #contrat2 input.ct-nt:not([data-p]):disabled { background: #fff; } /* champ verrouillé : même rendu aplati que les autres pages */
+}
+
+/* Livret PAA (pages 10, 11, 13 et 15 du PDF stagiaire) : les blocs de saisie (.fill) se partagent à parts égales la hauteur restante de la page (flex),
+   sans vide en bas ; la hauteur minimale --h de chaque champ reste le plancher (le contrôle de débordement signale tout dépassement). */
+.pbody > .fill { flex: 1 1 0; }
+.pbody > .blk.fill > .f.grow, .pbody > .blk.fill > .card.grow { flex: 1 1 auto; }
+.card.grow > .v.area { flex: 1; }
+.pbody > .card.fill > .grid { flex: 1; grid-auto-rows: 1fr; }
+.pbody > .card.fill > .grid > .f { display: flex; flex-direction: column; }
+.pbody > .card.fill > .grid > .f > .v { flex: 1; }
+
+/* Boutons « Enregistrer » du livret PAA (pages 9 à 14 du PDF stagiaire) : barre de validation standard (.val-bar : mention horodatée, « Déverrouiller » du RP, bouton), icône images/disquette.svg
+   (blanche sur le bouton bleu ou vert, bleue au survol jaune). Bouton écran seulement (.chrome) ; la mention « Enregistré le ... » s'imprime comme les validations. Mécanisme : VALIDATIONS['save-<zone>'] (js/app.js). */
+.sv-btn { padding: 1mm 3.5mm; font-size: 8pt; }
+.sv-btn img { display: block; width: 14px; height: 14px; filter: brightness(0) invert(1); }
+.sv-btn:hover img { filter: none; }
+
+.ph { position: relative; }
+.fp-title { position: relative; }
+
+/* Responsable pédagogique : crayon du menu (rôle RP seul) et modale de saisie (nom, courriel, photo recadrée dans un cercle) */
+.sb-rp-edit { position: absolute; top: 5px; right: 5px; display: grid; place-items: center; width: 26px; height: 26px; padding: 0; border: 0; border-radius: 50%; background: rgba(255, 255, 255, 0.14); color: #fff; cursor: pointer; }
+.sb-rp-edit:hover { background: var(--c-yellow); color: var(--c-primary); }
+.sb-rp-edit:focus-visible { outline: 2px solid var(--c-yellow); outline-offset: 2px; }
+.sb-rp-edit[hidden] { display: none; }
+.sb-rp-edit svg { width: 14px; height: 14px; }
+.xd-rp { width: min(420px, calc(100vw - 32px)); }
+.xd-rp .rp-help { margin: 0 0 12px; font-size: 0.8rem; line-height: 1.4; color: var(--c-muted); }
+.rp-crop-w { display: flex; align-items: center; gap: 16px; margin-bottom: 12px; }
+.rp-crop { position: relative; flex: none; width: 168px; height: 168px; overflow: hidden; border-radius: 50%; border: 3px solid var(--c-yellow); background: #fff; cursor: grab; touch-action: none; }
+.rp-crop.is-drag { cursor: grabbing; }
+.rp-crop:focus-visible { outline: 2px solid var(--c-primary); outline-offset: 3px; }
+.rp-crop canvas { display: block; width: 100%; height: 100%; }
+.rp-vide { position: absolute; inset: 0; display: grid; place-items: center; font-size: 0.75rem; color: var(--c-muted); background: #eef0f8; }
+.rp-vide[hidden] { display: none; }
+.rp-crop-ct { flex: 1; min-width: 0; display: flex; flex-direction: column; gap: 10px; }
+.rp-zoom { display: flex; flex-direction: column; gap: 4px; font-size: 0.78rem; font-weight: 600; color: var(--c-primary); }
+.rp-zoom input { width: 100%; }
+.rp-btns { display: flex; flex-direction: column; align-items: flex-start; gap: 6px; }
+.rp-file, .rp-lien { font: inherit; font-size: 0.78rem; font-weight: 600; cursor: pointer; }
+.rp-file { position: relative; display: inline-block; padding: 6px 10px; border: 1px solid var(--c-primary); border-radius: var(--radius-btn); color: var(--c-primary); background: #fff; }
+.rp-file:hover { background: var(--c-yellow); }
+.rp-file input { position: absolute; inset: 0; width: 100%; opacity: 0; cursor: pointer; }
+.rp-file:focus-within { outline: 2px solid var(--c-primary); outline-offset: 2px; }
+.rp-lien { padding: 2px 0; border: 0; background: none; color: var(--c-primary); text-decoration: underline; }
+.rp-lien:disabled { opacity: 0.4; cursor: default; text-decoration: none; }
+.rp-lbl { display: block; margin: 8px 0 3px; font-size: 0.78rem; font-weight: 600; color: var(--c-primary); }
+.rp-in { width: 100%; min-height: 36px; padding: 6px 9px; border: 1px solid #aeb4c8; border-radius: 3px; font: inherit; font-size: 0.88rem; color: var(--c-text); background: #fff; }
+.rp-in:focus-visible { outline: 2px solid var(--c-primary); outline-offset: 1px; }
+.rp-err { min-height: 1.2em; margin: 6px 0 0; font-size: 0.78rem; color: #b3122c; }
+@media (max-width: 460px) { .rp-crop-w { flex-direction: column; } }
+
+/* Choix des pages à imprimer (FORACC et RP, sous « Imprimer / PDF » de la modale Exporter ; js/app.js « Choix des pages à imprimer ») */
+.xd-pg { margin: -2px 0 4px 68px; padding: 10px 12px; border-radius: var(--radius-card); background: var(--c-primary-soft); font-size: 0.85rem; }
+.xd-pg[hidden], .xd-pg-sel[hidden], .xd-pg-list[hidden] { display: none; }
+.xd-pg.is-off { opacity: 0.55; }
+.xd-pg.is-off .xd-sc, .xd-pg.is-off input { cursor: default; }
+.xd-pg-scope { display: flex; flex-wrap: wrap; gap: 6px 18px; }
+.xd-sc, .xd-pg-gh, .xd-pg-p { display: flex; align-items: center; gap: 8px; cursor: pointer; }
+.xd-pg input[type="radio"], .xd-pg input[type="checkbox"] { flex: none; -webkit-appearance: auto; appearance: auto; width: 16px; height: 16px; margin: 0; border-radius: 0; accent-color: var(--c-primary); cursor: pointer; }
+.xd-pg input[type="radio"] { border-radius: 50%; }
+.xd-pg-sel { margin-top: 10px; }
+.xd-pg-lbl { display: block; margin-bottom: 4px; font-size: 0.78rem; font-weight: 600; }
+.xd-pg-txt { box-sizing: border-box; width: 100%; padding: 7px 10px; border: 1px solid rgba(20, 20, 96, 0.3); border-radius: 4px; background: #fff; font: inherit; color: var(--c-primary); }
+.xd-pg-txt:focus-visible { outline: 3px solid var(--c-yellow); outline-offset: 1px; }
+.xd-pg-info { min-height: 1.3em; margin: 4px 0 6px; font-size: 0.78rem; }
+.xd-pg-info.err { color: var(--xd-red); font-weight: 600; }
+.xd-pg-btns { display: flex; flex-wrap: wrap; gap: 6px; }
+.xd-pg-b { padding: 4px 10px; border: 1px solid rgba(20, 20, 96, 0.3); border-radius: 4px; background: #fff; font: inherit; font-size: 0.78rem; font-weight: 600; color: var(--c-primary); cursor: pointer; }
+.xd-pg-b:hover { background: var(--c-yellow); border-color: var(--c-yellow); }
+.xd-pg-b:focus-visible { outline: 3px solid var(--c-yellow); outline-offset: 1px; }
+.xd-pg-list { max-height: 180px; margin-top: 8px; padding: 6px 8px; overflow: auto; border-radius: 4px; background: #fff; }
+.xd-pg-g + .xd-pg-g { margin-top: 6px; }
+.xd-pg-gh { font-size: 0.8rem; color: var(--c-primary); }
+.xd-pg-p { padding: 2px 0 2px 22px; font-size: 0.8rem; }
+.xd-pg-n { flex: none; min-width: 1.6em; font-weight: 700; text-align: right; }
+@media (max-width: 480px) { .xd-pg { margin-left: 0; } }
+@media print {
+  /* Impression d'une sélection de pages (classes posées par js/app.js, marquerImpression) : pages non choisies masquées, pas de saut de page après la dernière */
+  body.print-sel .page.hors-impr, body.print-sel .page.hors-impr.on, body.print-sel .page.hors-impr.print-only,
+  body.print-sel .stage.carousel .page.hors-impr[data-car] { display: none !important; } /* le dernier sélecteur l'emporte sur .stage.carousel .page[data-car] (affichage des pages voisines du carrousel) */
+  body.print-sel .page.last-impr { break-after: auto; page-break-after: auto; }
+}
+
+/* Bloc « Mise en situation professionnelle » de la Synthèse (page 1/2) : compte-rendu, nombre de MSP réalisées (bilan MSP figé par le RP) et graphe A / ECA / NA */
+.db-msp-g { flex: 1; min-width: 0; display: flex; flex-direction: column; gap: 1.2mm; }
+.db-msp-n { margin: 0; font-size: 8pt; color: var(--c-text); }
+.db-msp-n b { font-size: 11pt; font-weight: 700; color: var(--c-primary); }
+.db-msp-d { margin: 0; font-size: 6pt; color: var(--c-muted); }
+.db-msp-act { display: flex; flex-wrap: wrap; gap: 1.6mm; align-items: center; }
+.db-msp-b { padding: 1mm 3mm; border: 0.3mm solid var(--c-primary); border-radius: 1.2mm; background: #fff; font: inherit; font-size: 6.6pt; font-weight: 700; color: var(--c-primary); cursor: pointer; }
+.db-msp-b:hover { background: var(--c-yellow); border-color: var(--c-yellow); }
+.db-msp-b:focus-visible { outline: 3px solid var(--c-yellow); outline-offset: 1px; }
+.db-msp-b2 { font-weight: 600; }
+.db-msp-m { flex: 1 1 100%; margin: 0; font-size: 6.2pt; line-height: 1.3; color: var(--c-muted); }
+.db-msp-m.err { color: #a80c26; font-weight: 600; }
+
+.tb-role-who { padding: 5px 10px 6px; font-size: 11px; font-weight: 600; color: var(--c-muted, #5a5a57); border-bottom: 1px solid var(--color-border); margin-bottom: 3px; }
+
+/* Page « Mise en situation professionnelle » : bilan MSP en lecture seule, même forme que la fiche BILAN MSP de msp (js/app.js, renderBilanMspP7) */
+.bm { flex: none; display: flex; flex-direction: column; gap: 1.6mm; }
+.bm-p { display: inline-flex; align-items: center; justify-content: center; min-width: 5mm; height: 5mm; padding: 0; border-radius: 999px; font-size: 6pt; font-weight: 700; line-height: 1; color: #fff; }
+.bm-p-A { background: #1a7a4a; } .bm-p-ECA { background: #e8720c; } .bm-p-NA { background: #c0392b; } .bm-p-NE { background: #6b6b68; }
+.bm-tab { display: grid; row-gap: 0.5mm; width: 100%; font-family: Arial, Helvetica, sans-serif; }
+.bm-row { display: grid; grid-template-columns: 57mm repeat(4, 16mm) minmax(0, 1fr); column-gap: 0.5mm; }
+.bm-h { display: flex; align-items: center; justify-content: center; text-align: center; min-height: 7mm; border-radius: 1mm; background: #0f2435; color: #fff; font-size: 6.3pt; font-weight: 700; line-height: 1.15; }
+.bm-c { display: flex; align-items: center; min-width: 0; min-height: 14mm; border-radius: 0.8mm; background: #f2f5f9; }
+.bm-cc { justify-content: center; }
+.bm-m { gap: 1.6mm; padding: 0 1.6mm; }
+.bm-num { flex: none; display: flex; align-items: center; justify-content: center; align-self: center; min-width: 9.6mm; padding: 1.2mm 1.3mm; border-radius: 1mm; background: #0f2435; color: #fff; font-size: 6.5pt; font-weight: 700; line-height: 1.2; text-align: center; }
+.bm-mt { flex: 1; min-width: 0; display: flex; flex-direction: column; justify-content: center; gap: 1.6mm; }
+.bm-ti { font-size: 8pt; font-weight: 700; line-height: 1.2; color: #0f2435; display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; overflow: hidden; }
+.bm-cx { display: flex; align-items: center; gap: 1.6mm; }
+.bm-cx-i { display: inline-flex; align-items: center; gap: 0.7mm; white-space: nowrap; font-size: 6.2pt; color: #3b4658; }
+.bm-box { flex: none; display: inline-flex; align-items: center; justify-content: center; width: 3mm; height: 3mm; border: 0.2mm solid #8a97a8; border-radius: 0.5mm; background: #fff; }
+.bm-cx-i.on .bm-box { border-color: #0f2435; background: #0f2435 url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 16 16' fill='none' stroke='white' stroke-width='3' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M3.5 8.5l3 3 6-7'/%3E%3C/svg%3E") center / 75% no-repeat; }
+.bm-cx-i.on .bm-cx-l { font-weight: 600; color: #0f2435; }
+.bm-o { align-items: stretch; padding: 0.8mm 1.6mm; }
+.bm-obs { flex: 1; min-width: 0; overflow: hidden; font-size: 8pt; line-height: 1.25; color: #111; }
+.bm-for { margin: 0 0 0.3mm; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; } /* une seule ligne : la hauteur des 8 lignes reste maîtrisée */
+.bm-for b { text-decoration: underline; }
+.bm-obs-t { display: -webkit-box; -webkit-line-clamp: 3; -webkit-box-orient: vertical; overflow: hidden; }
+.bm-num-v { background: #dfe4ec; color: #8a94a6; }
+.bm-vide { margin: 0; padding: 2.4mm 3mm; border-radius: 1.6mm; background: var(--c-tint, #f1f3f8); font-size: 8.5pt; color: var(--c-muted); }
+.bm-off { display: none !important; }
+
+/* Texte réservé aux lecteurs d’écran (titre principal h1 de la page) */
+.sr-only { position: absolute; width: 1px; height: 1px; margin: -1px; padding: 0; overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap; border: 0; }

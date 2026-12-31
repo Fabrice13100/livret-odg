@@ -1,0 +1,72 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="UTF-8">
+<meta name="robots" content="noindex, nofollow">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self'; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob:; font-src 'self'; connect-src 'self'; object-src 'none'; base-uri 'none'; form-action 'none'">
+<meta name="viewport" content="width=device-width,initial-scale=1.0">
+<title>Livret de formation · Formation Officier de Garde · ENSOSP</title>
+<link rel="icon" href="images/favicon.svg" type="image/svg+xml">
+<link rel="stylesheet" href="css/fonts.css?v=20261231h">
+<link rel="stylesheet" href="css/tokens.css?v=20261231h">
+<link rel="stylesheet" href="css/portail.css?v=20261231h">
+<link rel="stylesheet" href="css/bandeau-beta.css">
+</head>
+<body class="lf-portal">
+<div id="bandeau-beta-lf" role="note">Version bêta : aucune authentification, données fictives uniquement, document non probant.</div>
+
+<header class="lf-header">
+  <img src="images/logo-ensosp.jpg" alt="ENSOSP" class="lf-logo">
+  <h1 class="lf-title">LIVRET INDIVIDUEL DE FORMATION<span class="lf-subtitle">Formation Officier de Garde</span></h1>
+  <div aria-hidden="true"></div>
+</header>
+
+<main class="lf-main">
+  <p class="lf-intro">Choisir un rôle. Un formateur indique son nom : il agit comme FORACC ou comme RP référent et choisit ensuite l’officier-élève dont il ouvre le livret. Un officier-élève ouvre son propre livret.</p>
+
+  <div class="lf-grid">
+    <section>
+      <div class="sec-lbl"><label for="lf-role">Rôle</label></div>
+      <div class="card">
+        <select class="fi" id="lf-role">
+          <option value="" disabled selected>Sélectionner un rôle</option>
+        </select>
+      </div>
+    </section>
+
+    <section id="lf-formateur-bloc" hidden>
+      <div class="sec-lbl"><label for="lf-formateur">Formateur</label></div>
+      <div class="card">
+        <select class="fi" id="lf-formateur">
+          <option value="" disabled selected>Sélectionner un formateur</option>
+        </select>
+      </div>
+      <span class="fh">Chaque formateur peut agir comme FORACC ou comme RP référent.</span>
+    </section>
+
+    <section>
+      <div class="sec-lbl"><label for="lf-agent" id="lf-agent-lbl">Sélectionner un officier-élève</label></div>
+      <div class="card">
+        <select class="fi" id="lf-agent" disabled>
+          <option value="" disabled selected>Sélectionner un officier-élève</option>
+        </select>
+      </div>
+      <span class="fh" id="lf-agent-aide" role="status">Choisir d'abord un rôle.</span>
+    </section>
+  </div>
+
+  <p class="lf-mention" id="lf-mention">Démonstrateur : saisissez uniquement des données fictives. Le livret enregistre vos saisies dans ce navigateur (stockage local) et n’envoie rien à un serveur. Sans authentification, le choix du rôle n’est pas une sécurité.</p>
+</main>
+
+<footer class="lf-footer">
+  <div class="lf-footer-addr">Ensosp · École Nationale Supérieure des Officiers de Sapeurs-Pompiers<br>1070 Rue du Lieutenant Parayre · 13290 Aix-en-Provence</div>
+  <div class="lf-rgpd">RGPD
+    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M3 12h18M12 3c2.5 2.7 3.8 5.7 3.8 9s-1.3 6.3-3.8 9c-2.5-2.7-3.8-5.7-3.8-9S9.5 5.7 12 3z"/></svg>
+    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="5" y="11" width="14" height="9" rx="2"/><path d="M8 11V8a4 4 0 0 1 8 0v3"/></svg>
+  </div>
+</footer>
+
+<script src="js/config.js?v=20261231h"></script>
+<script src="js/index.js?v=20261231h"></script>
+</body>
+</html>
