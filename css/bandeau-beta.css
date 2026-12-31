@@ -1,5 +1,0 @@
-/* Bandeau bêta (ajouté uniquement à la copie publiée) */
-#bandeau-beta-lf{position:fixed;left:50%;bottom:2px;transform:translateX(-50%);z-index:2147483000;max-width:96vw;
-  padding:1px 10px;border-radius:99px;background:#fff3cd;color:#5c4400;border:1px solid #e0c36a;font:11px/1.3 "Segoe UI",system-ui,Arial,sans-serif;
-  text-align:center;pointer-events:none;box-shadow:0 1px 4px rgba(0,0,0,.18)}
-@media print{#bandeau-beta-lf{display:none}}
