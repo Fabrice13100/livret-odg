@@ -941,6 +941,12 @@ function buildMenu() {
     if (pages) sous.textContent = (it.sur ? it.sur + ' · ' : '') + pageRangeLabel(it.id);
     else if (url) sous.textContent = (it.sur ? it.sur + ' · ' : '') + 'lien externe';
     else { sous.textContent = 'Non accessible'; b.title = 'Non accessible pour ce rôle'; } // texte court affiché ; l'info « pour ce rôle » reste en infobulle (title, lue aussi par les lecteurs d'écran)
+    if (pages && LF.lectureSeule(it.id, ROLE)) { // le cadenas reste au menu, mais la page s'ouvre
+      bloc.classList.add('lecture');
+      b.querySelector('em').innerHTML = ICON_LOCK;
+      sous.textContent = 'Lecture seule · ' + pageRangeLabel(it.id);
+      b.title = 'Lecture seule : rubrique complétée par le responsable pédagogique';
+    }
     label.appendChild(sous);
     rang.appendChild(b);
     bloc.appendChild(rang);
@@ -977,6 +983,7 @@ function makeFiller(n) {
 }
 
 function decorate(page) {
+  if (LF.lectureSeule(page.dataset.nav, ROLE)) page.classList.add('lecture-seule');
   const kind = page.dataset.kind;
   const rubrique = Livret.num[page.dataset.nav];
   if (rubrique) $$('[data-num]', page).forEach((e) => { e.textContent = rubrique; });
@@ -2071,7 +2078,7 @@ const VALIDATIONS = {
   // Manière de servir : page réservée au responsable pédagogique, qui valide ET dévalide avec le même bouton
   // ('bascule' : bouton resté actif après validation, un nouveau clic dévalide ; 'qui' : mention imprimée)
   'mds-rp': { nav: 'mds',      apres: null,     app: true,  libelle: ['Valider cette évaluation', 'Évaluation validée (cliquer pour dévalider)'], horodate: true,
-              bascule: true, qui: 'le responsable pédagogique' },
+              bascule: true, qui: 'le responsable pédagogique', roles: ['rp'], valideurs: ['rp'] },
   // Fiche du stagiaire (page 2, 2e de couverture) : saisie, puis validation horodatée qui verrouille les champs ; déverrouillage par le RP.
   // Pas de page de rubrique (nav 'fiche' sans correspondance : seuls les champs du bloc data-val le sont). 'roles' : rôles pouvant saisir
   // et valider (FORACC : fiche en lecture seule). 'objet' / 'textes' : libellés propres à la fiche (défaut : ceux d'une évaluation).
@@ -2132,6 +2139,7 @@ const roleAutorise = (v) => !v.roles || v.roles.includes(ROLE);
 
 /* Verrou de page : bouton et code supprimés le 29/12/2026. Les clés locks['page-<id>'] et stamps['page-<id>'] d'une ancienne sauvegarde restent dans le JSON, sans effet. */
 function champVerrouille(el, page) {
+  if (LF.lectureSeule(page.dataset.nav, ROLE)) return true; // rubrique consultable seulement (Manière de servir chez l'officier-élève)
   if (page.id === 'paa14' && Livret.locks['paa-mentor']) return true; // anciennes sauvegardes : page 14 validée avant le remplacement par « Enregistrer »
   const bloc = el.closest('[data-val]');
   if (bloc) {
@@ -2491,7 +2499,7 @@ function majProgression() {
   LF.ITEMS.forEach((it) => {
     if (it.id === 'synthese') return; // la Synthèse n'a pas de critère de réalisation : hors du pourcentage
     const bloc = $('.mg[data-group="' + it.id + '"]');
-    if (!bloc || !bloc.dataset.accessible) return;
+    if (!bloc || !bloc.dataset.accessible || LF.lectureSeule(it.id, ROLE)) return; // lecture seule : rien à réaliser, le cadenas reste
     const fait = itemFait(it);
     total++;
     if (fait) faits++;
@@ -2554,7 +2562,7 @@ function sortieLivret(a) {
    Même calcul que « Votre parcours » du menu (majProgression) : % = items réalisés (itemFait) / items suivis.
    En tête : cercle de progression SVG (pathLength 100 : dasharray = pourcentage). Dessous : un bloc par activité, 2 par ligne,
    avec le titre (libellé du menu) et une case cochée si l'activité est réalisée. */
-const itemsSuivis = () => LF.ITEMS.filter((it) => it.id !== 'synthese' && LF.canAccess(it.id, ROLE));
+const itemsSuivis = () => LF.ITEMS.filter((it) => it.id !== 'synthese' && LF.canAccess(it.id, ROLE) && !LF.lectureSeule(it.id, ROLE));
 
 const ICON_CASE = '<svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3.5 8.5l3 3 6-7"/></svg>';
 

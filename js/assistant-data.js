@@ -211,6 +211,9 @@ window.LF_ASSISTANT = {
       "questions": ["Comment évaluer la manière de servir ?", "Qui remplit la manière de servir ?"],
       "mots": ["manière de servir", "mds", "critères", "observation", "valider cette évaluation"],
       "reponse": "La manière de servir est réservée au RP référent : il évalue les 9 critères (A, ECA ou NA), ajoute son observation, puis clique sur « Valider cette évaluation ». Un nouveau clic dévalide. Tous les champs doivent être renseignés.",
+      "reponses": {
+        "stagiaire": "La manière de servir est complétée et notée par le RP référent. Vous pouvez la consulter en lecture seule ; vous n’avez rien à saisir."
+      },
       "rubriques": ["mds"],
       "source": "Notice d’aide, onglet RP référent ; page Manière de servir"
     },

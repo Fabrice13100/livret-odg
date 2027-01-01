@@ -121,8 +121,8 @@
       roles: ["stagiaire", "rp"], page: true, auto: true },
 
     { id: "mds", sur: "", titre: "Manière de servir",
-      roles: ["rp"], page: true, auto: true,
-      bordTous: true }, /* bloc visible (lecture seule) dans le tableau de bord de tous les profils ; page et menu restent réservés au RP */
+      roles: ["stagiaire", "rp"], lectureSeule: ["stagiaire"], page: true, auto: true,
+      bordTous: true }, /* saisie et validation par le RP ; l'officier-élève lit la page (grisée, cadenas au menu), hors de son parcours ; bloc du tableau de bord visible par tous les profils */
 
     { id: "synthese", sur: "", titre: "Synthèse et validation de la formation", menu: "Synthèse et Validation",
       parRole: { foracc: "Synthèse de la formation" }, /* le FORACC n'a pas la page « Validation de la formation » (content/manifest.json, champ roles) */
@@ -197,6 +197,12 @@
     return !!(item && item.roles.indexOf(roleId || getRoleId()) !== -1);
   }
 
+  /* Rubrique consultable mais non modifiable par le rôle (champ lectureSeule) */
+  function lectureSeule(itemId, roleId) {
+    const item = findItem(itemId);
+    return !!(item && item.lectureSeule && item.lectureSeule.indexOf(roleId || getRoleId()) !== -1);
+  }
+
   /* Lien externe de l'item pour un rôle (urlByRole prioritaire), sinon null */
   function urlFor(itemId, roleId) {
     const item = findItem(itemId);
@@ -224,6 +230,6 @@
     getSession: getSession, setSession: setSession, clearSession: clearSession,
     getAgentId: getAgentId, getRoleId: getRoleId, getFormateurId: getFormateurId,
     findAgent: findAgent, findFormateur: findFormateur, findRole: findRole, findItem: findItem, agentLabel: agentLabel, agentMspId: agentMspId, agentMail: agentMail,
-    canAccess: canAccess, urlFor: urlFor, hasPages: hasPages, guard: guard
+    canAccess: canAccess, lectureSeule: lectureSeule, urlFor: urlFor, hasPages: hasPages, guard: guard
   });
 })();
