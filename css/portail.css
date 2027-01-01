@@ -74,3 +74,9 @@ body.lf-portal {
 
 /* Mention du démonstrateur (portail) */
 .lf-mention { max-width: 720px; margin: 22px 0 0; text-align: left; font-size: 12.5px; line-height: 1.5; color: #5b6675; }
+
+/* Ouverture du livret (js/index.js) : barre d'attente indéterminée sous le menu de l'officier-élève (mêmes couleurs que la barre du livret) */
+.lf-ouv { height: 7px; margin-top: 10px; border-radius: 4px; overflow: hidden; background: var(--c-progress-track, rgba(30, 99, 224, 0.18)); }
+.lf-ouv i { display: block; width: 40%; height: 100%; border-radius: 4px; background: var(--c-progress, #000066); animation: lf-ouv-defile 1.1s ease-in-out infinite; }
+@keyframes lf-ouv-defile { from { transform: translateX(-100%); } to { transform: translateX(250%); } }
+@media (prefers-reduced-motion: reduce) { .lf-ouv i { width: 100%; opacity: 0.5; animation: none; } }

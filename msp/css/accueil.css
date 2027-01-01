@@ -512,3 +512,16 @@
   .ac-carte.ac-verrouille .ac-champ, .ac-carte.ac-bloque .ac-verrou { margin-bottom: 0; } .ac-carte.ac-verrouille, .ac-carte.ac-bloque { gap: 12px; }
   .ac-zone:has(.ac-tiroir[data-ouvert="true"]) > .ac-carte { border-top-right-radius: 0; border-bottom-right-radius: 0; }
 }
+
+/* Chargement du profil de l'officier-élève (js/chargement.js) : bloc en tête de la carte, avant que les scripts n'aient rempli les menus ; formulaire masqué pendant ce temps (classe ac-charge-on, retirée à la fin) */
+.ac-carte.ac-charge-on .ac-champ, .ac-carte.ac-charge-on .ac-aide { display: none; }
+.ac-charge { margin: 0 0 20px; padding: 12px 14px; border: 1px solid #c9d6ee; border-radius: 10px; background: #eef3fb; }
+.ac-charge-t { margin: 0 0 10px; font-size: 0.92rem; font-weight: 600; }
+.ac-charge-ligne { display: flex; align-items: center; gap: 12px; }
+.ac-charge-pct { flex: none; min-width: 42px; font-size: 0.95rem; font-weight: 700; color: var(--navy); font-variant-numeric: tabular-nums; }
+.ac-charge-barre { flex: 1; height: 7px; border-radius: 4px; background: rgba(20, 20, 96, 0.14); overflow: hidden; }
+.ac-charge-barre i { display: block; width: 0; height: 100%; border-radius: 4px; background: var(--navy); transition: width 0.3s ease; }
+.ac-charge-e { margin: 8px 0 0; color: var(--muted); font-size: 0.78rem; line-height: 1.45; }
+.ac-charge-rech { margin-top: 10px; }
+.ac-charge-rech[hidden] { display: none; }
+@media (prefers-reduced-motion: reduce) { .ac-charge-barre i { transition: none; } }

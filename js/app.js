@@ -3544,32 +3544,42 @@ window.addEventListener('load', logosManquants);
 /* ---------- Démarrage ---------- */
 async function init() {
   if (!LF.getSession()) { location.replace('index.html'); return; }
+  /* Barre de chargement (js/chargement.js) : étapes réellement terminées de la construction de la page */
+  const chgEtat = () => (window.__chg = window.__chg || { p: {}, fin: false }); // état partagé : lu par chargement.js même s'il arrive après (async)
+  const chg = (f) => { const c = chgEtat(); if (f > (c.p.construction || 0)) c.p.construction = f; if (window.Chargement) window.Chargement.sync(); };
+  const chgFin = () => { chgEtat().fin = true; if (window.Chargement) window.Chargement.sync(); };
   try {
     assemble(await Loader.load());
   } catch (err) {
     console.error(err);
     stage.innerHTML = '<div class="fatal"><strong>Chargement impossible.</strong><p></p></div>';
     $('p', stage).textContent = err.message;
+    chgFin(); // l'écran d'attente ne doit pas cacher le message d'erreur
     return;
   }
+  chg(0.3);
   initEntete();
   initAscenseur();
   buildMenu();
   buildSquares();
   if (window.Msp) Msp.init();
+  chg(0.55);
   let etat = {};
   try { etat = await Store.load(); } catch (e) { etat = {}; }
   applyState(etat);
+  chg(0.7);
   bind();
   majAnimUI();
   fit();
   if (typeof Carousel !== 'undefined') Carousel.init({ stage, step }); // après fit() : le zoom est connu pour placer les boutons
+  chg(0.85);
   // Ouverture sur la page 2 du livret (fiche d'identité) ; après un changement de rôle : sur la page qui était affichée, si elle existe dans le nouveau profil (sinon page 2)
   const pageRole = LF.read(CLE_PAGE_ROLE, sessionStorage);
   LF.remove(CLE_PAGE_ROLE, sessionStorage);
   go(pageRole && Livret.all.includes(pageRole) ? pageRole : (Livret.all[1] || Livret.all[0])); // la 1re de couverture et le livret entier restent consultables
   checkAllOverflow();
   logosManquants();
+  chgFin(); // livret prêt : l'écran d'attente se retire
 }
 
 /* Même livret ouvert dans deux onglets : le dernier qui enregistre l'emporte. Dès qu'un autre onglet écrit, on prévient (une seule fois). */

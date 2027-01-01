@@ -1316,6 +1316,8 @@
       var champSituation = document.getElementById('acSituation');
       if (champSituation && !champSituation.disabled && champSituation.offsetParent) champSituation.focus();
     }
+    (window.__chg = window.__chg || { p: {}, fin: false }).fin = true;   // écran prêt : la barre « Chargement du profil » se retire (lu par chargement.js, même s'il arrive après)
+    if (window.Chargement) window.Chargement.sync();
   }
 
   MSP.app = { init: init, ouvrirEvaluation: ouvrirEvaluation, ouvrirConception: ouvrirConception, supprimerSauvegardes: supprimerSauvegardes };

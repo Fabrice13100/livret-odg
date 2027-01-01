@@ -11,7 +11,7 @@
 <link rel="stylesheet" href="css/fonts.css">
 <link rel="stylesheet" href="css/concepteur.css">
 <link rel="stylesheet" href="css/synthese.css">
-<link rel="stylesheet" href="css/accueil.css?v=20261231h">
+<link rel="stylesheet" href="css/accueil.css?v=20270101a">
 <link rel="stylesheet" href="css/synchro.css">
 </head>
 <body>
@@ -171,7 +171,7 @@
         <div class="accueil" id="accueil">
           <!-- Zone : carte + tiroir « Application mobile » accolé à sa droite (ancrage du tiroir ; styles dans css/accueil.css) -->
           <div class="ac-zone">
-          <section class="ac-carte" id="acCarte" aria-labelledby="acEvalTitre">
+          <section class="ac-carte ac-charge-on" id="acCarte" aria-labelledby="acEvalTitre" data-chg-retirer="ac-charge-on">
             <!-- Fermer : masque la carte (réaffichée par le bouton « Évaluer un officier-élève » du header ou par le retour à l'accueil) -->
             <button type="button" class="tool ac-fermer" id="acFermer" title="Fermer" aria-label="Fermer">
               <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 6l12 12M18 6 6 18"/></svg>
@@ -179,6 +179,17 @@
             <h2 class="ac-titre" id="acEvalTitre">
               <!-- Deux bustes : identique au bouton « Évaluer un officier-élève » du header --><svg class="ac-ico" viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="9" cy="8" r="3.2"/><path d="M3 20.5v-1.3a4.8 4.8 0 0 1 4.8-4.8h2.4a4.8 4.8 0 0 1 4.8 4.8v1.3"/><path d="M15.6 5.2a3 3 0 0 1 0 5.6"/><path d="M18.6 14.8a4.8 4.8 0 0 1 2.4 4.4v1.3"/></svg>Évaluer un officier-élève
             </h2>
+            <!-- Chargement du profil de l'officier-élève : visible tant que les scripts ne sont pas prêts (js/chargement.js ; retiré par MSP.app.init). Le pourcentage est la part d'étapes réellement terminées -->
+            <div class="ac-charge" id="acCharge" data-chg data-chg-poids="scripts:88,construction:12" data-chg-libelles='{"scripts":"Chargement des composants","construction":"Préparation de l’évaluation"}'>
+              <p class="ac-charge-t">Chargement du profil de l’officier-élève</p>
+              <div class="ac-charge-ligne">
+                <b class="ac-charge-pct" data-chg-pct aria-hidden="true">0&nbsp;%</b>
+                <div class="ac-charge-barre" role="progressbar" aria-label="Chargement du profil de l’officier-élève" aria-valuemin="0" aria-valuemax="100" aria-valuenow="0" data-chg-barre><i data-chg-remplissage></i></div>
+              </div>
+              <p class="ac-charge-e" role="status"><span data-chg-etape>Chargement des composants</span> <span data-chg-detail aria-hidden="true"></span></p>
+              <button type="button" class="btn ac-charge-rech" data-chg-recharger hidden>Actualiser la page</button>
+            </div>
+            <script async src="js/chargement.js?v=20270101a" data-chg-ignore></script>
             <!-- Évaluation verrouillée (ouverte depuis le livret) ou bloquée (msp ouvert directement) : texte écrit par js/accueil.js ; les trois menus de choix sont alors masqués -->
             <div class="ac-verrou" id="acVerrou" role="status" hidden></div>
             <!-- Choix du type de formation retiré de l'écran : ODG est la seule formation du programme (menu conservé, masqué et présélectionné par js/accueil.js) -->
@@ -530,25 +541,25 @@
 
 <input type="file" id="fichier" accept=".json,application/json" hidden>
 
-<script src="js/lib/html2canvas.min.js"></script>
-<script src="js/lib/jspdf.umd.min.js"></script>
-<script src="js/logo-data.js?v=20261231h"></script>
-<script src="js/data-modele.js?v=20261231h"></script>
-<script src="js/listes.js?v=20261231h"></script>
-<script src="js/data-portail.js?v=20261231h"></script>
-<script src="js/contexte.js?v=20261231h"></script>
-<script src="js/data-fiches.js?v=20261231h"></script>
-<script src="js/sanitize.js?v=20261231h"></script>
-<script src="js/model.js?v=20261231h"></script>
-<script src="js/bibliotheque.js?v=20261231h"></script>
-<script src="js/page.js?v=20261231h"></script>
-<script src="js/synthese.js?v=20261231h"></script>
-<script src="js/bilan-livret.js?v=20261231h"></script>
-<script src="js/editor.js?v=20261231h"></script>
-<script src="js/export.js?v=20261231h"></script>
-<script src="js/accueil.js?v=20261231h"></script>
-<script src="js/combo-stagiaire.js?v=20261231h"></script>
-<script src="js/modale-listes.js?v=20261231h"></script>
-<script src="js/app.js?v=20261231h"></script>
+<script defer src="js/lib/html2canvas.min.js"></script>
+<script defer src="js/lib/jspdf.umd.min.js"></script>
+<script defer src="js/logo-data.js?v=20270101a"></script>
+<script defer src="js/data-modele.js?v=20270101a"></script>
+<script defer src="js/listes.js?v=20270101a"></script>
+<script defer src="js/data-portail.js?v=20270101a"></script>
+<script defer src="js/contexte.js?v=20270101a"></script>
+<script defer src="js/data-fiches.js?v=20270101a"></script>
+<script defer src="js/sanitize.js?v=20270101a"></script>
+<script defer src="js/model.js?v=20270101a"></script>
+<script defer src="js/bibliotheque.js?v=20270101a"></script>
+<script defer src="js/page.js?v=20270101a"></script>
+<script defer src="js/synthese.js?v=20270101a"></script>
+<script defer src="js/bilan-livret.js?v=20270101a"></script>
+<script defer src="js/editor.js?v=20270101a"></script>
+<script defer src="js/export.js?v=20270101a"></script>
+<script defer src="js/accueil.js?v=20270101a"></script>
+<script defer src="js/combo-stagiaire.js?v=20270101a"></script>
+<script defer src="js/modale-listes.js?v=20270101a"></script>
+<script defer src="js/app.js?v=20270101a"></script>
 </body>
 </html>

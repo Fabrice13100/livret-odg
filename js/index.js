@@ -79,6 +79,40 @@
       if (aide) aide.textContent = "Le navigateur bloque le stockage local : impossible d'ouvrir le livret.";
       return;
     }
-    location.href = "livret.html";
+    ouvrirLivret();
+  });
+
+  /* Ouverture du livret : le portail reste affiché jusqu'à l'arrivée de livret.html (page suivante = autre document). Retour immédiat à l'utilisateur :
+     menus verrouillés (pas de double ouverture), message et barre d'attente indéterminée (l'avancement réel s'affiche ensuite sur livret.html, js/chargement.js).
+     Le nom de l'officier-élève est transmis à livret.html par sessionStorage (texte brut, effacé à l'arrivée). */
+  function ouvrirLivret() {
+    const opt = selAgent.options[selAgent.selectedIndex];
+    const nom = opt ? opt.textContent : "";
+    try { sessionStorage.setItem("lfodg_ouverture", nom); } catch (e) { /* stockage indisponible : texte par défaut sur livret.html */ }
+    [selRole, selForm, selAgent].forEach(function (s) { s.disabled = true; });
+    if (aide) {
+      aide.textContent = nom ? "Ouverture du livret de " + nom + "…" : "Ouverture du livret…";
+      if (!document.getElementById("lf-ouv")) {
+        const b = document.createElement("div");
+        b.id = "lf-ouv";
+        b.className = "lf-ouv";
+        b.setAttribute("role", "progressbar");
+        b.setAttribute("aria-label", "Ouverture du livret");
+        b.appendChild(document.createElement("i"));
+        aide.insertAdjacentElement("afterend", b);
+      }
+    }
+    // deux images d'animation avant la navigation : le message est peint avant que la page ne change
+    requestAnimationFrame(function () { requestAnimationFrame(function () { location.href = "livret.html"; }); });
+  }
+
+  /* Retour arrière depuis le livret (page restaurée depuis le cache du navigateur) : l'état d'attente est retiré */
+  window.addEventListener("pageshow", function (e) {
+    if (!e.persisted) return;
+    const b = document.getElementById("lf-ouv");
+    if (b) b.remove();
+    selRole.disabled = false;
+    selForm.disabled = false;
+    majEtat();
   });
 })();
