@@ -313,16 +313,16 @@ img.missing + .logo-fb { display: block; }
 .topbar .tb-help .tb-help-btn { display: grid; place-items: center; width: 30px; height: 30px; padding: 0; border: 0; border-radius: 50%; background: transparent; pointer-events: auto; }
 .topbar .tb-help .tb-help-btn:hover { background: var(--c-yellow); }
 .tb-help-btn img { display: block; width: 30px; height: 30px; }
-/* Bouton RGPD (après « ? ») : même gabarit que le « ? » (rond de 30 px, sans fond, disque jaune au survol), image images/rgpd.svg (bouclier), sans texte ; nom conservé par aria-label et title.
+/* Bouton RGPD (après « ? ») : même gabarit et même comportement que le « ? » : disque bleu de 25 px (celui de images/question.svg dans ses 30 px), tracés de images/rgpd.svg ;
+   au survol, disque jaune derrière et bouclier jaune (comme le point d'interrogation). Sans texte : nom porté par aria-label et title.
    « Exporter » passe en icône de 880 à 959 px et la colonne de droite ne rétrécit plus sous son contenu à partir de 1100 px (le titre cède la place) : le bouton en plus ne fait pas déborder la topbar. */
 .tb-rgpd { margin-left: 0; }
 .topbar .tb-rgpd .tb-rgpd-btn { display: grid; place-items: center; width: 30px; height: 30px; padding: 0; border: 0; border-radius: 50%; background: transparent; pointer-events: auto; }
-/* Survol et focus clavier : pas de disque jaune ; liseré jaune autour du bouclier et cadenas jaune (le « ? » garde son disque jaune) */
-.tb-rgpd-btn .rgpd-ico { display: block; width: 22px; height: 26px; overflow: visible; }
-.rgpd-bouclier { fill: #006; stroke: transparent; stroke-width: 14; transition: stroke 0.15s ease; }
-.rgpd-cadenas { fill: #fff; transition: fill 0.15s ease; }
-.tb-rgpd-btn:hover .rgpd-bouclier, .tb-rgpd-btn:focus-visible .rgpd-bouclier { stroke: var(--c-yellow); }
-.tb-rgpd-btn:hover .rgpd-cadenas, .tb-rgpd-btn:focus-visible .rgpd-cadenas { fill: var(--c-yellow); }
+.topbar .tb-rgpd .tb-rgpd-btn:hover { background: var(--c-yellow); }
+.tb-rgpd-btn .rgpd-ico { display: block; width: 25px; height: 25px; }
+.rgpd-disque, .rgpd-cadenas { fill: #006; }
+.rgpd-bouclier { fill: #fff; }
+.tb-rgpd-btn:hover .rgpd-bouclier { fill: var(--c-yellow); }
 @media (min-width: 1100px) { .tb-right { min-width: max-content; } }
 @media (min-width: 880px) and (max-width: 959px) { .dd-label { display: none; } }
 
@@ -475,12 +475,12 @@ img.missing + .logo-fb { display: block; }
 /* Pied de la modale Aide, commun aux quatre onglets : sans trait ni fond propre (on voit le fond translucide de la modale), aligné à droite.
    Pour qu'il reste en bas sans que le texte passe dessous, c'est le contenu (.xd-aide-corps) qui défile, et non la modale entière. */
 .ai-pied { flex: none; margin: 12px 0 0; text-align: right; font-size: 8pt; font-style: italic; color: var(--c-muted); }
-@media screen {
-  #aideDialog[open] { --aide-haut: clamp(16px, 6vh, 64px); display: flex; flex-direction: column; overflow: hidden;
-    margin: var(--aide-haut) auto auto; max-height: calc(100vh - var(--aide-haut) - 16px); max-height: calc(100dvh - var(--aide-haut) - 16px); } /* haut fixe : la fenêtre ne s'allonge que vers le bas selon l'onglet */
-  #aideDialog .xd-in { display: flex; flex-direction: column; min-height: 0; padding-bottom: 14px; }
-  #aideDialog .xd-title { flex: none; }
-  #aideDialog .xd-aide-corps { min-height: 0; overflow-y: auto; scrollbar-gutter: stable; margin: -6px; padding: 6px; } /* 6 px : le contour de focus des onglets n'est pas rogné */
+@media screen { /* Aide et RGPD : même comportement */
+  #aideDialog[open], #rgpdDialog[open] { --aide-haut: clamp(16px, 6vh, 64px); display: flex; flex-direction: column; overflow: hidden;
+    margin: var(--aide-haut) auto auto; max-height: calc(100vh - var(--aide-haut) - 16px); max-height: calc(100dvh - var(--aide-haut) - 16px); } /* haut fixe : la fenêtre ne s'allonge que vers le bas, le texte défile à l'intérieur */
+  #aideDialog .xd-in, #rgpdDialog .xd-in { display: flex; flex-direction: column; min-height: 0; padding-bottom: 14px; }
+  #aideDialog .xd-title, #rgpdDialog .xd-title { flex: none; }
+  #aideDialog .xd-aide-corps, #rgpdDialog .xd-aide-corps { min-height: 0; overflow-y: auto; scrollbar-gutter: stable; margin: -6px; padding: 6px; } /* 6 px : le contour de focus n'est pas rogné */
 }
 @media (max-width: 480px) { .xd-aide .xd-in { padding: 22px 16px; } .xd-aide .xd-title { padding: 0 32px; font-size: 1.05rem; } }
 .xd-x {

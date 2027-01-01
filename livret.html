@@ -7,13 +7,13 @@
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <title>Livret de formation ODG · ENSOSP</title>
   <link rel="icon" href="images/favicon.svg" type="image/svg+xml">
-  <link rel="stylesheet" href="css/fonts.css?v=20270101c">
-  <link rel="stylesheet" href="css/tokens.css?v=20270101c">
-  <link rel="stylesheet" href="css/chargement.css?v=20270101c" media="screen">
+  <link rel="stylesheet" href="css/fonts.css?v=20270101d">
+  <link rel="stylesheet" href="css/tokens.css?v=20270101d">
+  <link rel="stylesheet" href="css/chargement.css?v=20270101d" media="screen">
   <noscript><style>.chg { display: none; }</style></noscript>
-  <link rel="stylesheet" href="css/style.css?v=20270101c">
-  <link rel="stylesheet" href="css/web.css?v=20270101c" media="screen">
-  <link rel="stylesheet" href="css/assistant.css?v=20270101c" media="screen">
+  <link rel="stylesheet" href="css/style.css?v=20270101d">
+  <link rel="stylesheet" href="css/web.css?v=20270101d" media="screen">
+  <link rel="stylesheet" href="css/assistant.css?v=20270101d" media="screen">
 </head>
 <body>
 
@@ -31,7 +31,7 @@
       <button type="button" class="chg-recharger" data-chg-recharger hidden>Actualiser la page</button>
     </div>
   </div>
-  <script async src="js/chargement.js?v=20270101c" data-chg-ignore></script>
+  <script async src="js/chargement.js?v=20270101d" data-chg-ignore></script>
 
   <div class="sidebar-overlay" id="sidebarOverlay"></div>
 
@@ -136,10 +136,10 @@
             <img src="images/question.svg" alt="" width="30" height="30">
           </button>
         </div>
-        <!-- RGPD : bouton rond sans texte, même gabarit et même comportement que le « ? », à sa droite ; au survol : liseré jaune autour du bouclier et cadenas jaune (SVG en ligne, mêmes tracés que images/rgpd.svg) ; ouvre la modale #rgpdDialog (informations sur les données personnelles, projet à valider par le DPO) -->
+        <!-- RGPD : bouton rond sans texte, à droite du « ? » et de même comportement (au survol : disque jaune autour, bouclier jaune). SVG en ligne, tracés de images/rgpd.svg ; ouvre la modale #rgpdDialog (informations sur les données personnelles, projet à valider par le DPO) -->
         <div class="dd tb-rgpd" id="ddRgpd">
           <button type="button" class="btn tb-rgpd-btn" id="rgpdToggle" aria-label="RGPD : informations sur les données personnelles" title="RGPD : données personnelles" aria-haspopup="dialog" aria-controls="rgpdDialog">
-            <svg class="rgpd-ico" viewBox="-10 -10 172.9 200.6" width="22" height="26" aria-hidden="true" focusable="false"><path class="rgpd-bouclier" d="M151,16.8c-.3-1.9-1.8-3.5-3.7-3.8L77.3,0c-.6,0-1.1,0-1.7,0L5.6,13c-1.9.3-3.3,1.9-3.6,3.8-.3,2-7.2,48.9,6.6,89.5,13.9,41,63.3,72.3,65.4,73.6.8.4,1.6.7,2.5.7s1.6-.3,2.4-.7c2.1-1.3,51.5-32.6,65.4-73.6C158.1,65.7,151.3,18.8,151,16.8Z"/><path class="rgpd-cadenas" d="M98.9,67.9h0v-8.4c0-12.4-10-22.4-22.4-22.4s-22.5,10-22.5,22.4v8.4c-3,0-5.5,2.5-5.5,5.6v36.5c0,3,2.5,5.5,5.5,5.5h44.9c3.1,0,5.6-2.5,5.6-5.5v-36.5C104.5,70.4,102,67.9,98.9,67.9ZM81.4,90.3c-.5.9-1.2,1.6-2.1,2.1v6.3c0,1.6-1.2,2.9-2.8,2.9s-2.8-1.3-2.8-2.9v-6.3c-2.7-1.6-3.6-5-2.1-7.7,1.6-2.7,5-3.7,7.7-2.1C82,84.2,82.9,87.6,81.4,90.3ZM90.6,67.9h-28.2v-8.4c0-7.8,6.3-14,14.1-14s14.1,6.2,14.1,14V67.9Z"/></svg>
+            <svg class="rgpd-ico" viewBox="0 0 666.6 666.6" width="25" height="25" aria-hidden="true" focusable="false"><path class="rgpd-disque" d="M333.3,0C149.2,0,0,149.2,0,333.3s149.2,333.3,333.3,333.3,333.3-149.2,333.3-333.3S517.4,0,333.3,0ZM493.9,315.1c0,100.9-69.8,195.3-163.6,218.2-93.8-22.9-163.7-117.3-163.7-218.2v-109.1l163.7-72.7,163.6,72.7V315.1Z"/><path class="rgpd-bouclier" d="M330.3,101.8s91,60.7,212.3,60.7c0,333.7-212.3,424.7-212.3,424.7,0,0-212.4-91-212.4-424.7C239.3,162.5,330.3,101.8,330.3,101.8Z"/><path class="rgpd-cadenas" fill-rule="evenodd" d="M406.6,295.9H406.6v-27.5c0-40.6-32.7-73.3-73.3-73.3s-73.6,32.7-73.6,73.3v27.5c-9.8,0-18,8.1-18,18.3v119.4c0,9.8,8.2,18,18,18h146.9c10.1,0,18.3-8.2,18.3-18v-119.4C424.9,304,416.7,295.9,406.6,295.9ZM349.3,369.2q-2.4,4.4-6.8,6.8v20.6c0,5.3-4,9.5-9.2,9.5s-9.2-4.2-9.2-9.5v-20.6c-8.8-5.2-11.7-16.3-6.8-25.2,5.2-8.8,16.3-12.1,25.2-6.8C351.3,349.2,354.2,360.3,349.3,369.2ZM379.4,295.9h-92.2v-27.5c0-25.5,20.6-45.8,46.1-45.8s46.1,20.3,46.1,45.8V295.9Z"/></svg>
           </button>
         </div>
       </div>
@@ -396,16 +396,16 @@
     </div>
   </div>
 
-  <script defer src="js/config.js?v=20270101c"></script>
-  <script defer src="js/guard.js?v=20270101c"></script>
-  <script defer src="js/store.js?v=20270101c"></script>
-  <script defer src="js/loader.js?v=20270101c"></script>
-  <script defer src="js/content-bundle.js?v=20270101c"></script>
-  <script defer src="js/carousel.js?v=20270101c"></script>
-  <script defer src="js/depot.js?v=20270101c"></script>
-  <script defer src="js/msp.js?v=20270101c"></script>
-  <script defer src="js/app.js?v=20270101c"></script>
-  <script defer src="js/assistant-data.js?v=20270101c"></script>
-  <script defer src="js/assistant.js?v=20270101c"></script>
+  <script defer src="js/config.js?v=20270101d"></script>
+  <script defer src="js/guard.js?v=20270101d"></script>
+  <script defer src="js/store.js?v=20270101d"></script>
+  <script defer src="js/loader.js?v=20270101d"></script>
+  <script defer src="js/content-bundle.js?v=20270101d"></script>
+  <script defer src="js/carousel.js?v=20270101d"></script>
+  <script defer src="js/depot.js?v=20270101d"></script>
+  <script defer src="js/msp.js?v=20270101d"></script>
+  <script defer src="js/app.js?v=20270101d"></script>
+  <script defer src="js/assistant-data.js?v=20270101d"></script>
+  <script defer src="js/assistant.js?v=20270101d"></script>
 </body>
 </html>
