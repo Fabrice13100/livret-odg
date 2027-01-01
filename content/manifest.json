@@ -64,12 +64,12 @@
       "item": "contrat"
     },
     {
-      "file": "60-maniere-de-servir.html",
-      "item": "mds"
-    },
-    {
       "file": "70-bilan-a.html",
       "item": "bilan"
+    },
+    {
+      "file": "60-maniere-de-servir.html",
+      "item": "mds"
     },
     {
       "file": "79-synthese-bilan.html",

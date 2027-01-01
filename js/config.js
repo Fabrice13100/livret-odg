@@ -117,12 +117,12 @@
     { id: "contrat", sur: "", titre: "Contrat pédagogique",
       roles: ["stagiaire", "rp"], page: true, auto: true },
 
+    { id: "bilan", sur: "Fin de formation", titre: "Bilan de compétences",
+      roles: ["stagiaire", "rp"], page: true, auto: true },
+
     { id: "mds", sur: "", titre: "Manière de servir",
       roles: ["rp"], page: true, auto: true,
       bordTous: true }, /* bloc visible (lecture seule) dans le tableau de bord de tous les profils ; page et menu restent réservés au RP */
-
-    { id: "bilan", sur: "Fin de formation", titre: "Bilan de compétences",
-      roles: ["stagiaire", "rp"], page: true, auto: true },
 
     { id: "synthese", sur: "", titre: "Synthèse et validation de la formation", menu: "Synthèse et Validation",
       parRole: { foracc: "Synthèse de la formation" }, /* le FORACC n'a pas la page « Validation de la formation » (content/manifest.json, champ roles) */

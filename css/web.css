@@ -169,11 +169,12 @@
 
   /* ---- Début de page identique sur toutes les pages Web : même marge haute, même carré de numéro de rubrique, même retrait gauche ---- */
   /* Fiche Identité : carré « 1 » avant le titre, comme les autres pages (.ph .num) ; le numéro vient de data-web-num (js/app.js, decorate) */
-  html[data-mode="web"] .page.web-on .fp-title { display: grid; grid-template-columns: auto 1fr; grid-template-rows: auto auto 1fr; column-gap: 5mm; padding: 0 0 5mm; }
+  html[data-mode="web"] .page.web-on .fp-title { display: grid; grid-template-columns: auto auto 1fr; grid-template-rows: auto auto 1fr; column-gap: 5mm; padding: 0 0 5mm; }
   html[data-mode="web"] .page.web-on .fp-title::before { content: attr(data-web-num); grid-row: 1 / 4; display: grid; place-items: center; min-width: 12mm; height: 12mm; padding: 0 2mm; border-radius: 1mm; background: var(--c-primary); color: var(--c-yellow); font-size: 13pt; font-weight: 700; }
   html[data-mode="web"] .page.web-on .fp-title:not([data-web-num])::before { content: none; }
   html[data-mode="web"] .page.web-on .fp-title small { grid-column: 2; grid-row: 1; }
   html[data-mode="web"] .page.web-on .fp-title h2 { grid-column: 2; grid-row: 2; }
+  html[data-mode="web"] .page.web-on .fp-photo-web:not([hidden]) { display: block; grid-column: 3; grid-row: 2; align-self: center; min-width: 0; margin: 0; font-size: 12.8px; font-style: italic; line-height: 1.35; color: var(--c-muted); } /* à droite du titre */
   html[data-mode="web"] .page.web-on .fp { padding-left: 16mm; padding-right: 16mm; }
   /* Carré de numéro toujours calé en haut du bloc titre (sans cela il descendait avec les titres de 2 ou 3 lignes, ex. contrat pédagogique) ;
      le libellé au-dessus du titre démarre sur la même ligne que le carré ; un titre sans libellé est centré sur le carré. */

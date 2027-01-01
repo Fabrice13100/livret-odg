@@ -1169,6 +1169,12 @@ function poserPhoto() {
     }
     if (img.getAttribute('src') !== cible) img.src = cible;
   });
+  majInvitePhoto();
+}
+/* Mode Web : la photo n'y est pas affichée ; tant qu'aucune photo n'a été importée (celles du dossier photos/ ne comptent pas), la fiche de l'officier-élève l'invite à le faire en mode Livret.
+   Masquée pour les autres profils et une fois la fiche validée (import verrouillé). Affichée en mode Web seulement (css/web.css), jamais imprimée (.chrome). */
+function majInvitePhoto() {
+  $$('[data-photo-invite]').forEach((e) => { e.hidden = ROLE !== 'stagiaire' || !!Livret.photo || !!Livret.locks['n0-app']; });
 }
 function initPhotoStagiaire() { poserPhoto(); }
 
@@ -1865,6 +1871,13 @@ function migrerEtat(data) {
       delete fields[k];
     });
   });
+  // PAA, dernière page : les champs « Nom » et « Prénom » du responsable pédagogique sont fusionnés en « Prénom - Nom »
+  if ('paa14.val-nom' in fields || 'paa14.val-prenom' in fields) {
+    const pn = ['paa14.val-prenom', 'paa14.val-nom'].map((k) => String(fields[k] || '').trim()).filter(Boolean).join(' ');
+    if (pn && !fields['paa14.val-prenom-nom']) fields['paa14.val-prenom-nom'] = pn;
+    delete fields['paa14.val-nom'];
+    delete fields['paa14.val-prenom'];
+  }
   // Fiche du stagiaire : déplacée du sommaire (id toc, page 3) vers la 2e de couverture (id cv2, page 2) ; les saisies toc.* sont reprises sous cv2.*
   Object.keys(fields).forEach((k) => {
     if (k.indexOf('toc.') !== 0) return;
@@ -2107,8 +2120,8 @@ const VALIDATIONS = {
   };
 });
 
-/* Champs non exigés selon le rôle qui enregistre (data-k) : page 14 du PAA, la validation du responsable pédagogique (nom, prénom, grade) n'est pas exigée de l'officier-élève */
-VALIDATIONS['save-paa14'].sansObligation = { stagiaire: ['val-nom', 'val-prenom', 'val-grade'] };
+/* Champs non exigés selon le rôle qui enregistre (data-k) : page 14 du PAA, la validation du responsable pédagogique (grade, prénom et nom) n'est pas exigée de l'officier-élève */
+VALIDATIONS['save-paa14'].sansObligation = { stagiaire: ['val-prenom-nom', 'val-grade'] };
 
 /* Autodiagnostique, bilan de compétences et PAA : l'obligation de remplir les champs est retirée (31/12/2026). On peut valider ou enregistrer même avec des champs vides ;
    les autres contrôles (rôle, ordre des validations, confirmation, verrou et horodatage) restent. Les autres rubriques gardent le contrôle « Champs à compléter ». */
@@ -2132,6 +2145,7 @@ function champVerrouille(el, page) {
 ['input', 'change'].forEach((t) => stage.addEventListener(t, (ev) => { const m = ev.target.closest && ev.target.closest('.champ-manquant'); if (m) m.classList.remove('champ-manquant'); }));
 
 function appliquerVerrous() {
+  majInvitePhoto();
   Array.from(stage.children).forEach((pg) => {
     if (pg.dataset.kind !== 'page' && !pg.querySelector('[data-val]')) return; // la 2e de couverture porte la fiche du stagiaire
     $$(CHAMPS, pg).forEach((e) => {
