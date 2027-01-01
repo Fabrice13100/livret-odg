@@ -77,7 +77,8 @@
     },
     {
       "file": "80-synthese.html",
-      "item": "synthese"
+      "item": "synthese",
+      "roles": ["stagiaire", "rp"]
     },
     {
       "file": "98-couverture-3.html"

@@ -107,6 +107,7 @@
       if (!html) return;
       const section = parseur.parseFromString(html, 'text/html').querySelector('section.page');
       if (!section || !Livret.pages[section.id] || !section.dataset.nav) return; // seulement les pages présentes pour le profil
+      if (typeof adapterAuRole === 'function') adapterAuRole(section);
       section.querySelectorAll(RETIRER).forEach((n) => n.remove());
       const rub = titreItem(section.dataset.nav);
       const part = section.querySelector('.ph-part');
@@ -226,7 +227,7 @@
       const acc = Livret.items.map((i) => titreItem(i.id)).filter(Boolean);
       m.appendChild(el('p', 'as-sous', 'Rubriques accessibles avec votre profil : ' + acc.join(', ') + '.'));
     }
-    if (refus.length && !liens.children.length) m.appendChild(el('p', 'as-sous', 'La rubrique « ' + refus.join(' », « ') + ' » n’est pas accessible avec votre profil.'));
+    if (refus.length && !liens.children.length) m.appendChild(el('p', 'as-sous', (refus.length > 1 ? 'Les rubriques « ' : 'La rubrique « ') + refus.join(' », « ') + (refus.length > 1 ? ' » ne sont pas accessibles' : ' » n’est pas accessible') + ' avec votre profil.'));
     if (q.action) liens.appendChild(bouton(q.action === 'aide' ? 'Ouvrir l’aide' : q.action === 'rgpd' ? 'Ouvrir la notice RGPD' : 'Ouvrir « Exporter »', 'as-lien as-lien-2', () => ouvrirAction(q.action, q.onglet)));
     if (liens.children.length) m.appendChild(liens);
     return m;

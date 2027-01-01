@@ -26,7 +26,7 @@ window.LF_ASSISTANT = {
       "mots": ["badge", "foad", "enasis", "formation à distance", "discrimination", "officier de garde", "module", "déposer"],
       "reponse": "Ouvrez la formation avec le bouton de la page FOAD : elle s’ouvre dans un nouvel onglet et le livret reste ouvert. Une fois la formation terminée, déposez sur la page le badge obtenu.",
       "reponses": {
-        "foracc": "FOAD Officier de garde : le bouton ouvre la formation dans un nouvel onglet. Rien n’est enregistré par votre ouverture.",
+        "foracc": "Les formations FOAD sont suivies par l’officier-élève : elles ne font pas partie de votre profil FORACC.",
         "rp": "Le badge est déposé par l’officier-élève sur la page FOAD. En tant que RP référent, vous consultez ses saisies dans les rubriques FOAD."
       },
       "rubriques": ["foad-discrimination", "foad-odg"],

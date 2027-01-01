@@ -1,8 +1,8 @@
 /* ==========================================================================
    Livret : écran d'attente du chargement (js/chargement.js ; balisage au début du body de livret.html).
    Même palette et même barre que « Votre parcours » du menu et la barre de page (tokens.css : --c-primary, --c-progress, --c-yellow).
-   Le fond est opaque dès le premier affichage (le livret vide ne se voit jamais) ; la carte n'apparaît qu'après 0,3 s : avec le cache chaud,
-   le livret s'ouvre avant et l'écran ne clignote pas. Jamais imprimé. Sans JavaScript : masqué (noscript dans livret.html).
+   Le fond est opaque dès le premier affichage (le livret vide ne se voit jamais) ; la carte n'apparaît qu'après 0,8 s (01/01/2027 : livret prêt en 0,7 à 0,8 s au cache vide sur le site publié) : avec le cache chaud
+   ou une bonne connexion, le livret s'ouvre avant et l'écran ne clignote pas. Jamais imprimé. Sans JavaScript : masqué (noscript dans livret.html).
    ========================================================================== */
 .chg {
   position: fixed; inset: 0; z-index: 10000; display: grid; place-items: center; padding: 24px;
@@ -15,7 +15,7 @@
   width: min(420px, 100%); padding: 26px 28px 22px; text-align: center;
   background: #fff; border-top: 4px solid var(--c-yellow, #fbd600); border-radius: var(--radius-card, 3px);
   box-shadow: var(--shadow-card, 0 8px 30px rgba(20, 20, 96, 0.18));
-  opacity: 0; animation: chg-apparition 0.25s ease 0.3s forwards;
+  opacity: 0; animation: chg-apparition 0.25s ease 0.8s forwards;
 }
 @keyframes chg-apparition { to { opacity: 1; } }
 .chg-logo { display: block; width: auto; height: 46px; margin: 0 auto 14px; }

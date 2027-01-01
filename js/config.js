@@ -102,7 +102,7 @@
       roles: ["stagiaire", "rp"], page: true, url: "https://enasis.fr/course/view.php?id=5593", auto: false },
 
     { id: "foad-odg", sur: "Enasis", titre: "FOAD - Officier de Garde",
-      roles: ALL, page: true, url: "https://enasis.fr/course/view.php?id=3653", auto: false },
+      roles: ["stagiaire", "rp"], page: true, url: "https://enasis.fr/course/view.php?id=3653", auto: false },
 
     { id: "msp", sur: "Plateau technique", titre: "Mise en situation professionnelle", menu: "Mise en situation professionnelle",
       roles: ALL, page: true, auto: true,
@@ -125,6 +125,7 @@
       roles: ["stagiaire", "rp"], page: true, auto: true },
 
     { id: "synthese", sur: "", titre: "Synthèse et validation de la formation", menu: "Synthèse et Validation",
+      parRole: { foracc: "Synthèse de la formation" }, /* le FORACC n'a pas la page « Validation de la formation » (content/manifest.json, champ roles) */
       roles: ALL, page: true, auto: false }
   /* Le bouton du menu ouvre la 1re page de la rubrique : 1/2 « Synthèse de la formation » (id synthese-bilan). Champ facultatif pageMenu (id de page) pour ouvrir une autre page, lu par buildMenu (js/app.js). */
   ];

@@ -7,13 +7,13 @@
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <title>Livret de formation ODG · ENSOSP</title>
   <link rel="icon" href="images/favicon.svg" type="image/svg+xml">
-  <link rel="stylesheet" href="css/fonts.css?v=20270101a">
-  <link rel="stylesheet" href="css/tokens.css?v=20270101a">
-  <link rel="stylesheet" href="css/chargement.css?v=20270101a" media="screen">
+  <link rel="stylesheet" href="css/fonts.css?v=20270101c">
+  <link rel="stylesheet" href="css/tokens.css?v=20270101c">
+  <link rel="stylesheet" href="css/chargement.css?v=20270101c" media="screen">
   <noscript><style>.chg { display: none; }</style></noscript>
-  <link rel="stylesheet" href="css/style.css?v=20270101a">
-  <link rel="stylesheet" href="css/web.css?v=20270101a" media="screen">
-  <link rel="stylesheet" href="css/assistant.css?v=20270101a" media="screen">
+  <link rel="stylesheet" href="css/style.css?v=20270101c">
+  <link rel="stylesheet" href="css/web.css?v=20270101c" media="screen">
+  <link rel="stylesheet" href="css/assistant.css?v=20270101c" media="screen">
 </head>
 <body>
 
@@ -31,7 +31,7 @@
       <button type="button" class="chg-recharger" data-chg-recharger hidden>Actualiser la page</button>
     </div>
   </div>
-  <script async src="js/chargement.js?v=20270101a" data-chg-ignore></script>
+  <script async src="js/chargement.js?v=20270101c" data-chg-ignore></script>
 
   <div class="sidebar-overlay" id="sidebarOverlay"></div>
 
@@ -63,8 +63,8 @@
         <!-- Cercle photo du RP : photo = LF.RP.photo (config.js) ; sans fichier, initiales (js/app.js, initEntete) -->
         <div class="sb-rp-col">
           <span class="sb-rp-photo" id="sbRpPhoto" aria-hidden="true"><span id="sbRpIni"></span><img id="sbRpImg" alt=""></span>
-          <!-- Courriel du RP : icône enveloppe sous la photo ; la bulle (adresse complète, sélectionnable) s'ouvre au survol, au focus clavier ou au toucher (js/app.js, initMailRp) -->
-          <button type="button" class="sb-rp-mail" id="sbRpMailBtn" aria-expanded="false" aria-controls="sbRpMailTip" hidden><img src="images/mail.svg" alt="" width="16" height="12"></button>
+          <!-- Courriel du RP : « @ » sous la photo ; la bulle (adresse complète, sélectionnable) s'ouvre au survol, au focus clavier ou au toucher (js/app.js, initMailRp) -->
+          <button type="button" class="sb-rp-mail" id="sbRpMailBtn" aria-expanded="false" aria-controls="sbRpMailTip" hidden><span aria-hidden="true">@</span></button>
         </div>
         <div class="sb-rp-txt">
           <b>Votre Responsable Pédagogique</b>
@@ -237,7 +237,7 @@
        Les rubriques sont citées par leur nom du menu, pas par leur numéro de page (la numérotation change selon le profil). Vouvoiement. -->
   <dialog class="xd xd-aide chrome" id="aideDialog" aria-labelledby="aideTitle">
     <div class="xd-in">
-      <h2 class="xd-title" id="aideTitle"><img class="xd-logo" src="images/ensosp_bleu.svg" alt="" width="60" height="30">Comprendre et utiliser le Livret individuel de formation</h2>
+      <h2 class="xd-title" id="aideTitle"><img class="xd-logo" src="images/ensosp_bleu.svg" alt="" width="104" height="52"><span>Comprendre et utiliser <br>le Livret individuel de formation</span></h2>
       <div class="xd-aide-corps" id="aideCorps">
         <div class="ai-tabs" role="tablist" aria-label="Rubriques de la notice">
           <button type="button" class="ai-tab" role="tab" id="aiTab-savoir" aria-controls="aiPan-savoir" aria-selected="true" data-ai="savoir">À savoir</button>
@@ -280,7 +280,6 @@
           <p class="ai-role">Vous êtes FORACC : vous évaluez l’officier-élève dont le livret est ouvert, sur le plateau technique. Vos rubriques sont limitées à celles qui vous concernent.</p>
           <ol class="ai-etapes">
             <li><b>Identité</b> : la fiche de l’officier-élève est en lecture seule.</li>
-            <li><b>FOAD Officier de garde</b> : le bouton ouvre la formation dans un nouvel onglet. Rien n’est enregistré par votre ouverture.</li>
             <li><b>Mise en situation professionnelle</b> : le bouton « Accéder aux Mises en situation professionnelles » ouvre le Concepteur MSP dans un nouvel onglet, avec l’officier-élève du livret déjà sélectionné. Choisissez la situation et la MSP, évaluez, puis validez : tous les champs de l’évaluation doivent être complétés (notez « Sans objet » si besoin). Au retour dans le livret, le bilan MSP se met à jour ; il peut aussi être actualisé depuis le tableau de bord de la synthèse.</li>
             <li><b>Entretien managérial</b> : le contenu de cette page sera ajouté ultérieurement.</li>
             <li><b>Synthèse de la formation</b> : consultation de l’avancement et du bilan MSP.</li>
@@ -397,16 +396,16 @@
     </div>
   </div>
 
-  <script defer src="js/config.js?v=20270101a"></script>
-  <script defer src="js/guard.js?v=20270101a"></script>
-  <script defer src="js/store.js?v=20270101a"></script>
-  <script defer src="js/loader.js?v=20270101a"></script>
-  <script defer src="js/content-bundle.js?v=20270101a"></script>
-  <script defer src="js/carousel.js?v=20270101a"></script>
-  <script defer src="js/depot.js?v=20270101a"></script>
-  <script defer src="js/msp.js?v=20270101a"></script>
-  <script defer src="js/app.js?v=20270101a"></script>
-  <script defer src="js/assistant-data.js?v=20270101a"></script>
-  <script defer src="js/assistant.js?v=20270101a"></script>
+  <script defer src="js/config.js?v=20270101c"></script>
+  <script defer src="js/guard.js?v=20270101c"></script>
+  <script defer src="js/store.js?v=20270101c"></script>
+  <script defer src="js/loader.js?v=20270101c"></script>
+  <script defer src="js/content-bundle.js?v=20270101c"></script>
+  <script defer src="js/carousel.js?v=20270101c"></script>
+  <script defer src="js/depot.js?v=20270101c"></script>
+  <script defer src="js/msp.js?v=20270101c"></script>
+  <script defer src="js/app.js?v=20270101c"></script>
+  <script defer src="js/assistant-data.js?v=20270101c"></script>
+  <script defer src="js/assistant.js?v=20270101c"></script>
 </body>
 </html>

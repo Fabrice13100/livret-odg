@@ -352,7 +352,16 @@ function bindAideDialog() {
       if (actif && focus) o.focus();
     });
     panneaux.forEach((p) => { p.hidden = p.dataset.ai !== id; });
+    glisser();
   };
+  const liste = $('.ai-tabs', aideDlg);
+  function glisser() { // place le fond glissant sous l'onglet choisi (rien tant que la modale est fermée : largeurs nulles)
+    const actif = onglets.find((o) => o.getAttribute('aria-selected') === 'true');
+    if (!actif || !actif.offsetWidth) return;
+    [['--gx', actif.offsetLeft], ['--gy', actif.offsetTop], ['--gw', actif.offsetWidth], ['--gh', actif.offsetHeight]].forEach(([n, v]) => liste.style.setProperty(n, v + 'px'));
+    liste.classList.add('gliss');
+  }
+  if (window.ResizeObserver) new ResizeObserver(glisser).observe(liste); // largeur d'écran, onglets passant à la ligne
   onglets.forEach((o, i) => {
     o.addEventListener('click', () => choisirOnglet(o.dataset.ai));
     o.addEventListener('keydown', (e) => { // clavier : flèches gauche et droite, Début, Fin
@@ -367,7 +376,11 @@ function bindAideDialog() {
     if (aideDlg.open) return;
     closeSidebar();
     choisirOnglet('savoir'); // la notice s'ouvre toujours sur « À savoir » (1er onglet)
+    liste.classList.add('sans-anim'); // à l'ouverture, le fond est posé sans glisser
     aideDlg.showModal();
+    glisser();
+    void liste.offsetWidth;
+    liste.classList.remove('sans-anim');
     $('#aideCorps', aideDlg).scrollTop = 0; // c'est le contenu qui défile (css/style.css, pied de la modale)
   });
   $('#aideClose').addEventListener('click', () => aideDlg.close());
@@ -876,8 +889,8 @@ function pageRangeLabel(nav) {
 }
 
 /* Libellé d'un item : « Entrée en formation : Autodiagnostique » */
-const libelleItem = (it) => (it.sur && !/^FOAD\b/.test(it.titre) ? it.sur + ' : ' : '') + it.titre; // titres « FOAD - … » : déjà complets, sans préfixe « Enasis : »
-const titreMenu = (it) => it.menu || it.titre; // libellé du menu de gauche et du tableau de bord (config.js, champ menu)
+const libelleItem = (it) => (it.parRole && it.parRole[ROLE]) || (it.sur && !/^FOAD\b/.test(it.titre) ? it.sur + ' : ' : '') + it.titre; // titres « FOAD - … » : déjà complets, sans préfixe « Enasis : »
+const titreMenu = (it) => (it.parRole && it.parRole[ROLE]) || it.menu || it.titre; // libellé du menu de gauche et du tableau de bord (config.js, champ menu)
 const titreBord = (it) => it.bord || titreMenu(it); // libellé du tableau de bord du Bilan de formation (config.js, champ bord)
 
 const ICON_EXT = '<svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9 2.5h4.5V7M13.5 2.5 7.5 8.5M12 9.5v3a1 1 0 0 1-1 1H3.5a1 1 0 0 1-1-1V5a1 1 0 0 1 1-1h3"/></svg>';
@@ -990,7 +1003,7 @@ function assemble(content) {
   Livret.items.forEach((it, n) => { Livret.num[it.id] = String(n + 1); });
 
   manifest.pages.forEach((p) => {
-    if (p.item && !LF.hasPages(p.item, ROLE)) { // page réservée à d'autres rôles : absente de ce livret ; ses saisies sont pourtant conservées à l'enregistrement (prefixesAbsents)
+    if ((p.item && !LF.hasPages(p.item, ROLE)) || (p.roles && !p.roles.includes(ROLE))) { // page réservée à d'autres rôles : absente de ce livret ; ses saisies sont pourtant conservées à l'enregistrement (prefixesAbsents)
       const brut = files[p.file];
       const m = typeof brut === 'string' && brut.match(/<section\b[^>]*>/);
       if (m) {
@@ -1025,6 +1038,7 @@ function assemble(content) {
     stage.insertBefore(libre, back3);
   }
   Livret.all = Array.from(stage.children).map((p) => p.id); // ordre définitif, requis par navKey() et buildToc()
+  Object.values(Livret.pages).forEach(adapterAuRole);
 
   $$('[data-address]').forEach((e) => { e.textContent = 'Ensosp - ' + manifest.address; }); // pied de page : « Ensosp - 1070 Rue ... »
   bindLiensExternes();
@@ -1032,6 +1046,12 @@ function assemble(content) {
   labelFields();
   numberPages();
   buildToc();
+}
+
+/* Textes propres au profil, posés sur une page (page du livret, ou copie lue par l'assistant) */
+function adapterAuRole(page) {
+  if (ROLE !== 'stagiaire') $$('.badge-txt', page).forEach((p) => { p.textContent = '«\u00a0Badge\u00a0» de fin de parcours transmis par l’Officier-élève.'; });
+  if (page.id === 'synthese-bilan' && !Livret.pages.synthese) $$('.ph-part', page).forEach((e) => e.remove()); // profil sans la page Validation : plus de « 1/2 »
 }
 
 /* Boutons de sortie vers un site externe (a[data-ext-link] = id d'item de config.js) :
@@ -2064,7 +2084,7 @@ const VALIDATIONS = {
   // Synthèse de la formation pour la commission (page 18 du profil officier-élève, 19 du profil RP) : saisie et validation par le RP seul ('saisie', 'valideurs'), les autres profils consultent.
   // Même bouton pour valider et dévalider ('bascule'), horodatage. 'pret' : bouton actif quand les 16 évaluations (12 savoirs-agir et 4 compétences transversales) sont renseignées.
   'synthese-rp': { nav: 'synthese', apres: null, app: true, libelle: ['Valider la synthèse pour la commission', 'Synthèse validée (cliquer pour dévalider)', 'Synthèse validée', 'En attente de la validation du responsable pédagogique'], horodate: true,
-                   bascule: true, qui: 'le responsable pédagogique', objet: 'Synthèse', saisie: ['rp'], valideurs: ['rp'],
+                   bascule: true, qui: 'le responsable pédagogique', objet: 'Synthèse', deuxLignes: true, saisie: ['rp'], valideurs: ['rp'],
                    pret: () => syntheseComplete(),
                    controle: () => (syntheseComplete() ? '' : 'Renseignez les 16 évaluations (A, ECA ou NA) avant de valider la synthèse.'),
                    textes: { titre: 'Valider la synthèse ?', message: 'Elle sera horodatée et verrouillée : vous pourrez la dévalider en cliquant de nouveau sur le bouton.',
@@ -2168,7 +2188,7 @@ function majHorodatages() {
     p.textContent = mention
       ? (verrou ? mention.replace('{d}', quand) : '')
       : verrou
-        ? objet + ' validée par ' + qui + (quand ? ' le ' + quand : '') + '.'
+        ? objet + ' validée par ' + qui + (quand ? (VALIDATIONS[k] && VALIDATIONS[k].deuxLignes ? '\nle ' : ' le ') + quand : '') + '.'
         : (heritage ? '' : objet + ' non validée par ' + qui + '.');
     const carte = p.closest('.val-eval') || p.closest('[data-val]');
     if (carte) carte.classList.toggle('is-validated', $$('[data-stamp]', carte).some((x) => !!Livret.locks[x.dataset.stamp]));
@@ -3068,7 +3088,7 @@ function syntheseComplete() {
 }
 function renderSynthese() {
   const racine = $('#synthese');
-  if (!racine) return;
+  if (!racine) { renderTableauBord(); renderBilanMspP7(); return; } // profil sans la page Validation (FORACC) : le tableau de bord et le bilan MSP restent calculés
   let tot = 0, fait = 0, mauvais = 0, exigesTot = 0, exigesOk = 0, blocsOk = 0;
   const cartes = $$('[data-sy-card]', racine);
   cartes.forEach((carte) => {

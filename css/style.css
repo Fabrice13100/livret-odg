@@ -453,14 +453,34 @@ img.missing + .logo-fb { display: block; }
 .rg-etat { padding: 10px 14px; border-radius: 4px; border-left: 4px solid var(--c-yellow); background: rgba(20, 20, 96, 0.07); }
 .rg-dpo { padding: 12px 16px; border-radius: 4px; background: var(--c-tint); }
 .ai-note { margin: 14px 0 0; padding: 10px 14px; border-radius: 4px; background: var(--c-tint); font-size: 0.86rem; color: var(--c-muted); }
+/* Titre de la modale Aide : logo plus grand, calé à gauche, titre sur deux lignes */
+#aideDialog .xd-title { justify-content: flex-start; gap: 18px; padding: 0 44px 0 0; text-align: left; }
+#aideDialog .xd-title img.xd-logo { width: 104px; height: 52px; }
+@media (max-width: 480px) {
+  #aideDialog .xd-title { gap: 10px; padding-right: 40px; font-size: 0.98rem; }
+  #aideDialog .xd-title img.xd-logo { width: 68px; height: 34px; }
+}
+/* Onglets glissants : un fond bleu (::before) glisse sous l'onglet choisi ; position et taille posées par js/app.js (bindAideDialog) */
+.ai-tabs { position: relative; }
+.ai-tab { position: relative; z-index: 1; }
+.ai-tabs.gliss::before { content: ''; position: absolute; left: 0; top: 0; width: var(--gw); height: var(--gh); transform: translate(var(--gx), var(--gy)); border-radius: 4px; background: var(--c-primary); }
+.ai-tabs.gliss .ai-tab { transition: none; }
+/* Le glissement suit le réglage « Animations » du livret (Exporter), comme le défilement des pages : .anim-ok, posée par js/app.js (majAnimUI) */
+.anim-ok .ai-tabs.gliss::before { transition: transform 0.35s cubic-bezier(0.4, 0, 0.2, 1), width 0.35s, height 0.35s; }
+.anim-ok .ai-tabs.gliss .ai-tab { transition: color 0.25s ease, background-color 0.2s; }
+.ai-tabs.gliss .ai-tab[aria-selected="true"] { background: transparent; color: #fff; }
+.ai-tabs.sans-anim::before, .ai-tabs.sans-anim .ai-tab { transition: none !important; }
+@media (forced-colors: active) { .ai-tabs.gliss::before { background: Highlight; } }
+
 /* Pied de la modale Aide, commun aux quatre onglets : sans trait ni fond propre (on voit le fond translucide de la modale), aligné à droite.
    Pour qu'il reste en bas sans que le texte passe dessous, c'est le contenu (.xd-aide-corps) qui défile, et non la modale entière. */
 .ai-pied { flex: none; margin: 12px 0 0; text-align: right; font-size: 8pt; font-style: italic; color: var(--c-muted); }
 @media screen {
-  #aideDialog[open] { display: flex; flex-direction: column; overflow: hidden; }
+  #aideDialog[open] { --aide-haut: clamp(16px, 6vh, 64px); display: flex; flex-direction: column; overflow: hidden;
+    margin: var(--aide-haut) auto auto; max-height: calc(100vh - var(--aide-haut) - 16px); max-height: calc(100dvh - var(--aide-haut) - 16px); } /* haut fixe : la fenêtre ne s'allonge que vers le bas selon l'onglet */
   #aideDialog .xd-in { display: flex; flex-direction: column; min-height: 0; padding-bottom: 14px; }
   #aideDialog .xd-title { flex: none; }
-  #aideDialog .xd-aide-corps { min-height: 0; overflow-y: auto; margin: -6px; padding: 6px; } /* 6 px : le contour de focus des onglets n'est pas rogné */
+  #aideDialog .xd-aide-corps { min-height: 0; overflow-y: auto; scrollbar-gutter: stable; margin: -6px; padding: 6px; } /* 6 px : le contour de focus des onglets n'est pas rogné */
 }
 @media (max-width: 480px) { .xd-aide .xd-in { padding: 22px 16px; } .xd-aide .xd-title { padding: 0 32px; font-size: 1.05rem; } }
 .xd-x {
@@ -1018,6 +1038,7 @@ input[type="radio"]:focus-visible, input[type="checkbox"]:focus-visible { outlin
 
 /* Valeur préremplie (data-def) et aide à la saisie (data-ph, jamais imprimée) */
 [data-ph]:empty::before { content: attr(data-ph); color: var(--c-muted); opacity: 0.75; }
+#cv2 [data-k="session"]:empty::before { font-style: italic; } /* exemple de référence Formaltis : gris italique, jamais imprimé */
 
 /* Tableaux : variantes denses et en-têtes colorés (niveaux) */
 .t th.long { text-transform: none; letter-spacing: 0; font-size: 7pt; line-height: 1.3; }
@@ -1190,13 +1211,13 @@ a.mi { text-decoration: none; }
 .sb-rp { position: relative; display: flex; align-items: center; gap: 10px; margin: 6px 12px 8px; padding: 10px 12px; border-radius: 3px; background: rgba(255, 255, 255, 0.09); font-size: 0.72rem; line-height: 1.45; color: rgba(255, 255, 255, 0.85); }
 .sb-rp-txt { flex: 1; min-width: 0; }
 .sb-rp-col { position: relative; flex: none; }
-/* Courriel du RP : icône enveloppe sous la photo, bulle au-dessus du bloc (adresse entière, sélectionnée d'un clic pour le copier) */
-.sb-rp-mail { position: absolute; right: -6px; bottom: -4px; display: grid; place-items: center; width: 26px; height: 22px; padding: 0; border: 2px solid var(--c-primary); border-radius: 11px; background: var(--c-yellow); cursor: pointer; } /* pastille sur le coin bas droit de la photo : pas de ligne en plus dans le bloc */
-.sb-rp-mail img { filter: invert(1) brightness(0.2); }
+/* Courriel du RP : « @ » sous la photo, bulle au-dessus du bloc (adresse entière, sélectionnée d'un clic pour le copier) */
+.sb-rp-mail { position: absolute; right: -6px; bottom: -4px; display: grid; place-items: center; width: 24px; height: 24px; padding: 0; border: 0; border-radius: 50%; background: var(--c-yellow); cursor: pointer; } /* pastille sur le coin bas droit de la photo : pas de ligne en plus dans le bloc */
+.sb-rp-mail span { color: var(--c-primary); font-size: 14px; font-weight: 700; line-height: 1; }
 .sb-rp-mail:hover, .sb-rp-mail[aria-expanded="true"] { background: #fff; }
 .sb-rp-mail:focus-visible { outline: 2px solid var(--c-yellow); outline-offset: 2px; }
 .sb-rp-mail[hidden] { display: none; }
-.sb-rp-mail img { display: block; width: 16px; height: 12px; }
+[data-stamp="synthese-rp"] { white-space: pre-line; } /* « Synthèse validée par ... » puis « le jj/mm/aaaa à hh:mm » à la ligne */
 .sb-rp-tip { position: absolute; left: 0; right: 0; bottom: calc(100% + 4px); z-index: 5; padding: 8px 10px; border-radius: 4px; background: #fff; color: var(--c-primary); box-shadow: 0 4px 16px rgba(0, 0, 0, 0.35); font-size: 0.78rem; line-height: 1.4; }
 .sb-rp-tip[hidden] { display: none; }
 .sb-rp-tip-lbl { display: block; margin-bottom: 2px; font-size: 0.66rem; font-weight: 600; letter-spacing: 0.04em; text-transform: uppercase; opacity: 0.7; }
