@@ -17,7 +17,7 @@ const Livret = {
   badges: {},       // badges de fin de formation déposés par le stagiaire (pages FOAD) : { idItem: image data URL redimensionnée } ; enregistrés dans son JSON (clé badges)
   rp: {},           // responsable pédagogique saisi par le RP (nom, mail, photo), copie conservée dans le JSON du stagiaire : { nom, mail, photo }
   mspBilan: null,   // bilan MSP figé (RP) : { n, A, ECA, NA, NE, le, source, code } ; copie des chiffres du Concepteur MSP, enregistrée dans le JSON du livret (clé mspBilan)
-  photo: '',        // photo d'identité importée par le stagiaire (JPEG redimensionné, data URL) : enregistrée dans son JSON ; vide = photos/<id>.jpg ou image générique
+  photo: '',        // photo d'identité importée par le stagiaire (JPEG redimensionné, data URL) : enregistrée dans son JSON ; vide = silhouette générique
   squares: []       // carrés du footer de pagination (un par page du PDF, même ordre que all)
 };
 
@@ -1161,24 +1161,17 @@ function initEntete() {
   initPhotoStagiaire();
 }
 
-/* Photo du stagiaire (menu de gauche et fiche de la page 2) : photo importée (JSON du stagiaire) si elle existe, sinon
-   photos/<id du stagiaire>.jpg si le fichier existe, sinon l'image générique déjà présente dans le HTML (images/identite.jpg) */
+/* Photo du stagiaire (menu de gauche et fiche de la page 2) : uniquement la photo importée (JSON du stagiaire) ; sinon la silhouette générique
+   déjà présente dans le HTML (images/identite.jpg). Aucune photo n'est chargée d'office : les portraits fictifs (photos/) sont à importer par le testeur. */
 function poserPhoto() {
   $$('img[data-photo-stagiaire]').forEach((img) => {
     if (!img.dataset.generique) img.dataset.generique = img.getAttribute('src');
-    let cible = img.dataset.generique;
-    if (Livret.photo) {
-      img.onerror = null;
-      cible = Livret.photo;
-    } else if (AGENT) {
-      cible = 'photos/' + encodeURIComponent(AGENT.id) + '.jpg';
-      img.onerror = () => { img.onerror = null; img.src = img.dataset.generique; };
-    }
+    const cible = Livret.photo || img.dataset.generique;
     if (img.getAttribute('src') !== cible) img.src = cible;
   });
   majInvitePhoto();
 }
-/* Mode Web : la photo n'y est pas affichée ; tant qu'aucune photo n'a été importée (celles du dossier photos/ ne comptent pas), la fiche de l'officier-élève l'invite à le faire en mode Livret.
+/* Mode Web : la photo n'y est pas affichée ; tant qu'aucune photo n'a été importée, la fiche de l'officier-élève l'invite à le faire en mode Livret.
    Masquée pour les autres profils et une fois la fiche validée (import verrouillé). Affichée en mode Web seulement (css/web.css), jamais imprimée (.chrome). */
 function majInvitePhoto() {
   $$('[data-photo-invite]').forEach((e) => { e.hidden = ROLE !== 'stagiaire' || !!Livret.photo || !!Livret.locks['n0-app']; });
@@ -2320,10 +2313,7 @@ function libelleBrut(e) {
   const lab = $('.t, .tt', e.closest('.page') || document);
   return nettoyerLibelle(e.dataset.k || (lab && lab.textContent) || 'Champ');
 }
-const photoPresente = () => {
-  const img = $('img[data-photo-stagiaire]', Livret.pages.cv2 || document);
-  return !!Livret.photo || !!(img && img.dataset.generique && img.getAttribute('src') !== img.dataset.generique && img.complete && img.naturalWidth > 0);
-};
+const photoPresente = () => !!Livret.photo;
 /* Champs à compléter pour la clé k, dans l'ordre de la page : [{ e, lib, strict }] ; strict = « Sans objet » impossible */
 function champsManquants(k) {
   const v = VALIDATIONS[k];

@@ -15,3 +15,6 @@ Les 12 photos du dossier photos_identites (cne_/ltn_ + prénom + nom) sont copi�
 (aubert-sophie, brunet-antoine, caron-olivier, delmas-thomas, fabre-romain, ferrand-nicolas, giraud-laurent,
 lacombe-maxime, marchand-etienne, perrin-mathieu, roche-julien, vasseur-camille). Le dossier photos_identites reste intact.
 Les photos sont paysage (environ 371 x 293 px, 34 Ko) : le livret les recadre au format portrait de la fiche.
+
+01/01/2027 : plus aucune photo de ce dossier n'est chargée d'office par le livret. Les 12 portraits fictifs sont réunis dans
+photos-fictives-officiers.zip, que le testeur télécharge puis importe lui-même (fiche Identité, bouton « Importer »).

@@ -36,10 +36,10 @@ window.LF_ASSISTANT = {
       "id": "msp-depot",
       "questions": ["Où déposer le compte rendu de la mise en situation professionnelle ?", "Comment joindre ma pièce jointe MSP ?", "Quel format pour le compte rendu MSP ?"],
       "mots": ["compte rendu", "pièce jointe", "pj", "msp", "jpeg", "pdf", "5 Mo", "déposer", "dépôt"],
-      "reponse": "Sur la page « Mise en situation professionnelle », déposez le compte rendu demandé : Jpeg ou PDF, 5 Mo au maximum, un seul fichier (un nouveau dépôt remplace le précédent). Le bilan de vos MSP, renseigné par les formateurs, s’affiche en bas de page, en lecture seule.",
+      "reponse": "Sur la page « Mise en situation professionnelle », déposez le compte rendu demandé : Word, PDF, Jpeg, 5 Mo au maximum, un seul fichier (un nouveau dépôt remplace le précédent). Le bilan de vos MSP, renseigné par les formateurs, s’affiche en bas de page, en lecture seule.",
       "reponses": {
-        "foracc": "Le compte rendu est déposé par l’officier-élève sur la page « Mise en situation professionnelle » (Jpeg ou PDF, 5 Mo au maximum, un seul fichier). Pour évaluer une MSP, utilisez le bouton « Accéder aux Mises en situation professionnelles » de cette page.",
-        "rp": "Le compte rendu est déposé par l’officier-élève sur la page « Mise en situation professionnelle » (Jpeg ou PDF, 5 Mo au maximum, un seul fichier). Pour évaluer une MSP, utilisez le bouton « Accéder aux Mises en situation professionnelles » de cette page."
+        "foracc": "Le compte rendu est déposé par l’officier-élève sur la page « Mise en situation professionnelle » (Word, PDF, Jpeg, 5 Mo au maximum, un seul fichier). Pour évaluer une MSP, utilisez le bouton « Accéder aux Mises en situation professionnelles » de cette page.",
+        "rp": "Le compte rendu est déposé par l’officier-élève sur la page « Mise en situation professionnelle » (Word, PDF, Jpeg, 5 Mo au maximum, un seul fichier). Pour évaluer une MSP, utilisez le bouton « Accéder aux Mises en situation professionnelles » de cette page."
       },
       "rubriques": ["msp"],
       "source": "Notice d’aide (onglets Officier-élève, FORACC et RP référent) et texte de la page Mise en situation professionnelle"

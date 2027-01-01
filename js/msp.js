@@ -12,7 +12,8 @@
   if (!window.LF) return;
 
   const DB_NAME = "lfodg_fichiers", STORE = "fichiers";
-  const MAX_MO = 20;
+  const MAX_MO = 5; // limite annoncée dans la zone de dépôt, l'aide et l'assistant
+  const FORMATS = /\.(docx?|pdf|jpe?g)$/i; // Word, PDF, Jpeg (contrôle sur l'extension : le glisser-déposer ignore « accept »)
   const el = (id) => document.getElementById(id);
 
   function openDb() {
@@ -68,6 +69,7 @@
 
   function store(file) {
     if (!file) return;
+    if (!FORMATS.test(file.name)) { say("Format non accepté : déposez un fichier Word, PDF ou Jpeg.", true); return; }
     if (file.size > MAX_MO * 1048576) { say("Fichier trop volumineux (maximum " + MAX_MO + " Mo).", true); return; }
     const zone = el("mspDrop");
     if (zone && zone.classList.contains("is-loading")) return; // un dépôt est déjà en cours
@@ -109,7 +111,6 @@
     const role = LF.getRoleId();
     if (!edit) {
       if (drop) drop.hidden = true;
-      if (el("mspNoteDepot")) el("mspNoteDepot").hidden = true;
       if (el("mspSuppr")) el("mspSuppr").hidden = true; // RP et FORACC : Télécharger seulement (Supprimer reste réservé au stagiaire)
     }
     // Rôle RP : le texte de dépôt (adressé au stagiaire) devient une simple mention

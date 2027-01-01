@@ -3,13 +3,13 @@
   <div class="pbody">
 
     <p class="q" id="mspTexte" data-texte-rp="Compte rendu déposé par l’officier-élève">Merci de déposer ici le compte rendu qui vous a été demandé au cours de votre formation sur le plateau technique.</p>
-    <p class="note screen-only" id="mspNoteDepot">Déposer ici celui-ci (pièce jointe, Jpeg ou PDF, 5 Mo maximum).</p>
     <label class="msp-drop depot-zone chrome" id="mspDrop" for="mspInput">
       <img class="depot-ic" src="images/import.svg" alt="" width="28" height="28">
       <strong>Déposer le compte rendu</strong>
       <span>Glisser le fichier ici ou cliquer pour le choisir</span>
+      <span>Formats Word, PDF, Jpeg, 5 Mo maximum.</span>
       <span>Un seul fichier, un nouveau dépôt remplace le précédent.</span>
-      <input type="file" id="mspInput">
+      <input type="file" id="mspInput" accept=".doc,.docx,.pdf,.jpg,.jpeg">
     </label>
     <div class="card msp-file" id="mspFile" hidden>
       <div class="f"><span>Pièce jointe</span><div class="v msp-nom" id="mspNom"></div></div>
